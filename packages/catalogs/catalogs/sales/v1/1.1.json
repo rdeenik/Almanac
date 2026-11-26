@@ -1,0 +1,323 @@
+{
+  "$schema": "https://a2ui.org/specification/v1_0/catalog_definition.json",
+  "$id": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v1/1.1/catalog.json",
+  "protocolVersion": "1.0",
+  "title": "Everpure sales",
+  "description": "Quoting and sizing components. 1.1 adds StatRow.",
+  "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v1/catalog.json",
+  "metadata": {
+    "extensions": {
+      "everpure": {
+        "version": "1.1",
+        "owner": "sales-domain",
+        "status": "published"
+      }
+    }
+  },
+  "instructions": "Everpure sales components for quoting and sizing. Combine with core/v1 for layout. Services send data and named actions; apps render and theme. Never send styling.",
+  "components": {
+    "Stepper": {
+      "type": "object",
+      "description": "Shows the steps of a flow and the current one. Use at the top of a multi-step flow to show progress. Not interactive: steps change through actions.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Stepper"
+            },
+            "steps": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicStringList",
+              "description": "Step labels in order."
+            },
+            "current": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicNumber",
+              "description": "Zero-based index of the current step."
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "steps",
+            "current"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use at the top of a multi-step flow to show progress. Not interactive: steps change through actions.",
+            "since": "1.0"
+          }
+        }
+      }
+    },
+    "ChoicePicker": {
+      "type": "object",
+      "description": "Chips for picking one or several values. Use for picking capacity, term, workload or options from a short fixed list, shown as chips. Use the action for real changes (for example quote.setCapacity). For more than 8 options use OptionTable.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "ChoicePicker"
+            },
+            "label": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "value": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicStringList",
+              "description": "Selected values. Bind to a string array in the data model."
+            },
+            "multiple": {
+              "type": "boolean",
+              "default": false,
+              "description": "Allow several values."
+            },
+            "action": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+              "description": "Fired after the selection changes, with the bound value already updated. Omit for a selection that only changes what is on screen."
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "options",
+            "value"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use for picking capacity, term, workload or options from a short fixed list, shown as chips. Use the action for real changes (for example quote.setCapacity). For more than 8 options use OptionTable.",
+            "since": "1.0"
+          }
+        }
+      }
+    },
+    "OptionTable": {
+      "type": "object",
+      "description": "A table of options, optionally selectable. Use to compare a few priced options side by side (capacity points, terms). Prices come from the service; never compute them in the app.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "OptionTable"
+            },
+            "rows": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicValue",
+              "description": "Bind to an array of row objects in the data model."
+            },
+            "columns": {
+              "type": "array",
+              "description": "Column definitions, in order.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "Field name in each row object."
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "number",
+                      "currency",
+                      "percent",
+                      "tb",
+                      "months"
+                    ],
+                    "default": "text"
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "end"
+                    ]
+                  }
+                },
+                "required": [
+                  "key",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "rowKey": {
+              "type": "string",
+              "description": "Field that identifies a row.",
+              "default": "id"
+            },
+            "current": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString",
+              "description": "Key of the highlighted row. Bind to the data model for client-side selection."
+            },
+            "selectable": {
+              "type": "boolean",
+              "default": false
+            },
+            "action": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action",
+              "description": "Fired when a row is selected, after `current` is updated."
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "rows",
+            "columns"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use to compare a few priced options side by side (capacity points, terms). Prices come from the service; never compute them in the app.",
+            "since": "1.0"
+          }
+        }
+      }
+    },
+    "PriceSummary": {
+      "type": "object",
+      "description": "A price breakdown with one emphasized line. Use for the price breakdown on a review step. Only lines the persona may see are sent.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "PriceSummary"
+            },
+            "lines": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicValue",
+              "description": "Bind to an array of { key, label, value, format } objects. format is currency, percent or text."
+            },
+            "emphasis": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString",
+              "description": "Key of the line to emphasize, usually the total."
+            },
+            "note": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString",
+              "description": "Small print under the summary."
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "lines"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use for the price breakdown on a review step. Only lines the persona may see are sent.",
+            "since": "1.0"
+          }
+        }
+      }
+    },
+    "StatRow": {
+      "type": "object",
+      "description": "A labelled value with a unit. Use for one derived figure with a unit, for example estimated power (kW) or rack units. Not for prices.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "StatRow"
+            },
+            "label": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString"
+            },
+            "value": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString",
+              "description": "Value as display text, or bind to a number."
+            },
+            "unit": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString"
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "label",
+            "value"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use for one derived figure with a unit, for example estimated power (kW) or rack units. Not for prices.",
+            "since": "1.1"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "anyComponent": {
+      "oneOf": [
+        {
+          "$ref": "#/components/Stepper"
+        },
+        {
+          "$ref": "#/components/ChoicePicker"
+        },
+        {
+          "$ref": "#/components/OptionTable"
+        },
+        {
+          "$ref": "#/components/PriceSummary"
+        },
+        {
+          "$ref": "#/components/StatRow"
+        }
+      ]
+    },
+    "anyFunction": {
+      "not": {}
+    },
+    "Weight": {
+      "type": "number",
+      "description": "Relative weight within a Row or Column, like CSS flex-grow. Only on direct children of Row or Column."
+    }
+  }
+}

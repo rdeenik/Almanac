@@ -1,0 +1,49 @@
+import type { Scope } from "./personas.js";
+
+/** Named intents. Never URLs. */
+export const QUOTE_ACTIONS = {
+  "quote.open": "quote:read",
+  "quote.setCapacity": "quote:write",
+  "quote.setTerm": "quote:write",
+  "quote.setWorkload": "quote:write",
+  "quote.setOptions": "quote:write",
+  "quote.nextStep": "quote:write",
+  "quote.prevStep": "quote:write",
+  "quote.submit": "quote:write",
+} as const satisfies Record<string, Scope>;
+
+export const AGENT_ACTIONS = {
+  "agent.chat": "agent:chat",
+  "agent.selectOption": "agent:chat",
+  "agent.compareTerms": "agent:chat",
+  "agent.createQuote": "agent:chat",
+} as const satisfies Record<string, Scope>;
+
+export type QuoteAction = keyof typeof QUOTE_ACTIONS;
+export type AgentAction = keyof typeof AGENT_ACTIONS;
+
+/** Handled by the portal in the browser, never sent to a service. */
+export const PORTAL_ACTIONS = ["portal.openQuote"] as const;
+export type PortalOpenQuote = { quoteId: string; step: number };
+
+export const OUTCOMES = ["quote.created", "quote.submitted"] as const;
+export type OutcomeType = (typeof OUTCOMES)[number];
+export type Outcome = { type: OutcomeType; quoteId: string; [k: string]: unknown };
+
+/** Action prefix -> service ID. Portals route with this; `portal.*` stays in the browser. */
+export const ACTION_PREFIX_TO_SERVICE: Record<string, string> = { quote: "sales.quote", agent: "sales.agent" };
+
+export function serviceForAction(name: string): string | "portal" | null {
+  const prefix = name.split(".")[0];
+  if (prefix === "portal") return "portal";
+  return ACTION_PREFIX_TO_SERVICE[prefix] ?? null;
+}
+
+export const WORKLOADS = [
+  { value: "vmware", label: "VMware" },
+  { value: "databases", label: "Databases" },
+  { value: "file-object", label: "File and object" },
+  { value: "ai", label: "AI" },
+] as const;
+export const CAPACITIES_TB = [100, 200, 350, 500, 750, 1000] as const;
+export const TERMS_MONTHS = [12, 36, 60] as const;

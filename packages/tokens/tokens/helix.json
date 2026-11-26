@@ -1,0 +1,105 @@
+{
+  "$description": "Partner portal: light, teal accent, soft 8px corners, roomy spacing.",
+  "color": {
+    "bg": {
+      "$type": "color",
+      "$value": "#f3f8f8"
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "surface-2": {
+      "$type": "color",
+      "$value": "#e8f2f1"
+    },
+    "text": {
+      "$type": "color",
+      "$value": "#12302e"
+    },
+    "text-muted": {
+      "$type": "color",
+      "$value": "#4e6b69"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "#c9dedc"
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "#0f766e",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "accent-contrast": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "accent-soft": {
+      "$type": "color",
+      "$value": "#d5efec",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    }
+  },
+  "radius": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    }
+  },
+  "density": {
+    "control-height": {
+      "$type": "dimension",
+      "$value": "42px"
+    },
+    "row-padding": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "18px"
+    }
+  },
+  "font": {
+    "size-md": {
+      "$type": "dimension",
+      "$value": "16px"
+    }
+  }
+}

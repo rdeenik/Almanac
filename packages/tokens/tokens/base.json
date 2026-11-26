@@ -1,0 +1,203 @@
+{
+  "$description": "Everpure base tokens. Locked unless marked $extensions.everpure.customizable.",
+  "color": {
+    "bg": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "surface-2": {
+      "$type": "color",
+      "$value": "#f4f5f7"
+    },
+    "text": {
+      "$type": "color",
+      "$value": "#1b1f24"
+    },
+    "text-muted": {
+      "$type": "color",
+      "$value": "#5b6470"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "#d7dbe0"
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "#fe5000",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "accent-contrast": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "accent-soft": {
+      "$type": "color",
+      "$value": "#ffe7db",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "success": {
+      "$type": "color",
+      "$value": "#1a7f37"
+    },
+    "warning": {
+      "$type": "color",
+      "$value": "#9a6700"
+    },
+    "danger": {
+      "$type": "color",
+      "$value": "#cf222e"
+    },
+    "focus": {
+      "$type": "color",
+      "$value": "#2f6fde"
+    },
+    "placeholder-bg": {
+      "$type": "color",
+      "$value": "#fff8e1"
+    },
+    "placeholder-text": {
+      "$type": "color",
+      "$value": "#7a5b00"
+    }
+  },
+  "font": {
+    "family-base": {
+      "$type": "fontFamily",
+      "$value": [
+        "Inter",
+        "system-ui",
+        "-apple-system",
+        "Segoe UI",
+        "sans-serif"
+      ],
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "family-mono": {
+      "$type": "fontFamily",
+      "$value": [
+        "JetBrains Mono",
+        "ui-monospace",
+        "SFMono-Regular",
+        "monospace"
+      ]
+    },
+    "size-sm": {
+      "$type": "dimension",
+      "$value": "13px"
+    },
+    "size-md": {
+      "$type": "dimension",
+      "$value": "15px"
+    },
+    "size-lg": {
+      "$type": "dimension",
+      "$value": "18px"
+    },
+    "size-xl": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "weight-regular": {
+      "$type": "fontWeight",
+      "$value": 400
+    },
+    "weight-bold": {
+      "$type": "fontWeight",
+      "$value": 600
+    }
+  },
+  "radius": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "10px",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": "999px"
+    }
+  },
+  "space": {
+    "1": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "5": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": "32px"
+    }
+  },
+  "density": {
+    "control-height": {
+      "$type": "dimension",
+      "$value": "36px"
+    },
+    "row-padding": {
+      "$type": "dimension",
+      "$value": "10px"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "12px"
+    }
+  }
+}

@@ -19,24 +19,35 @@
     "build": "tsx build.ts"
   },
   "peerDependencies": {
-    "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0",
     "@a2ui/react": "^0.16.1",
     "@a2ui/web_core": "^0.16.1",
     "@everpure/tokens": "^1.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
     "@a2ui/react": "0.16.1",
     "@a2ui/web_core": "0.16.1",
-    "zod": "^3.25.76",
-    "@everpure/tokens": "*",
     "@everpure/catalogs": "*",
-    "@everpure/contracts": "*"
+    "@everpure/contracts": "*",
+    "@everpure/tokens": "*",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "esbuild": "^0.25.12",
+    "jsdom": "^26.1.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^3.25.76"
   },
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "a2ui": {
+    "catalogs": {
+      "https://almanac-registry.example.workers.dev/a2ui/catalogs/core/v1/catalog.json": "1.0",
+      "https://almanac-registry.example.workers.dev/a2ui/catalogs/sales/v1/catalog.json": "1.1"
+    },
+    "protocolVersion": "1.0"
+  }
 }

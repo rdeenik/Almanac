@@ -1,0 +1,99 @@
+{
+  "$description": "Customer portal: light, neutral, Everpure orange accent, 6px corners, medium density.",
+  "color": {
+    "bg": {
+      "$type": "color",
+      "$value": "#f7f7f8"
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "surface-2": {
+      "$type": "color",
+      "$value": "#efeff1"
+    },
+    "text": {
+      "$type": "color",
+      "$value": "#202124"
+    },
+    "text-muted": {
+      "$type": "color",
+      "$value": "#5f6368"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "#dadce0"
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "#fe5000",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "accent-contrast": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "accent-soft": {
+      "$type": "color",
+      "$value": "#ffe7db",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    }
+  },
+  "radius": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    }
+  },
+  "density": {
+    "control-height": {
+      "$type": "dimension",
+      "$value": "36px"
+    },
+    "row-padding": {
+      "$type": "dimension",
+      "$value": "10px"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "12px"
+    }
+  }
+}
