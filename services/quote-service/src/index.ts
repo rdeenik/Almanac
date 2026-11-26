@@ -1,5 +1,34 @@
-import { Hono } from "hono";
+import { verifyToken } from "@everpure/auth";
+import { createApp } from "./app.js";
+import { d1QuoteStore } from "./store.js";
 
-const app = new Hono();
-app.get("/health", (c) => c.json({ ok: true, worker: "sales-quote" }));
-export default app;
+export interface Env {
+  QUOTES_DB: D1Database;
+  /** Service binding to almanac-registry, used to fetch JWKS in-account (workers.dev to workers.dev fetches can fail). */
+  ALMANAC?: Fetcher;
+  SERVICE_ID: string;
+  PUBLIC_URL: string;
+  TOKEN_ISSUER: string;
+  JWKS_URL: string;
+  FEATURE_POWER_SPACE?: string;
+}
+
+let cached: { key: string; app: ReturnType<typeof createApp> } | null = null;
+
+export default {
+  fetch(req: Request, env: Env, ctx: ExecutionContext) {
+    const key = [env.SERVICE_ID, env.PUBLIC_URL, env.TOKEN_ISSUER, env.JWKS_URL, env.FEATURE_POWER_SPACE].join("|");
+    if (cached?.key !== key) {
+      const fetcher = env.ALMANAC ? (url: string) => env.ALMANAC!.fetch(url) : undefined;
+      cached = {
+        key,
+        app: createApp({
+          store: d1QuoteStore(env.QUOTES_DB),
+          verify: (r, requiredScope) => verifyToken(r, { issuer: env.TOKEN_ISSUER, jwksUrl: env.JWKS_URL, audience: env.SERVICE_ID, requiredScope, fetcher }),
+          config: { serviceId: env.SERVICE_ID, publicUrl: env.PUBLIC_URL, tokenIssuer: env.TOKEN_ISSUER, jwksUrl: env.JWKS_URL, powerSpace: env.FEATURE_POWER_SPACE === "true" },
+        }),
+      };
+    }
+    return cached.app.fetch(req, env, ctx);
+  },
+} satisfies ExportedHandler<Env>;

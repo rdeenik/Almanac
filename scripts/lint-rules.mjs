@@ -33,7 +33,9 @@ for (const file of walk(root)) {
   // 2. Portals contain no pricing logic and no margin/discount words.
   if (rel.startsWith("portals/") && !rel.includes(".test.")) {
     lines.forEach((l, i) => {
-      if (/\b(margin|discount)\b/i.test(l)) add(file, i + 1, "pricing word in portal source");
+      // CSS layout properties (margin, margin-top, ...) are styling, not pricing.
+      const words = file.endsWith(".css") ? l.replace(/\bmargin(-[a-z]+)?\s*:/gi, "") : l;
+      if (/\b(margin|discount)\b/i.test(words)) add(file, i + 1, "pricing word in portal source");
       if (/\b(ratePerTb|listRate|volumeBreak|PRICE_|pricePerTb)\b/.test(l)) add(file, i + 1, "pricing logic in portal source");
     });
   }

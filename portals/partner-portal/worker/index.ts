@@ -1,7 +1,3 @@
-import { Hono } from "hono";
+import { createPortalWorker } from "@everpure/portal-kit/worker";
 
-type Env = { ASSETS: Fetcher };
-const app = new Hono<{ Bindings: Env }>();
-app.get("/bff/health", (c) => c.json({ ok: true }));
-app.all("*", (c) => c.env.ASSETS.fetch(c.req.raw));
-export default app;
+export default createPortalWorker();

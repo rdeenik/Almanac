@@ -18,7 +18,8 @@
     "@a2ui/web_core": "0.16.1",
     "zod": "^3.25.76",
     "hono": "^4.13.0",
-    "@everpure/contracts": "*"
+    "@everpure/contracts": "*",
+    "@everpure/portal-kit": "*"
   },
   "devDependencies": {
     "vite": "^7.2.0",
