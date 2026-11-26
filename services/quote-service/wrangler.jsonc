@@ -1,0 +1,35 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "sales-quote",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "d1_databases": [
+    {
+      "binding": "QUOTES_DB",
+      "database_name": "quotes",
+      "database_id": "00000000-0000-0000-0000-000000000002",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "services": [
+    {
+      "binding": "ALMANAC",
+      "service": "almanac-registry"
+    }
+  ],
+  "vars": {
+    "SERVICE_ID": "sales.quote",
+    "PUBLIC_URL": "https://sales-quote.example.workers.dev",
+    "TOKEN_ISSUER": "https://almanac-registry.example.workers.dev",
+    "JWKS_URL": "https://almanac-registry.example.workers.dev/.well-known/jwks.json",
+    "PLATFORM_URL": "https://almanac-registry.example.workers.dev",
+    "FEATURE_POWER_SPACE": "false",
+    "ENVIRONMENT": "production"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

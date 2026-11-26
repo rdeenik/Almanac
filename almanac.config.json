@@ -1,0 +1,5 @@
+{
+  "$comment": "PLATFORM_URL is the public URL of the almanac-registry Worker. Catalog IDs are derived from it. Set the workers.dev subdomain before the first deploy.",
+  "platformUrl": "https://almanac-registry.example.workers.dev",
+  "localPlatformUrl": "http://localhost:8787"
+}

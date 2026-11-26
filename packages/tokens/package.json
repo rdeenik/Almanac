@@ -1,0 +1,24 @@
+{
+  "name": "@everpure/tokens",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Everpure design tokens (W3C DTCG) built to CSS variables per theme.",
+  "files": [
+    "dist",
+    "tokens"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./css/*": "./dist/css/*",
+    "./tokens/*": "./tokens/*"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsx build.ts"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,83 @@
+# Almanac: Everpure service registry prototype
+
+Read `docs/SPEC.md` (the full spec, plus the **Verified API notes** at the end) before changing anything. This file is the short version.
+
+## Architecture
+
+Everything is a Cloudflare Worker (free plan). Browsers only talk to their own portal's `/bff/*`.
+
+```
+browser ──► portal Worker (/bff/*, holds APP_CLIENT_ID/SECRET) ──service binding──► sales-quote / sales-agent
+                 │                                                                     │
+                 └─ POST /oauth/token (client credentials) ─► almanac-registry ◄─ JWKS ─┘ (cached)
+sales-agent ──service binding (forwards caller token)──► sales-quote
+almanac-admin (Cloudflare Access) ──► same D1 `almanac`
+```
+
+- **almanac-registry** (`platform/api`): REST `/api/v1/*`, MCP `/mcp`, OAuth `/oauth/token`, JWKS, frozen catalogs/packages/skills, public pages (`platform/web` build).
+- **almanac-admin** (`platform/admin`): services, apps, builders, credentials, audit. Behind Cloudflare Access plus an in-code JWT and email allowlist check.
+- **sales-quote** (`services/quote-service`): A2UI quote surface, D1 `quotes`, pricing.
+- **sales-agent** (`services/agent-service`): scripted chat. Calls the quote service over the `QUOTE_SERVICE` binding.
+- **partner-portal / seller-portal** (`portals/*`): React SPA plus a BFF Worker. They use the same app code and differ only in theme, copy, density and credentials.
+- **customer-portal**: built in Phase 10 by a separate agent session, from the skill only. Installs packages from Almanac tarball URLs.
+
+## Ground rules (non-negotiable)
+
+1. **Services own logic, portals own style.** Pricing, discounts, margin, eligibility and permissions live only in services. No portal or Almanac code has pricing rules.
+2. **Identity comes from a verified token, never from a header.** `persona` comes only from the signed token. Persona headers are ignored.
+3. **Permissions are enforced in the service.** Fields a persona can't see are removed before sending.
+4. **Browsers never hold secrets or call services directly.** No service URLs, tokens or secrets in browser bundles.
+5. **Services emit outcomes, never navigate** (`quote.created`, `portal.openQuote`). The portal decides what to do.
+6. **No styling in payloads.** Portals theme with tokens. No raw hex in component code (only in `packages/tokens/tokens/*.json`).
+7. **The catalog is a contract.** Catalog IDs are permanent URIs with the major version in the path. Minor versions only add. Published catalogs, packages and manifests never change. Republishing a version with different content fails.
+8. **Almanac is used at build time, plus token issuance at runtime.** Services verify tokens offline with cached JWKS. Portals cache tokens until 60s before expiry.
+9. **Secrets never appear** in chat, code, logs, commits, payloads or tool output. Pipe one-time secrets straight into `wrangler secret put`.
+10. **Verify before coding.** Check A2UI and library APIs against the typings. Don't invent field names. The A2UI target is **v1.0**.
+
+## Security model (summary, full version in `docs/SECURITY.md`)
+
+- Principals: admin (Cloudflare Access), builder (`bld_` key), app (`app_` client secret), service (`svc_` registration key plus its own client credentials).
+- Secrets are 32 random bytes, base64url, with a prefix, and shown once. Only the SHA-256 hash and the first 8 characters are stored. Rotation keeps the old secret valid for 24h.
+- `POST /oauth/token`: client credentials, HTTP Basic, ES256 JWT, 15 min. Claims: `iss sub aud scope persona iat exp jti` plus `kid`. **The persona is fixed per client.**
+- Services verify signature, `iss`, `exp`, their ID in `aud` and the scope. 401 if missing or invalid, 403 for scope or persona. **No CORS headers.**
+- Public, no credential: catalogs, packages, skills, tokens, service docs, MCP read tools. Write tools need a builder key.
+
+## Key implementation decisions
+
+- **A2UI v1.0** messages: `{version:"1.0", createSurface|updateComponents|updateDataModel|deleteSurface}`. Components set `@catalogId` when not in the surface's default catalog.
+- **Catalog IDs** are `{PLATFORM_URL}/a2ui/catalogs/<name>/v<major>/catalog.json`. `PLATFORM_URL` comes from `almanac.config.json`. Frozen files under `a2ui/catalogs/` store the literal token `{{PLATFORM_URL}}` and are substituted at serve and build time, so freezing doesn't depend on the deployed host. `catalogAliases` maps other hosts (for example a future company domain, or localhost) to the canonical ID.
+- **Unknown components:** the renderer adapter (`packages/a2ui-react`) rewrites any component whose catalog or type it doesn't cover into an `UnknownComponent` before it reaches `MessageProcessor`, because `A2uiSurface` renders nothing for unknown types. The wire format stays pure A2UI.
+- **zod split:** A2UI packages need zod 3. The MCP SDK v2 needs zod 4, which is installed only in `platform/api`.
+- **Platform interfaces** (`quoteStore`, `quoteClient`, `registryDb`, `tokenVerifier`) each have a Cloudflare implementation and an in-memory implementation for Node tests.
+- **In-account hops use service bindings.** HTTPS is used only for out-of-account services.
+
+## Repo layout
+
+```
+packages/contracts   action/persona/scope types, zod schemas, IDs, token claim types
+packages/auth        issueToken (Almanac only), verifyToken, JWKS cache, secret hashing
+packages/tokens      @everpure/tokens: DTCG tokens -> CSS per theme (helix, command-center, pure1)
+packages/catalogs    catalog sources (core/v1, sales/v1), parity tests
+packages/a2ui-react  @everpure/a2ui-react: createRenderer, custom components, UnknownComponent
+platform/api         almanac-registry Worker      platform/admin   almanac-admin Worker
+platform/web         Almanac public pages (Vite)  platform/migrations  D1 SQL
+services/*           sales-quote, sales-agent     portals/*        partner, seller, (customer)
+a2ui/catalogs        frozen catalog versions      published        frozen package tarballs
+schemas              service-manifest.schema.json skills           the two SKILL.md files
+scripts              release.ts, register.ts, generate-signing-key.ts, dev.mjs
+```
+
+## Commands
+
+```
+npm install
+npm run dev              # everything locally (wrangler dev + vite build --watch), no cloud account
+npm test                 # vitest, all workspaces
+npm run lint             # typecheck plus repo rule checks (no raw hex, no pricing words in portals, no secrets)
+npm run build            # build packages and web assets
+npm run release          # freeze catalogs and pack tarballs into published/ (refuses overwrites)
+npm run register -w <service>   # post-deploy registration with Almanac
+npm run keys:generate    # ES256 signing key -> wrangler secret put (never printed)
+```
+
+Local ports: registry 8787, admin 8788, quote 8791, agent 8792, partner 8801, seller 8802, customer 8803.

@@ -1,0 +1,40 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "seller-portal",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/bff/*"
+    ]
+  },
+  "services": [
+    {
+      "binding": "ALMANAC",
+      "service": "almanac-registry"
+    },
+    {
+      "binding": "SALES_QUOTE",
+      "service": "sales-quote"
+    },
+    {
+      "binding": "SALES_AGENT",
+      "service": "sales-agent"
+    }
+  ],
+  "vars": {
+    "APP_ID": "portal.seller",
+    "PLATFORM_URL": "https://almanac-registry.example.workers.dev",
+    "TOKEN_ENDPOINT": "https://almanac-registry.example.workers.dev/oauth/token",
+    "ENVIRONMENT": "production"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

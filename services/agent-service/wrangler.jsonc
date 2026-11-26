@@ -1,0 +1,31 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "sales-agent",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "services": [
+    {
+      "binding": "ALMANAC",
+      "service": "almanac-registry"
+    },
+    {
+      "binding": "QUOTE_SERVICE",
+      "service": "sales-quote"
+    }
+  ],
+  "vars": {
+    "SERVICE_ID": "sales.agent",
+    "PUBLIC_URL": "https://sales-agent.example.workers.dev",
+    "TOKEN_ISSUER": "https://almanac-registry.example.workers.dev",
+    "JWKS_URL": "https://almanac-registry.example.workers.dev/.well-known/jwks.json",
+    "PLATFORM_URL": "https://almanac-registry.example.workers.dev",
+    "AGENT_MODE": "scripted",
+    "ENVIRONMENT": "production"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

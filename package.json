@@ -1,0 +1,38 @@
+{
+  "name": "almanac",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/contracts",
+    "packages/auth",
+    "packages/tokens",
+    "packages/catalogs",
+    "packages/a2ui-react",
+    "platform/web",
+    "platform/api",
+    "platform/admin",
+    "services/quote-service",
+    "services/agent-service",
+    "portals/partner-portal",
+    "portals/seller-portal"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build --workspaces --if-present",
+    "test": "vitest run",
+    "lint": "tsc -p tsconfig.json --noEmit && node scripts/lint-rules.mjs",
+    "release": "tsx scripts/release.ts",
+    "keys:generate": "tsx scripts/generate-signing-key.ts",
+    "deploy": "npm run deploy --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261125.1",
+    "@types/node": "^22.10.0",
+    "concurrently": "^9.1.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0",
+    "wrangler": "^4.168.0"
+  },
+  "engines": { "node": ">=20" }
+}
