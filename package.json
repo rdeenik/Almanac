@@ -8,6 +8,7 @@
     "packages/tokens",
     "packages/catalogs",
     "packages/a2ui-react",
+    "platform/core",
     "platform/web",
     "platform/api",
     "platform/admin",
@@ -34,5 +35,7 @@
     "vitest": "^3.2.0",
     "wrangler": "^4.168.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

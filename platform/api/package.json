@@ -16,6 +16,7 @@
     "jose": "^6.2.0",
     "@everpure/contracts": "*",
     "@everpure/auth": "*",
-    "@everpure/catalogs": "*"
+    "@everpure/catalogs": "*",
+    "@almanac/core": "*"
   }
 }

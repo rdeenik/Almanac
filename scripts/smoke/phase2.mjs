@@ -1,0 +1,21 @@
+import { URLS, secrets, token, decode, check, done } from "./lib.mjs";
+
+const s = secrets();
+const partner = await token("portal.partner", s.clients["portal.partner"]);
+check("partner client gets a token", partner.status === 200);
+const claims = decode(partner.body.access_token);
+check("token persona is the client's fixed persona", claims.persona === "partner", `persona=${claims.persona}`);
+check("token audience and scopes", claims.aud.includes("sales.quote") && claims.scope.includes("quote:read"), `aud=${claims.aud} scope=${claims.scope}`);
+const other = await token("portal.partner", s.clients["portal.partner"], { persona: "seller" });
+check("request for another persona is refused", other.status === 400, `${other.status} ${other.body.error}`);
+const bad = await token("portal.partner", "app_wrong");
+check("bad secret is rejected", bad.status === 401);
+const jwks = await (await fetch(`${URLS.almanac}/.well-known/jwks.json`)).json();
+check("JWKS publishes the signing key without private material", jwks.keys.length >= 1 && !jwks.keys.some((k) => k.d));
+const header = JSON.parse(Buffer.from(partner.body.access_token.split(".")[0], "base64url").toString());
+check("token header has alg ES256 and a kid from the JWKS", header.alg === "ES256" && jwks.keys.some((k) => k.kid === header.kid));
+const meta = await (await fetch(`${URLS.almanac}/.well-known/oauth-authorization-server`)).json();
+check("authorization server metadata", meta.token_endpoint?.endsWith("/oauth/token") && meta.jwks_uri?.endsWith("/.well-known/jwks.json"));
+const admin = await fetch(`${URLS.admin}/apps`);
+check("admin (dev bypass on localhost) lists apps", admin.status === 200 && (await admin.text()).includes("portal.seller"));
+done();

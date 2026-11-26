@@ -11,6 +11,7 @@
     "hono": "^4.13.0",
     "jose": "^6.2.0",
     "@everpure/contracts": "*",
-    "@everpure/auth": "*"
+    "@everpure/auth": "*",
+    "@almanac/core": "*"
   }
 }

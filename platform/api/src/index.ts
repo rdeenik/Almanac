@@ -1,7 +1,35 @@
 import { Hono } from "hono";
+import { Registry, d1Sql, handleTokenRequest, authServerMetadata, oauthError } from "@almanac/core";
+import type { Env } from "./env.js";
+import { bodyLimit, rateLimit, clientIp } from "./middleware.js";
+import { signingKey, jwks } from "./keys.js";
 
-type Env = { ASSETS: Fetcher };
-const app = new Hono<{ Bindings: Env }>();
+type H = { Bindings: Env };
+const app = new Hono<H>();
+const issuer = (env: Env) => env.PLATFORM_URL.replace(/\/$/, "");
+export const registryFor = (env: Env) => new Registry(d1Sql(env.DB));
+
+app.use("*", bodyLimit);
+app.onError((err, c) => {
+  console.error("unhandled", err instanceof Error ? err.message : "error");
+  return c.json({ error: "internal_error" }, 500);
+});
+
 app.get("/health", (c) => c.json({ ok: true, worker: "almanac-registry" }));
-app.all("*", (c) => c.env.ASSETS.fetch(c.req.raw));
+
+// ---- OAuth 2.0 token issuer ----
+app.post("/oauth/token", rateLimit((e) => e.RL_TOKEN, (r) => `token:${clientIp(r)}`), async (c) => {
+  try {
+    return await handleTokenRequest(c.req.raw, { registry: registryFor(c.env), key: await signingKey(c.env), issuer: issuer(c.env) });
+  } catch (e) {
+    console.error("token endpoint error", e instanceof Error ? e.message : "error");
+    return oauthError(500, "server_error", "Token issuance failed");
+  }
+});
+app.get("/.well-known/jwks.json", async (c) => c.json(await jwks(c.env), 200, { "cache-control": "public, max-age=300" }));
+app.get("/.well-known/oauth-authorization-server", (c) => c.json(authServerMetadata(issuer(c.env))));
+
+// ---- static site (SPA) ----
+app.all("*", rateLimit((e) => e.RL_PUBLIC, (r) => `pub:${clientIp(r)}`), (c) => c.env.ASSETS.fetch(c.req.raw));
+
 export default app;
