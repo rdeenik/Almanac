@@ -30,8 +30,8 @@
   ],
   "vars": {
     "APP_ID": "portal.partner",
-    "PLATFORM_URL": "https://almanac-registry.example.workers.dev",
-    "TOKEN_ENDPOINT": "https://almanac-registry.example.workers.dev/oauth/token",
+    "PLATFORM_URL": "https://almanac-registry.rdeenik.workers.dev",
+    "TOKEN_ENDPOINT": "https://almanac-registry.rdeenik.workers.dev/oauth/token",
     "ENVIRONMENT": "production"
   },
   "observability": {

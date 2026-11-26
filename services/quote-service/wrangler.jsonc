@@ -22,10 +22,10 @@
   ],
   "vars": {
     "SERVICE_ID": "sales.quote",
-    "PUBLIC_URL": "https://sales-quote.example.workers.dev",
-    "TOKEN_ISSUER": "https://almanac-registry.example.workers.dev",
-    "JWKS_URL": "https://almanac-registry.example.workers.dev/.well-known/jwks.json",
-    "PLATFORM_URL": "https://almanac-registry.example.workers.dev",
+    "PUBLIC_URL": "https://sales-quote.rdeenik.workers.dev",
+    "TOKEN_ISSUER": "https://almanac-registry.rdeenik.workers.dev",
+    "JWKS_URL": "https://almanac-registry.rdeenik.workers.dev/.well-known/jwks.json",
+    "PLATFORM_URL": "https://almanac-registry.rdeenik.workers.dev",
     "FEATURE_POWER_SPACE": "false",
     "ENVIRONMENT": "production"
   },

@@ -18,10 +18,10 @@
   ],
   "vars": {
     "SERVICE_ID": "sales.agent",
-    "PUBLIC_URL": "https://sales-agent.example.workers.dev",
-    "TOKEN_ISSUER": "https://almanac-registry.example.workers.dev",
-    "JWKS_URL": "https://almanac-registry.example.workers.dev/.well-known/jwks.json",
-    "PLATFORM_URL": "https://almanac-registry.example.workers.dev",
+    "PUBLIC_URL": "https://sales-agent.rdeenik.workers.dev",
+    "TOKEN_ISSUER": "https://almanac-registry.rdeenik.workers.dev",
+    "JWKS_URL": "https://almanac-registry.rdeenik.workers.dev/.well-known/jwks.json",
+    "PLATFORM_URL": "https://almanac-registry.rdeenik.workers.dev",
     "AGENT_MODE": "scripted",
     "ENVIRONMENT": "production"
   },

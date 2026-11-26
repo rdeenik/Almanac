@@ -45,8 +45,8 @@
   "license": "UNLICENSED",
   "a2ui": {
     "catalogs": {
-      "https://almanac-registry.example.workers.dev/a2ui/catalogs/core/v1/catalog.json": "1.0",
-      "https://almanac-registry.example.workers.dev/a2ui/catalogs/sales/v1/catalog.json": "1.1"
+      "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/core/v1/catalog.json": "1.0",
+      "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/sales/v1/catalog.json": "1.1"
     },
     "protocolVersion": "1.0"
   }

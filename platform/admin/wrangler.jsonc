@@ -15,7 +15,7 @@
     }
   ],
   "vars": {
-    "PLATFORM_URL": "https://almanac-registry.example.workers.dev",
+    "PLATFORM_URL": "https://almanac-registry.rdeenik.workers.dev",
     "ENVIRONMENT": "production",
     "ACCESS_TEAM_DOMAIN": "https://<team>.cloudflareaccess.com",
     "ACCESS_AUD": "<access-application-aud>"

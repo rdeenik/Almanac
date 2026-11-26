@@ -57,9 +57,9 @@
     }
   ],
   "vars": {
-    "PLATFORM_URL": "https://almanac-registry.example.workers.dev",
+    "PLATFORM_URL": "https://almanac-registry.rdeenik.workers.dev",
     "ENVIRONMENT": "production",
-    "SERVICE_BINDINGS": "sales-quote.example.workers.dev=SALES_QUOTE,sales-agent.example.workers.dev=SALES_AGENT"
+    "SERVICE_BINDINGS": "sales-quote.rdeenik.workers.dev=SALES_QUOTE,sales-agent.rdeenik.workers.dev=SALES_AGENT"
   },
   "observability": {
     "enabled": true
