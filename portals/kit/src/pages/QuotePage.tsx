@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams, Link } from "react-router-dom";
 import { createRenderer } from "@everpure/a2ui-react";
 import { usePortalConfig } from "../index.js";
@@ -11,6 +11,9 @@ export function QuotePage() {
   const step = params.get("step");
   const config = usePortalConfig();
   const navigate = useNavigate();
+  // navigate changes identity on every route change; keep the renderer (and its surfaces) stable.
+  const navRef = useRef(navigate);
+  navRef.current = navigate;
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -20,7 +23,7 @@ export function QuotePage() {
       setError(null);
       try {
         return await routeAction(a, (name, ctx) => {
-          if (name === "portal.openQuote") navigate(`/quote/${encodeURIComponent(String(ctx.quoteId))}?step=${Number(ctx.step ?? 1)}`);
+          if (name === "portal.openQuote") navRef.current(`/quote/${encodeURIComponent(String(ctx.quoteId))}?step=${Number(ctx.step ?? 1)}`);
         });
       } catch (e) {
         setError((e as Error).message);
@@ -28,7 +31,7 @@ export function QuotePage() {
     },
     onOutcome: (o) => { if (o.type === "quote.submitted") setNotice(`Quote ${o.quoteId} submitted for approval.`); },
     onError: (e) => console.warn("A2UI renderer reported a problem", e),
-  }), [quoteId, config.theme, navigate]);
+  }), [quoteId, config.theme]);
 
   useEffect(() => {
     setError(null);
