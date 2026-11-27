@@ -7,8 +7,9 @@ export const QUOTE_ACTIONS = {
   "quote.setTerm": "quote:write",
   "quote.setWorkload": "quote:write",
   "quote.setOptions": "quote:write",
-  "quote.nextStep": "quote:write",
-  "quote.prevStep": "quote:write",
+  // Moving between steps needs only read: for a caller without quote:write the step isn't saved.
+  "quote.nextStep": "quote:read",
+  "quote.prevStep": "quote:read",
   "quote.submit": "quote:write",
 } as const satisfies Record<string, Scope>;
 

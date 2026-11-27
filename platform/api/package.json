@@ -17,6 +17,7 @@
     "@everpure/contracts": "*",
     "@everpure/auth": "*",
     "@everpure/catalogs": "*",
-    "@almanac/core": "*"
+    "@almanac/core": "*",
+    "@everpure/tokens": "*"
   }
 }

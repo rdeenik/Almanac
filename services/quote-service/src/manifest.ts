@@ -44,7 +44,7 @@ export function manifest(cfg: ServiceConfig) {
         surfaces: [
           {
             id: "quote.builder",
-            summary: "Three-step quote flow: configure (capacity, workload), term and options (priced option table), review and submit. Open it with the action quote.open and context { quoteId, step? }. Prices and visible fields depend on the caller's persona: sellers see discount and margin, partners see partner price only, customers see list and net.",
+            summary: "Three-step quote flow: configure (capacity, workload), term and options (priced option table), review and submit. Open it with the action quote.open and context { quoteId, step? }. Prices and visible fields depend on the caller's persona: sellers see discount and margin, partners see partner price only, customers see list and net. Callers with only quote:read get a read-only surface: they can move between steps, but edit controls and Submit are left out.",
             inputs: { opportunityId: "string", quoteId: "string?" },
             outcomes: ["quote.created", "quote.submitted"],
             scopes: ["quote:read", "quote:write"],

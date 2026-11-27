@@ -54,6 +54,10 @@ almanac-admin (Cloudflare Access) ──► same D1 `almanac`
 - **Catalog documents always carry the canonical catalog ID** (from `almanac.config.json`), whatever host serves them. Links (tarballs, skills, schema `$id`) use the serving host (`PLATFORM_URL` env).
 - **Validation** uses the frozen catalog JSON (the contract), not renderer code: each component is checked with `@cfworker/json-schema` against `ComponentCommon` + `catalog#/components/<Type>` with `unevaluatedProperties: false` (catches styling props). A2UI `common_types.json` is vendored in `packages/catalogs/schemas/`.
 - **Registration** does not store rejected versions (so a fixed manifest can reuse the version). Identical re-registration returns the stored report (200); changed content for an existing version is 409.
+- **MCP** (`platform/api/src/mcp.ts`): a valid builder key registers `create_sandbox_app` and `register_app`; an invalid key gets 401 (no silent downgrade). `corsOptions: false`. Tool arguments and results are never logged. Skills are resources `skill://<name>`.
+- **Sandbox apps**: persona customer, only `*:read` scopes of services with `allowSandboxClients` that serve customers, 14-day secret, max 10 per builder, `created_by = builder:<id>`. App dependencies: the app's own token (Almanac verifies its own JWT, no audience) or the creating builder's key.
+- **Quote navigation** (`quote.nextStep/prevStep`) needs only `quote:read`. Callers without `quote:write` get a read-only surface (no edit actions, no Submit) and their step changes are not saved.
+- **scaffold_app** returns a standalone React + Vite app and a dependency-free BFF Worker (`global_fetch_strictly_public` plus same-account service bindings derived from `*.workers.dev` hosts). Verified: it installs from the tarball URLs, typechecks, builds, and opens Q-1042 through the BFF with sandbox credentials.
 - **Health** is checked at registration and refreshed lazily (in `waitUntil`) when a service detail is read and the last check is over 5 minutes old. No Cron Trigger yet.
 
 ## Repo layout

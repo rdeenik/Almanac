@@ -8,3 +8,6 @@ export * from "./safe-fetch.js";
 export * from "./resolve.js";
 export * from "./registration.js";
 export * from "./search.js";
+export * from "./apps.js";
+export * from "./scaffold.js";
+export * from "./app-check.js";

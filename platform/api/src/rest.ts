@@ -4,8 +4,10 @@ import { parseBearer } from "@everpure/auth";
 import {
   Registry, ServiceStore, d1Sql, assetsFileSource, substitute, createSafeFetch, parseBindingMap,
   evaluateManifest, registerVersion, resolve, validateApp, listServices, capabilitiesOf, loadDeclaredCatalogs, validatePayload, parseCatalogRef,
+  verifyBuilder, createSandboxApp, setAppDependencies, mayManageApp, RegistryError,
   type RegistrationDeps, type Manifest,
 } from "@almanac/core";
+import { verifyOwnToken } from "./keys.js";
 import type { Env } from "./env.js";
 import { frozenFor } from "./files-routes.js";
 import { rateLimit, clientIp } from "./middleware.js";
@@ -211,6 +213,44 @@ rest.patch("/services/:id/versions/:version", writeLimit, async (c) => {
   if (!r.changes) return bad(c, `${id} ${version} is not an active version`, 404);
   await d.registry.audit(cred.prefix, "service.deprecate", id, { version, replacement: b.replacement ?? null });
   return c.json({ id, version, status: "deprecated", replacement: b.replacement ?? null });
+});
+
+// ---- builder self-service ----
+const unauthorized = (c: Context<H>, what: string) => c.json({ error: "unauthorized", message: `${what} is required` }, 401, { "www-authenticate": 'Bearer realm="almanac"' });
+const registryError = (c: Context<H>, e: unknown) => {
+  if (e instanceof RegistryError) return c.json({ error: e.status === 404 ? "not_found" : e.status === 429 ? "limit_reached" : "invalid_request", message: e.message }, e.status);
+  throw e;
+};
+
+rest.post("/sandbox-apps", writeLimit, async (c) => {
+  const d = depsFor(c.env);
+  const builder = await verifyBuilder(d.registry, parseBearer(c.req.header("authorization")));
+  if (!builder) return unauthorized(c, "A builder key (Authorization: Bearer bld_...)");
+  const b = await body<{ name?: string; services?: string[] }>(c);
+  try {
+    const app = await createSandboxApp(d.registry, d.store, builder.builderId, { name: String(b?.name ?? ""), services: Array.isArray(b?.services) ? b!.services : [] });
+    // The secret appears in this response once. It is never logged.
+    return c.json({ ...app, tokenEndpoint: `${base(c.env)}/oauth/token`, store: ["npx wrangler secret put APP_CLIENT_ID", "npx wrangler secret put APP_CLIENT_SECRET"] }, 201, { "cache-control": "no-store" });
+  } catch (e) { return registryError(c, e); }
+});
+
+rest.put("/apps/:id/dependencies", writeLimit, async (c) => {
+  const appId = c.req.param("id");
+  const d = depsFor(c.env);
+  const secret = parseBearer(c.req.header("authorization"));
+  // Either the app's own access token, or the builder key that created the app.
+  let who: { appSub?: string; builderId?: string } = {};
+  if (secret?.startsWith("bld_")) { const b = await verifyBuilder(d.registry, secret); if (b) who = { builderId: b.builderId }; }
+  else if (secret) {
+    const t = await verifyOwnToken(c.env, secret);
+    if (t) who = { appSub: t.sub };
+  }
+  if (!who.appSub && !who.builderId) return unauthorized(c, "The app's access token or the builder key that created it");
+  if (!(await mayManageApp(d.registry, appId, who))) return c.json({ error: "forbidden", message: `You can't change ${appId}'s dependencies` }, 403);
+  const b = await body<{ services?: { id: string; range?: string }[]; renderer?: string; tokens?: string; theme?: string }>(c);
+  try {
+    return c.json(await setAppDependencies(d.registry, d.store, appId, { services: b?.services ?? [], renderer: b?.renderer, tokens: b?.tokens, theme: b?.theme }, who.builderId ? `builder:${who.builderId}` : who.appSub!));
+  } catch (e) { return registryError(c, e); }
 });
 
 rest.all("*", (c) => c.json({ error: "not_found", message: "Unknown API route. See the skills for the REST API." }, 404));

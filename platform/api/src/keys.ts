@@ -17,3 +17,12 @@ export async function jwks(env: Env): Promise<{ keys: JWK[] }> {
   }
   return { keys };
 }
+
+/** Verify a token Almanac itself issued (signature, issuer, expiry). Used where Almanac is not in `aud`. */
+export async function verifyOwnToken(env: Env, token: string): Promise<{ sub: string } | null> {
+  const { jwtVerify, createLocalJWKSet } = await import("jose");
+  try {
+    const { payload } = await jwtVerify(token, createLocalJWKSet(await jwks(env)), { issuer: env.PLATFORM_URL.replace(/\/$/, ""), algorithms: ["ES256"] });
+    return typeof payload.sub === "string" ? { sub: payload.sub } : null;
+  } catch { return null; }
+}

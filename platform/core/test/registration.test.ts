@@ -152,3 +152,37 @@ function wrap(f: RegistrationDeps["fetch"], edit: (m: any) => any): Registration
     return url.endsWith("service-manifest.json") ? { ...r, text: JSON.stringify(edit(JSON.parse(r.text))) } : r;
   };
 }
+
+describe("sandbox apps and app checks", () => {
+  it("creates a customer, read-only sandbox app limited to sandbox-capable services", async () => {
+    await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
+    await reg.createBuilder({ id: "ana", name: "Ana", email: "ana@example.com" }, "admin");
+    const { createSandboxApp } = await import("../src/index.js");
+    const app = await createSandboxApp(reg, store, "ana", { name: "My portal", services: ["sales.quote", "sales.agent"] });
+    expect(app).toMatchObject({ clientId: "sandbox.my-portal", persona: "customer", scopes: ["quote:read"], audiences: ["sales.quote"] });
+    expect(app.skipped).toEqual([{ service: "sales.agent", reason: "not registered" }]);
+    expect(app.clientSecret.startsWith("app_")).toBe(true);
+    const days = (Date.parse(app.expiresAt) - Date.now()) / 86400_000;
+    expect(Math.round(days)).toBe(14);
+    const client = await reg.getClient(app.clientId);
+    expect(client?.sandbox).toBe(true);
+    expect(client?.created_by).toBe("builder:ana");
+  });
+
+  it("flags the usual app mistakes", async () => {
+    await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
+    const { checkApp } = await import("../src/index.js");
+    const r = await checkApp({
+      packageJson: { dependencies: { "@everpure/a2ui-react": "https://almanac.test/packages/everpure-a2ui-react/1.0.0.tgz", "@everpure/tokens": "^1.0.0" } },
+      usedSurfaces: ["sales.quote/quote.builder", "sales.quote/quote.nope"],
+      tokenOverrides: { "--ep-color-accent": "var(--brand)", "--ep-color-text": "black" },
+      styleRules: ".card { color: #333; }",
+      browserSource: "function OptionTable() {}\nfetch('https://sales-quote.test/a2ui', { headers: { authorization: 'Bearer x' } })",
+      bffConfig: { vars: { APP_CLIENT_SECRET: "x" } },
+      theme: "pure1",
+    }, { store, frozen: deps.frozen, linkBase: "https://almanac.test", serviceHosts: ["sales-quote.test"] });
+    const rules = r.findings.filter((f) => f.severity === "error").map((f) => f.rule).sort();
+    expect(r.ok).toBe(false);
+    expect(rules).toEqual(["hand-built-component", "locked-token", "platform-package-range", "raw-hex", "secret-in-browser", "secret-in-vars", "service-url-in-browser", "unknown-surface"]);
+  });
+});

@@ -5,6 +5,7 @@ import { bodyLimit, rateLimit, clientIp } from "./middleware.js";
 import { signingKey, jwks } from "./keys.js";
 import { files } from "./files-routes.js";
 import { rest } from "./rest.js";
+import { handleMcp } from "./mcp.js";
 
 type H = { Bindings: Env };
 const app = new Hono<H>();
@@ -30,6 +31,9 @@ app.post("/oauth/token", rateLimit((e) => e.RL_TOKEN, (r) => `token:${clientIp(r
 });
 app.get("/.well-known/jwks.json", async (c) => c.json(await jwks(c.env), 200, { "cache-control": "public, max-age=300" }));
 app.get("/.well-known/oauth-authorization-server", (c) => c.json(authServerMetadata(issuer(c.env))));
+
+// ---- MCP ----
+app.all("/mcp", rateLimit((e) => e.RL_PUBLIC, (r) => `mcp:${clientIp(r)}`), (c) => handleMcp(c.req.raw, c.env, c.executionCtx as unknown as ExecutionContext));
 
 // ---- REST API and frozen files ----
 app.use("/api/*", rateLimit((e) => e.RL_PUBLIC, (r) => `pub:${clientIp(r)}`));

@@ -3,7 +3,11 @@ import { CATALOG_IDS, CAPACITIES_TB, TERMS_MONTHS, WORKLOADS, DEMO_OPPORTUNITIES
 import { price, priceForPersona, powerAndSpace } from "./pricing.js";
 import type { Quote } from "./store.js";
 
-export interface RenderOptions { persona: Persona; powerSpace: boolean; viewStep?: number }
+export interface RenderOptions {
+  persona: Persona; powerSpace: boolean; viewStep?: number;
+  /** False for callers without quote:write: edit controls and Submit are left out. */
+  canWrite?: boolean;
+}
 
 const SALES = { "@catalogId": CATALOG_IDS.sales };
 const STEPS = ["Configure", "Term and options", "Review and submit"];
@@ -76,7 +80,7 @@ export function dataModel(q: Quote, opts: RenderOptions) {
 export function components(q: Quote, opts: RenderOptions): A2uiComponent[] {
   const step = opts.viewStep ?? q.step;
   const qid = q.id;
-  const editable = q.status === "draft";
+  const editable = q.status === "draft" && opts.canWrite !== false;
   const nav = (back: boolean, next: { label: string; name: string; primary?: boolean } | null): A2uiComponent[] => [
     { id: "nav", component: "Row", justify: "spaceBetween", children: [back ? "navBack" : "navSpacer", next ? "navNext" : "navSpacer2"] },
     ...(back ? button("navBack", "Back", "quote.prevStep", { quoteId: qid, fromStep: { "@path": "/ui/step" } }) : [text("navSpacer", "")]),

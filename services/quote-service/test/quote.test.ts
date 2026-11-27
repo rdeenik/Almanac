@@ -146,3 +146,22 @@ describe("service-to-service and public endpoints", () => {
     }
   });
 });
+
+describe("read-only callers", () => {
+  it("a caller with only quote:read can open and move through steps, sees no edit controls, and changes nothing", async () => {
+    const { tokenFor, action, post, store } = await setup();
+    const reader = await tokenFor("customer", ["quote:read"]);
+    const open = await post("/a2ui", action("quote.open", { quoteId: "Q-1042", step: 2 }), reader);
+    expect(open.status).toBe(200);
+    const body = JSON.stringify(await open.json());
+    expect(body).not.toContain("quote.submit");
+    const before = (await store.get("Q-1042"))!.step;
+    const back = await post("/a2ui", action("quote.prevStep", { quoteId: "Q-1042", fromStep: 2 }), reader);
+    expect(back.status).toBe(200);
+    const backBody = JSON.stringify(await back.json());
+    expect(backBody).not.toContain("quote.setTerm");
+    expect((await store.get("Q-1042"))!.step).toBe(before);
+    const edit = await post("/a2ui", action("quote.setTerm", { quoteId: "Q-1042", termMonths: 60 }), reader);
+    expect(edit.status).toBe(403);
+  });
+});

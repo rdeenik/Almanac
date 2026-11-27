@@ -2,7 +2,7 @@ import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { A2uiRequest, QUOTE_ACTIONS, QuoteId, OpportunityId, CAPACITIES_TB, TERMS_MONTHS, WORKLOADS, type AccessTokenClaims, type QuoteAction, type Persona } from "@everpure/contracts";
 import type { VerifyResult } from "@everpure/auth";
-import { wwwAuthenticate } from "@everpure/auth";
+import { wwwAuthenticate, scopesOf } from "@everpure/auth";
 import { price, priceForPersona } from "./pricing.js";
 import { seedQuote, type Quote, type QuoteStore } from "./store.js";
 import { openMessages, updateMessages, surfaceId } from "./surface.js";
@@ -64,7 +64,7 @@ export function createApp(deps: Deps) {
     return q;
   }
   const save = async (q: Quote) => { q.updatedAt = new Date(now()).toISOString(); await deps.store.put(q); };
-  const opts = (persona: Persona, viewStep?: number) => ({ persona, powerSpace: deps.config.powerSpace, viewStep });
+  const opts = (persona: Persona, viewStep?: number, canWrite = true) => ({ persona, powerSpace: deps.config.powerSpace, viewStep, canWrite });
 
   // ---------- public ----------
   app.get("/health", (c) => c.json({ ok: true, version: serviceVersion(deps.config.powerSpace) }));
@@ -95,17 +95,21 @@ export function createApp(deps: Deps) {
     const claims = await auth(c, scope);
     if (claims instanceof Response) return claims;
     const persona = claims.persona;
+    const canWrite = scopesOf(claims).has("quote:write");
     const quoteId = QuoteId.parse(context.quoteId);
     const q = await load(quoteId);
     const action = name as QuoteAction;
 
     if (action === "quote.open") {
       const step = context.step === undefined ? undefined : Step.parse(context.step);
-      return c.json({ messages: openMessages(q, opts(persona, step)) });
+      return c.json({ messages: openMessages(q, opts(persona, step, canWrite)) });
     }
     if (action === "quote.nextStep" || action === "quote.prevStep") {
       const from = context.fromStep === undefined ? q.step : Step.parse(context.fromStep);
-      q.step = Math.min(2, Math.max(0, from + (action === "quote.nextStep" ? 1 : -1)));
+      const to = Math.min(2, Math.max(0, from + (action === "quote.nextStep" ? 1 : -1)));
+      // Readers move through the steps without changing the stored quote.
+      if (!canWrite) return c.json({ messages: updateMessages(q, opts(persona, to, false)) });
+      q.step = to;
       await save(q);
       return c.json({ messages: updateMessages(q, opts(persona)) });
     }
