@@ -1,0 +1,455 @@
+{
+  "$schema": "https://a2ui.org/specification/v1_0/catalog_definition.json",
+  "$id": "{{PLATFORM_URL}}/a2ui/catalogs/core/v1/1.0/catalog.json",
+  "protocolVersion": "1.0",
+  "title": "Everpure core",
+  "description": "Layout, text and input components.",
+  "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/core/v1/catalog.json",
+  "metadata": {
+    "extensions": {
+      "everpure": {
+        "version": "1.0",
+        "owner": "platform",
+        "status": "published"
+      }
+    }
+  },
+  "instructions": "Everpure core layout and input components, a subset of the A2UI v1.0 basic catalog. Use these for structure and text. Domain components come from domain catalogs such as sales/v1.",
+  "components": {
+    "Text": {
+      "type": "object",
+      "description": "Displays text. Use for labels, headings (Markdown #) and short paragraphs. Do not use for prices in a breakdown: use PriceSummary.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Text"
+            },
+            "text": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString",
+              "description": "Text to show. Simple Markdown: headings (#, ##, ###) and **bold**."
+            },
+            "variant": {
+              "type": "string",
+              "enum": [
+                "caption",
+                "body"
+              ],
+              "default": "body"
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "text"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use for labels, headings (Markdown #) and short paragraphs. Do not use for prices in a breakdown: use PriceSummary."
+          }
+        }
+      }
+    },
+    "Row": {
+      "type": "object",
+      "description": "Horizontal layout. Use to lay children out horizontally, for example a button bar.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Row"
+            },
+            "children": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/ChildList"
+            },
+            "justify": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "spaceBetween",
+                "spaceAround",
+                "spaceEvenly",
+                "stretch"
+              ]
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "stretch"
+              ]
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "children"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use to lay children out horizontally, for example a button bar."
+          }
+        }
+      }
+    },
+    "Column": {
+      "type": "object",
+      "description": "Vertical layout. Use as the root of most surfaces and to stack sections vertically.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Column"
+            },
+            "children": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/ChildList"
+            },
+            "justify": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "spaceBetween",
+                "spaceAround",
+                "spaceEvenly",
+                "stretch"
+              ]
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "stretch"
+              ]
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "children"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use as the root of most surfaces and to stack sections vertically."
+          }
+        }
+      }
+    },
+    "List": {
+      "type": "object",
+      "description": "A list of items. Use for a repeated set of similar items, usually with a template ChildList bound to a data array.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "List"
+            },
+            "children": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/ChildList"
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "vertical",
+                "horizontal"
+              ],
+              "default": "vertical"
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "stretch"
+              ]
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "children"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use for a repeated set of similar items, usually with a template ChildList bound to a data array."
+          }
+        }
+      }
+    },
+    "Card": {
+      "type": "object",
+      "description": "A container with a surface background. Use to group one section visually. Put a Column inside for several children.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Card"
+            },
+            "child": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Child"
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "child"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use to group one section visually. Put a Column inside for several children."
+          }
+        }
+      }
+    },
+    "Divider": {
+      "type": "object",
+      "description": "A thin separator line. Use sparingly between sections.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Divider"
+            },
+            "axis": {
+              "type": "string",
+              "enum": [
+                "horizontal",
+                "vertical"
+              ],
+              "default": "horizontal"
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use sparingly between sections."
+          }
+        }
+      }
+    },
+    "Button": {
+      "type": "object",
+      "description": "A clickable button. Use for actions the user takes. One primary button per surface. Actions are named intents such as quote.submit, never URLs.",
+      "allOf": [
+        {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Checkable"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "Button"
+            },
+            "child": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Child",
+              "description": "Usually a Text component."
+            },
+            "variant": {
+              "type": "string",
+              "enum": [
+                "default",
+                "primary",
+                "borderless"
+              ],
+              "default": "default"
+            },
+            "action": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Action"
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "child",
+            "action"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use for actions the user takes. One primary button per surface. Actions are named intents such as quote.submit, never URLs."
+          }
+        }
+      }
+    },
+    "TextField": {
+      "type": "object",
+      "description": "A text input. Use for free text input bound to the data model. Never ask for secrets.",
+      "allOf": [
+        {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Checkable"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "TextField"
+            },
+            "label": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString"
+            },
+            "value": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString"
+            },
+            "placeholder": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString"
+            },
+            "variant": {
+              "type": "string",
+              "enum": [
+                "longText",
+                "number",
+                "shortText",
+                "obscured"
+              ],
+              "default": "shortText"
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "label",
+            "value"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use for free text input bound to the data model. Never ask for secrets."
+          }
+        }
+      }
+    },
+    "CheckBox": {
+      "type": "object",
+      "description": "A checkbox. Use for a single yes or no choice bound to the data model.",
+      "allOf": [
+        {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Checkable"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "CheckBox"
+            },
+            "label": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString"
+            },
+            "value": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicBoolean"
+            },
+            "weight": {
+              "$ref": "#/$defs/Weight"
+            }
+          },
+          "required": [
+            "component",
+            "label",
+            "value"
+          ]
+        }
+      ],
+      "metadata": {
+        "extensions": {
+          "everpure": {
+            "instructions": "Use for a single yes or no choice bound to the data model."
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "anyComponent": {
+      "oneOf": [
+        {
+          "$ref": "#/components/Text"
+        },
+        {
+          "$ref": "#/components/Row"
+        },
+        {
+          "$ref": "#/components/Column"
+        },
+        {
+          "$ref": "#/components/List"
+        },
+        {
+          "$ref": "#/components/Card"
+        },
+        {
+          "$ref": "#/components/Divider"
+        },
+        {
+          "$ref": "#/components/Button"
+        },
+        {
+          "$ref": "#/components/TextField"
+        },
+        {
+          "$ref": "#/components/CheckBox"
+        }
+      ]
+    },
+    "anyFunction": {
+      "not": {}
+    },
+    "Weight": {
+      "type": "number",
+      "description": "Relative weight within a Row or Column, like CSS flex-grow. Only on direct children of Row or Column."
+    }
+  }
+}

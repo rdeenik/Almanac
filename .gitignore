@@ -11,3 +11,4 @@ coverage/
 .DS_Store
 *.tsbuildinfo
 .local-dev.log
+platform/api/dist-assets/

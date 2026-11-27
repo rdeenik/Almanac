@@ -1,0 +1,13 @@
+{
+  "name": "@everpure/tokens",
+  "versions": {
+    "1.0.0": {
+      "tarball": "{{PLATFORM_URL}}/packages/everpure-tokens/1.0.0.tgz",
+      "sha256": "681770bc3b4cde6c1bf94632d8f45aacdb06981d5efb52c965d2cac1d1e5f903",
+      "integrity": "sha512-ZWylxB3p+J8FflrXnAkxFQv/eSinNLDMET3eYbommK/Ieb9mT/+w7sNM8QGZLaNpek4iCkZtYNSz0yZb7l23jg==",
+      "peerDependencies": {},
+      "releasedAt": "2026-11-27T00:08:27.761Z"
+    }
+  },
+  "latest": "1.0.0"
+}

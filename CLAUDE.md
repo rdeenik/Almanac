@@ -49,7 +49,12 @@ almanac-admin (Cloudflare Access) ──► same D1 `almanac`
 - **Unknown components:** the renderer adapter (`packages/a2ui-react`) rewrites any component whose catalog or type it doesn't cover into an `UnknownComponent` before it reaches `MessageProcessor`, because `A2uiSurface` renders nothing for unknown types. The wire format stays pure A2UI.
 - **zod split:** A2UI packages need zod 3. The MCP SDK v2 needs zod 4, which is installed only in `platform/api`.
 - **Platform interfaces** (`quoteStore`, `quoteClient`, `registryDb`, `tokenVerifier`) each have a Cloudflare implementation and an in-memory implementation for Node tests.
-- **In-account hops use service bindings.** HTTPS is used only for out-of-account services.
+- **In-account hops use service bindings.** HTTPS is used only for out-of-account services. Almanac's own outbound fetches (manifests, examples, OpenAPI, health) go through `createSafeFetch` (`platform/core/src/safe-fetch.ts`): binding map first, otherwise HTTPS only, private-range check via DNS over HTTPS, 5 s timeout, 256 KB cap, no redirects.
+- **Release** (`scripts/release.ts`): frozen catalogs in `a2ui/catalogs/<name>/v<major>/<minor>/catalog.json` (+ `index.json`), tarballs in `published/everpure-<pkg>/<version>.tgz` (+ `index.json`). Existing identical versions are skipped; existing versions with different content fail the whole release; nothing new also fails. Nothing is written until every check passes. `npm pack` is byte-reproducible, so tarballs are compared by hash.
+- **Catalog documents always carry the canonical catalog ID** (from `almanac.config.json`), whatever host serves them. Links (tarballs, skills, schema `$id`) use the serving host (`PLATFORM_URL` env).
+- **Validation** uses the frozen catalog JSON (the contract), not renderer code: each component is checked with `@cfworker/json-schema` against `ComponentCommon` + `catalog#/components/<Type>` with `unevaluatedProperties: false` (catches styling props). A2UI `common_types.json` is vendored in `packages/catalogs/schemas/`.
+- **Registration** does not store rejected versions (so a fixed manifest can reuse the version). Identical re-registration returns the stored report (200); changed content for an existing version is 409.
+- **Health** is checked at registration and refreshed lazily (in `waitUntil`) when a service detail is read and the last check is over 5 minutes old. No Cron Trigger yet.
 
 ## Repo layout
 
@@ -76,7 +81,7 @@ npm test                 # vitest, all workspaces
 npm run lint             # typecheck plus repo rule checks (no raw hex, no pricing words in portals, no secrets)
 npm run build            # build packages and web assets
 npm run release          # freeze catalogs and pack tarballs into published/ (refuses overwrites)
-npm run register -w <service>   # post-deploy registration with Almanac
+npm run register -w <service>   # post-deploy registration with Almanac (add -- --local against npm run dev)
 npm run keys:generate    # ES256 signing key -> wrangler secret put (never printed)
 ```
 

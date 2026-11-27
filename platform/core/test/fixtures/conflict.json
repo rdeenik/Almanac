@@ -1,0 +1,38 @@
+[
+  {
+    "schemaVersion": "1", "id": "sales.quote", "name": "Quote builder", "version": "3.0.0",
+    "description": "Fixture: a future quote service on sales/v2.",
+    "owner": { "team": "CPQ", "contact": "cpq@example.com" }, "channel": "prod",
+    "health": "https://sales-quote.test/health", "personas": ["partner", "seller", "customer"],
+    "auth": { "type": "oauth2-client-credentials", "issuer": "https://almanac.test", "tokenEndpoint": "https://almanac.test/oauth/token", "scopes": { "quote:read": "r" } },
+    "dataClassification": "illustrative", "deprecated": false,
+    "interfaces": { "a2ui": { "endpoint": "https://sales-quote.test/a2ui",
+      "catalogs": [{ "id": "{{PLATFORM_URL}}/a2ui/catalogs/core/v1/catalog.json", "minVersion": "1.0" }, { "id": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json", "minVersion": "2.0" }],
+      "surfaces": [{ "id": "quote.builder", "summary": "x", "scopes": ["quote:read"], "examples": ["https://sales-quote.test/examples/x.json"] }],
+      "actions": { "quote.open": "quote:read" } } }
+  },
+  {
+    "schemaVersion": "1", "id": "sales.quote", "name": "Quote builder", "version": "2.3.0",
+    "description": "Fixture: the last quote service on sales/v1.",
+    "owner": { "team": "CPQ", "contact": "cpq@example.com" }, "channel": "prod",
+    "health": "https://sales-quote.test/health", "personas": ["partner", "seller", "customer"],
+    "auth": { "type": "oauth2-client-credentials", "issuer": "https://almanac.test", "tokenEndpoint": "https://almanac.test/oauth/token", "scopes": { "quote:read": "r" } },
+    "dataClassification": "illustrative", "deprecated": false,
+    "interfaces": { "a2ui": { "endpoint": "https://sales-quote.test/a2ui",
+      "catalogs": [{ "id": "{{PLATFORM_URL}}/a2ui/catalogs/core/v1/catalog.json", "minVersion": "1.0" }, { "id": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v1/catalog.json", "minVersion": "1.0" }],
+      "surfaces": [{ "id": "quote.builder", "summary": "x", "scopes": ["quote:read"], "examples": ["https://sales-quote.test/examples/x.json"] }],
+      "actions": { "quote.open": "quote:read" } } }
+  },
+  {
+    "schemaVersion": "1", "id": "sales.proposal", "name": "Proposals", "version": "1.4.0",
+    "description": "Fixture: a proposal service that only supports sales/v1.",
+    "owner": { "team": "Proposals", "contact": "p@example.com" }, "channel": "prod",
+    "health": "https://sales-proposal.test/health", "personas": ["seller"],
+    "auth": { "type": "oauth2-client-credentials", "issuer": "https://almanac.test", "tokenEndpoint": "https://almanac.test/oauth/token", "scopes": { "proposal:read": "r" } },
+    "dataClassification": "illustrative", "deprecated": false,
+    "interfaces": { "a2ui": { "endpoint": "https://sales-proposal.test/a2ui",
+      "catalogs": [{ "id": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v1/catalog.json", "minVersion": "1.1" }],
+      "surfaces": [{ "id": "proposal.view", "summary": "x", "scopes": ["proposal:read"], "examples": ["https://sales-proposal.test/examples/x.json"] }],
+      "actions": { "proposal.open": "proposal:read" } } }
+  }
+]

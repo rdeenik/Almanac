@@ -1,0 +1,25 @@
+{
+  "catalogs": [
+    {
+      "name": "core",
+      "major": 1,
+      "version": "1.0",
+      "sha256": "e3c60ba453e1fb83fc6bcb828223861b85412290edfe4f9c108b20f8dcb3feba",
+      "frozenAt": "2026-11-26T23:58:59.056Z"
+    },
+    {
+      "name": "sales",
+      "major": 1,
+      "version": "1.0",
+      "sha256": "c1ba806caafd66cd61b4da0ce096b952176ed8dd030bead20e09d3a451c67fcf",
+      "frozenAt": "2026-11-26T23:58:59.056Z"
+    },
+    {
+      "name": "sales",
+      "major": 1,
+      "version": "1.1",
+      "sha256": "ff127645a17e84b5dbc2a2a89b30b3f23f171270fa4d298f3aac0d98be6bb3b0",
+      "frozenAt": "2026-11-26T23:58:59.056Z"
+    }
+  ]
+}

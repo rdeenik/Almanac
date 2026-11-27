@@ -22,3 +22,7 @@ export function parseCatalogId(id: string): { base: string; name: string; major:
 export function canonicalCatalogId(id: string, aliases: Record<string, string> = {}): string {
   return aliases[id] ?? id;
 }
+
+/** Themes in @everpure/tokens (kept equal by a test in platform/core). */
+export const THEME_NAMES = ["helix", "command-center", "pure1"] as const;
+export type ThemeName = (typeof THEME_NAMES)[number];

@@ -3,6 +3,8 @@ import { Registry, d1Sql, handleTokenRequest, authServerMetadata, oauthError } f
 import type { Env } from "./env.js";
 import { bodyLimit, rateLimit, clientIp } from "./middleware.js";
 import { signingKey, jwks } from "./keys.js";
+import { files } from "./files-routes.js";
+import { rest } from "./rest.js";
 
 type H = { Bindings: Env };
 const app = new Hono<H>();
@@ -28,6 +30,12 @@ app.post("/oauth/token", rateLimit((e) => e.RL_TOKEN, (r) => `token:${clientIp(r
 });
 app.get("/.well-known/jwks.json", async (c) => c.json(await jwks(c.env), 200, { "cache-control": "public, max-age=300" }));
 app.get("/.well-known/oauth-authorization-server", (c) => c.json(authServerMetadata(issuer(c.env))));
+
+// ---- REST API and frozen files ----
+app.use("/api/*", rateLimit((e) => e.RL_PUBLIC, (r) => `pub:${clientIp(r)}`));
+app.route("/api/v1", rest);
+app.all("/api/*", (c) => c.json({ error: "not_found" }, 404));
+app.route("/", files);
 
 // ---- static site (SPA) ----
 app.all("*", rateLimit((e) => e.RL_PUBLIC, (r) => `pub:${clientIp(r)}`), (c) => c.env.ASSETS.fetch(c.req.raw));

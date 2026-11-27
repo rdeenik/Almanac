@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "{{PLATFORM_URL}}/schemas/service/v1.json",
+  "title": "Everpure service manifest, schema version 1",
+  "description": "Served by each service at /.well-known/service-manifest.json and registered with Almanac. A service lists only the interfaces it has. Every URL must be on the service's allowed host.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "version", "description", "owner", "channel", "health", "personas", "auth", "dataClassification", "deprecated", "interfaces"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "1" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*\\.[a-z][a-z0-9-]*$", "description": "<domain>.<name>, for example sales.quote. The domain must be on Almanac's allowed list." },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "version": { "type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$", "description": "Semantic version. A breaking change to a surface, action or required catalog major needs a new major." },
+    "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "owner": {
+      "type": "object", "required": ["team", "contact"], "additionalProperties": false,
+      "properties": { "team": { "type": "string", "minLength": 1 }, "contact": { "type": "string", "format": "email" } }
+    },
+    "channel": { "enum": ["prod", "beta"] },
+    "health": { "$ref": "#/$defs/httpsUrl" },
+    "personas": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["partner", "seller", "customer"] } },
+    "auth": {
+      "type": "object", "required": ["type", "issuer", "tokenEndpoint", "scopes"], "additionalProperties": false,
+      "properties": {
+        "type": { "const": "oauth2-client-credentials" },
+        "issuer": { "type": "string", "format": "uri" },
+        "tokenEndpoint": { "type": "string", "format": "uri" },
+        "scopes": {
+          "type": "object", "minProperties": 1,
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$" },
+          "additionalProperties": { "type": "string", "minLength": 1 },
+          "description": "Scope name to description. Scopes use the service's own prefix (sales.quote owns quote:*)."
+        },
+        "allowSandboxClients": { "type": "boolean", "default": false }
+      }
+    },
+    "dataClassification": { "enum": ["illustrative", "internal", "confidential"] },
+    "deprecated": { "type": "boolean" },
+    "replacement": { "type": "string", "description": "Service ID and version range that replaces this one, when deprecated." },
+    "patchToOlderLine": { "type": "boolean", "description": "Set on a patch to an older major or minor line, so a version lower than the latest is accepted." },
+    "interfaces": {
+      "type": "object", "minProperties": 1, "additionalProperties": false,
+      "properties": {
+        "a2ui": {
+          "type": "object", "required": ["endpoint", "catalogs", "surfaces", "actions"], "additionalProperties": false,
+          "properties": {
+            "endpoint": { "$ref": "#/$defs/httpsUrl" },
+            "catalogs": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "required": ["id", "minVersion"], "additionalProperties": false,
+                "properties": {
+                  "id": { "type": "string", "format": "uri", "pattern": "/a2ui/catalogs/[a-z0-9-]+/v[0-9]+/catalog\\.json$" },
+                  "minVersion": { "type": "string", "pattern": "^\\d+\\.\\d+$" }
+                }
+              }
+            },
+            "surfaces": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "required": ["id", "summary", "scopes", "examples"], "additionalProperties": false,
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-zA-Z0-9]*)+$" },
+                  "summary": { "type": "string", "minLength": 1, "maxLength": 1000 },
+                  "inputs": { "type": "object", "additionalProperties": { "type": "string" } },
+                  "outcomes": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*\\.[a-z][a-zA-Z0-9]*$" } },
+                  "scopes": { "type": "array", "items": { "type": "string" } },
+                  "examples": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/httpsUrl" } }
+                }
+              }
+            },
+            "actions": {
+              "type": "object",
+              "propertyNames": { "pattern": "^[a-z][a-z0-9]*\\.[a-z][a-zA-Z0-9]*$" },
+              "additionalProperties": { "type": "string" },
+              "description": "Action name to the scope it needs."
+            }
+          }
+        },
+        "api": {
+          "type": "object", "required": ["openapi"], "additionalProperties": false,
+          "properties": { "openapi": { "$ref": "#/$defs/httpsUrl" } }
+        },
+        "mcp": {
+          "type": "object", "required": ["endpoint", "transport"], "additionalProperties": false,
+          "properties": {
+            "endpoint": { "$ref": "#/$defs/httpsUrl" },
+            "transport": { "enum": ["streamable-http", "sse"] },
+            "tools": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "a2a": {
+          "type": "object", "required": ["agentCard"], "additionalProperties": false,
+          "properties": { "agentCard": { "$ref": "#/$defs/httpsUrl" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "httpsUrl": { "type": "string", "format": "uri", "pattern": "^(https://|http://localhost[:/])", "description": "HTTPS URL on the service's allowed host. http://localhost is accepted only by a local development registry." }
+  }
+}

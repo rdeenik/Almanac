@@ -5,6 +5,11 @@ import "@everpure/a2ui-react/styles.css";
 import "./site.css";
 import { Gallery } from "./pages/Gallery.js";
 import { Home } from "./pages/Home.js";
+import { Services } from "./pages/Services.js";
+import { ServiceDetail } from "./pages/ServiceDetail.js";
+import { Design } from "./pages/Design.js";
+import { Packages } from "./pages/Packages.js";
+import { Skills } from "./pages/Skills.js";
 
 function Shell() {
   return (
@@ -22,7 +27,12 @@ function Shell() {
       <main className="site-main">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/services/:id" element={<ServiceDetail />} />
           <Route path="/components" element={<Gallery />} />
+          <Route path="/design" element={<Design />} />
+          <Route path="/packages" element={<Packages />} />
+          <Route path="/skills" element={<Skills />} />
           <Route path="*" element={<p>Not found.</p>} />
         </Routes>
       </main>
