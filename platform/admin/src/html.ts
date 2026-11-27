@@ -25,7 +25,7 @@ export function page(title: string, email: string | null, body: Body) {
   return html`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>${title} · Almanac admin</title><style>${raw(STYLE)}</style></head><body>
 <header><strong>Almanac admin</strong>
-<a href="/services">Services</a><a href="/apps">Apps</a><a href="/builders">Builders</a><a href="/credentials">Credentials</a><a href="/audit">Audit log</a>
+<a href="/services">Services</a><a href="/apps">Apps</a><a href="/builders">Builders</a><a href="/domains">Domains</a><a href="/credentials">Credentials</a><a href="/audit">Audit log</a>
 <span class="muted" style="margin-left:auto">${email ?? ""}</span></header>
 <main><h1>${title}</h1>${body}</main></body></html>`;
 }

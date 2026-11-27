@@ -1,6 +1,6 @@
 import { Hono, type Context } from "hono";
 import { html } from "hono/html";
-import { Registry, d1Sql, RegistryError, SANDBOX_TTL_DAYS } from "@almanac/core";
+import { Registry, ServiceStore, d1Sql, RegistryError, SANDBOX_TTL_DAYS } from "@almanac/core";
 import { PERSONAS, SCOPES } from "@everpure/contracts";
 import { adminIdentity, type AccessEnv } from "./access.js";
 import { page, secretBlock } from "./html.js";
@@ -11,6 +11,7 @@ type C = Context<{ Bindings: Env; Variables: V }>;
 
 const app = new Hono<{ Bindings: Env; Variables: V }>();
 const reg = (c: C) => new Registry(d1Sql(c.env.DB));
+const store = (c: C) => new ServiceStore(d1Sql(c.env.DB));
 
 app.use("*", async (c, next) => {
   c.header("cache-control", "no-store");
@@ -57,12 +58,16 @@ ${expiring.length ? html`<div class="warn"><strong>Expiring within 14 days</stro
 app.get("/services", async (c) => {
   const r = reg(c);
   const [services, domains] = await Promise.all([r.listServices(), r.listDomains()]);
+  const st = store(c);
+  const info = new Map(await Promise.all(services.map(async (s) => [s.id, { versions: await st.versions(s.id), health: await st.latestHealth(s.id), consumers: (await st.consumers(s.id)).length }] as const)));
   return c.html(page("Services", c.get("email"), html`
-<table><tr><th>ID</th><th>Name</th><th>Team</th><th>Allowed host</th><th>Status</th><th></th></tr>
-${services.map((s) => html`<tr><td><code>${s.id}</code></td><td>${s.name}</td><td>${s.owner_team}<br><span class="muted">${s.contact_email}</span></td><td><code>${s.allowed_host}</code></td><td>${s.status}</td>
+<table><tr><th>ID</th><th>Name</th><th>Team</th><th>Allowed host</th><th>Versions</th><th>Health</th><th>Status</th><th></th></tr>
+${services.map((s) => { const i = info.get(s.id)!; return html`<tr><td><a href="${c.env.PLATFORM_URL}/services/${s.id}"><code>${s.id}</code></a></td><td>${s.name}</td><td>${s.owner_team}<br><span class="muted">${s.contact_email}</span></td><td><code>${s.allowed_host}</code></td>
+<td>${i.versions.length ? i.versions.slice(0, 4).map((v) => html`<code>${v.version}</code> ${v.status === "active" ? "" : html`<span class="muted">${v.status}</span>`}<br>`) : html`<span class="muted">not registered</span>`}${i.consumers ? html`<span class="muted">${i.consumers} consumer(s)</span>` : ""}</td>
+<td>${i.health ? html`${i.health.ok ? "ok" : html`<strong>down</strong>`} <span class="muted">${i.health.checked_at.slice(0, 16)}</span>` : html`<span class="muted">unknown</span>`}</td><td>${s.status}</td>
 <td><form class="inline" method="post" action="/services/${s.id}/status"><input type="hidden" name="status" value="${s.status === "active" ? "suspended" : "active"}"><button>${s.status === "active" ? "Suspend" : "Activate"}</button></form>
 <form class="inline" method="post" action="/services/${s.id}/rotate-registration"><button>Rotate registration key</button></form>
-<form class="inline" method="post" action="/clients/${s.id}/rotate"><button>Rotate client secret</button></form></td></tr>`)}
+<form class="inline" method="post" action="/clients/${s.id}/rotate"><button>Rotate client secret</button></form></td></tr>`; })}
 </table>
 <form method="post" action="/services"><fieldset><legend>Create a service</legend>
 <label>Service ID <input type="text" name="id" placeholder="${domains[0]?.name ?? "sales"}.quote" required pattern="[a-z][a-z0-9]*\\.[a-z][a-z0-9-]*"> <span class="muted">Allowed domains: ${domains.map((d) => d.name).join(", ")}</span></label>
@@ -110,8 +115,8 @@ app.get("/apps", async (c) => {
   const clients = (await reg(c).listClients()).filter((x) => x.type === "app");
   const services = await reg(c).listServices();
   return c.html(page("Apps", c.get("email"), html`
-<table><tr><th>App ID</th><th>Persona</th><th>Scopes</th><th>Audiences</th><th>Sandbox</th><th>Status</th><th></th></tr>
-${clients.map((a) => html`<tr><td><code>${a.id}</code><br><span class="muted">${a.name ?? ""}</span></td><td>${a.persona}</td><td>${a.scopes.join(" ")}</td><td>${a.audiences.join(" ")}</td><td>${a.sandbox ? "yes" : "no"}</td><td>${a.status}</td>
+<table><tr><th>App ID</th><th>Persona</th><th>Scopes</th><th>Audiences</th><th>Sandbox</th><th>Created by</th><th>Status</th><th></th></tr>
+${clients.map((a) => html`<tr><td><code>${a.id}</code><br><span class="muted">${a.name ?? ""}</span></td><td>${a.persona}</td><td>${a.scopes.join(" ")}</td><td>${a.audiences.join(" ")}</td><td>${a.sandbox ? "yes" : "no"}</td><td><span class="muted">${a.created_by}</span></td><td>${a.status}</td>
 <td><form class="inline" method="post" action="/clients/${a.id}/rotate"><button>Rotate secret</button></form> <a href="/apps/${a.id}">Edit or promote</a></td></tr>`)}
 </table>
 <form method="post" action="/apps"><fieldset><legend>Create an app</legend>
@@ -176,7 +181,9 @@ app.get("/builders", async (c) => {
   return c.html(page("Builders", c.get("email"), html`
 <p class="muted">Builders and their agents use a builder key for Almanac write tools (sandbox apps, app registration). Sandbox apps get the customer persona and read scopes only, for ${SANDBOX_TTL_DAYS} days.</p>
 <table><tr><th>ID</th><th>Name</th><th>Email</th><th>Status</th><th></th></tr>
-${builders.map((b) => html`<tr><td><code>${b.id}</code></td><td>${b.name}</td><td>${b.email}</td><td>${b.status}</td><td><form class="inline" method="post" action="/builders/${b.id}/rotate"><button>Issue or rotate key</button></form> <a href="/credentials?subject=${b.id}">Keys</a></td></tr>`)}
+${builders.map((b) => html`<tr><td><code>${b.id}</code></td><td>${b.name}</td><td>${b.email}</td><td>${b.status}</td><td><form class="inline" method="post" action="/builders/${b.id}/rotate"><button>Issue or rotate key</button></form>
+<form class="inline" method="post" action="/builders/${b.id}/status"><input type="hidden" name="status" value="${b.status === "active" ? "suspended" : "active"}"><button>${b.status === "active" ? "Suspend" : "Activate"}</button></form>
+<a href="/credentials?subject=${b.id}">Keys</a></td></tr>`)}
 </table>
 <form method="post" action="/builders"><fieldset><legend>Add a builder</legend>
 <label>Builder ID <input type="text" name="id" placeholder="jdoe" required pattern="[a-z][a-z0-9-]{1,40}"></label>
@@ -200,6 +207,29 @@ app.post("/builders/:id/rotate", async (c) => {
   return c.html(page(`New builder key for ${id}`, c.get("email"), html`${secretBlock("Builder key", secret, "ALMANAC_BUILDER_KEY", "")}<p>Any previous key stays valid for 24 hours.</p>`));
 });
 
+app.post("/builders/:id/status", async (c) => {
+  const f = await form(c);
+  await reg(c).setBuilderStatus(c.req.param("id"), f.get("status") === "active" ? "active" : "suspended", c.get("email"));
+  return c.redirect("/builders", 303);
+});
+
+// ---------- Domains ----------
+app.get("/domains", async (c) => {
+  const domains = await reg(c).listDomains();
+  return c.html(page("Domains", c.get("email"), html`
+<p class="muted">Service IDs are <code>&lt;domain&gt;.&lt;name&gt;</code>. Only domains on this list can be used.</p>
+<table><tr><th>Domain</th><th>Owner</th></tr>${domains.map((d) => html`<tr><td><code>${d.name}</code></td><td>${d.owner}</td></tr>`)}</table>
+<form method="post" action="/domains"><fieldset><legend>Add a domain</legend>
+<label>Domain <input type="text" name="name" required pattern="[a-z][a-z0-9]{1,30}" placeholder="support"></label>
+<label>Owner <input type="text" name="owner" required placeholder="Support platform team"></label>
+<button>Add domain</button></fieldset></form>`));
+});
+app.post("/domains", async (c) => {
+  const f = await form(c);
+  await reg(c).addDomain(f.get("name"), f.get("owner"), c.get("email"));
+  return c.redirect("/domains", 303);
+});
+
 // ---------- Credentials and audit ----------
 app.get("/credentials", async (c) => {
   const subject = c.req.query("subject");
@@ -219,8 +249,11 @@ app.post("/credentials/:id/revoke", async (c) => {
   return c.redirect("/credentials", 303);
 });
 app.get("/audit", async (c) => {
-  const rows = await reg(c).listAudit(300);
-  return c.html(page("Audit log", c.get("email"), html`<table><tr><th>When</th><th>Actor</th><th>Action</th><th>Subject</th><th>Details</th></tr>
+  const q = (c.req.query("q") ?? "").toLowerCase();
+  const rows = (await reg(c).listAudit(q ? 1000 : 300)).filter((r) => !q || `${r.actor} ${r.action} ${r.subject ?? ""}`.toLowerCase().includes(q)).slice(0, 300);
+  return c.html(page("Audit log", c.get("email"), html`<form method="get" action="/audit"><label>Filter <input type="search" name="q" value="${q}" placeholder="actor, action or subject"></label> <button>Filter</button></form>
+<p class="muted">Every admin action, every credential use, token issuance and registration.</p>
+<table><tr><th>When</th><th>Actor</th><th>Action</th><th>Subject</th><th>Details</th></tr>
 ${rows.map((r) => html`<tr><td>${r.at.slice(0, 19)}</td><td><code>${r.actor}</code></td><td>${r.action}</td><td>${r.subject ?? ""}</td><td><code>${r.details ?? ""}</code></td></tr>`)}</table>`));
 });
 

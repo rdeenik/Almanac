@@ -131,10 +131,22 @@ export class Registry {
     await this.audit(actor, "builder.create", b.id, { name: b.name });
   }
 
+  async setBuilderStatus(id: string, status: "active" | "suspended", actor: string) {
+    if (!(await this.getBuilder(id))) throw new RegistryError(404, `No builder ${id}`);
+    await this.sql.run("UPDATE builders SET status = ? WHERE id = ?", status, id);
+    await this.audit(actor, `builder.${status === "active" ? "activate" : "suspend"}`, id);
+  }
+
   // ---- services ----
   listServices() { return this.sql.all<ServiceRow>("SELECT * FROM services ORDER BY id"); }
   getService(id: string) { return this.sql.first<ServiceRow>("SELECT * FROM services WHERE id = ?", id); }
   listDomains() { return this.sql.all<{ name: string; owner: string }>("SELECT * FROM domains ORDER BY name"); }
+  async addDomain(name: string, owner: string, actor: string) {
+    if (!/^[a-z][a-z0-9]{1,30}$/.test(name)) throw new RegistryError(400, "A domain is lowercase letters and digits, for example sales");
+    if (await this.sql.first("SELECT name FROM domains WHERE name = ?", name)) throw new RegistryError(409, `Domain ${name} already exists`);
+    await this.sql.run("INSERT INTO domains (name, owner) VALUES (?, ?)", name, owner);
+    await this.audit(actor, "domain.add", name, { owner });
+  }
   async createService(s: Omit<ServiceRow, "status" | "created_at">, actor: string) {
     const domain = s.id.split(".")[0];
     if (!(await this.sql.first("SELECT name FROM domains WHERE name = ?", domain))) throw new RegistryError(400, `Domain ${domain} is not on the allowed list`);
