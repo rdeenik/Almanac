@@ -25,7 +25,14 @@
     "lint": "tsc -p tsconfig.json --noEmit && node scripts/lint-rules.mjs",
     "release": "tsx scripts/release.ts",
     "keys:generate": "tsx scripts/generate-signing-key.ts",
-    "deploy": "npm run deploy --workspaces --if-present"
+    "deploy": "npm run deploy --workspaces --if-present",
+    "build:packages": "npm run build -w packages/tokens -w packages/a2ui-react",
+    "build:registry": "npm run build:packages && npm run build -w platform/web && node scripts/stage-api-assets.mjs",
+    "build:partner": "npm run build:packages && npm run build -w portals/partner-portal",
+    "build:seller": "npm run build:packages && npm run build -w portals/seller-portal",
+    "deploy:first": "node scripts/deploy-first.mjs",
+    "db:migrate:remote": "wrangler d1 migrations apply almanac --remote --config platform/api/wrangler.jsonc && wrangler d1 migrations apply quotes --remote --config services/quote-service/wrangler.jsonc",
+    "smoke:live": "node scripts/smoke/live.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261125.1",

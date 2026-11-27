@@ -1,0 +1,78 @@
+# Security model
+
+Real protection with no interactive login anywhere except the admin pages. Agents, services, portals and builders authenticate with credentials and short-lived tokens. All data in this prototype is illustrative.
+
+## Principals and credentials
+
+| Principal | Credential | Prefix | Issued by | Used for |
+|---|---|---|---|---|
+| Admin (a person) | Cloudflare Access login and an allowlisted email | none | Cloudflare | Admin pages and admin API only |
+| Builder (a person and their agents) | Builder key | `bld_` | Admin pages | Almanac write tools: sandbox apps, app registration |
+| App (portal or other consumer) | Client ID and client secret | `app_` | Admin pages, or self-service sandbox with a builder key | Exchanged for access tokens to call services |
+| Service | Registration key, plus its own client ID and secret | `svc_` and `app_` | Admin pages, when the service is created | Registering versions; calling other services |
+
+- Every secret is 32 random bytes, base64url, with its prefix. It is shown **once**.
+- Almanac stores only the SHA-256 hash and the first 8 characters (for display and audit).
+- Rotation issues a new secret and keeps the previous one valid for **24 hours**.
+- Expiry: 90 days for app and service credentials, 30 days for builder keys, 14 days for sandbox apps. The admin overview warns 14 days ahead.
+- Every use updates `last_used_at` and writes `credential.use` to the audit log, by prefix.
+
+## Access tokens
+
+Almanac is the prototype's token issuer (OAuth 2.0 client credentials).
+
+- `POST /oauth/token`: `grant_type=client_credentials`, client authentication by **HTTP Basic only** (a secret in the body is refused), optional `scope`, `audience` and `persona`.
+- Response: an **ES256** JWT, valid **15 minutes**, header `typ: at+jwt` and `kid`. Claims: `iss sub aud scope persona iat exp jti`. `sub` is `app:<id>` or `svc:<id>`. `aud` is the list of service IDs the client may call.
+- **The persona is fixed per client.** A `persona` parameter that differs from the client's persona is refused. Requested scopes must be a subset of the client's scopes.
+- Signing key: private JWK in the `ALMANAC_SIGNING_KEY` secret. Public keys at `/.well-known/jwks.json`, metadata at `/.well-known/oauth-authorization-server`. During rotation the previous public key is published too (`ALMANAC_SIGNING_KEY_PREVIOUS`).
+
+## How each hop is protected
+
+| From | To | How |
+|---|---|---|
+| Browser | Its own portal | Public pages. The browser calls only `/bff/*` on its own origin. No token, secret or service URL reaches the browser (checked by `npm run smoke:live`). CSP `connect-src 'self'` |
+| Portal BFF | Service | Client credentials → token, cached until 60 s before expiry (single flight). Service binding in the account. Only `authorization` and `content-type` are forwarded; nothing the browser sends (cookies, persona headers) reaches the service. Actions are only forwarded to the service that owns them |
+| Agent service | Quote service | Service binding. The agent forwards the caller's token, which already lists `sales.quote` in its audience, so the quote service sees the original app and persona. A production build uses token exchange (on-behalf-of) instead |
+| Service | Almanac | Registration with the `svc_` key, which only registers its own service. Token verification uses cached JWKS (refresh every 10 minutes or on an unknown `kid`; cached keys are kept if Almanac is down) |
+| Builder's agent | Almanac MCP and REST | Read tools need nothing. Write tools need `Authorization: Bearer bld_…`; an invalid key gets 401, not a silent downgrade |
+| Admin | Admin pages | Cloudflare Access on the workers.dev URL (preview URLs off), plus in code: the `Cf-Access-Jwt-Assertion` JWT (team JWKS, issuer, audience) and the `ADMIN_EMAILS` allowlist. State-changing requests must come from the admin's own origin (CSRF) |
+
+Services verify every request: signature, `iss`, `exp`, their own ID in `aud`, and the scope the action needs. 401 for a missing or invalid token, 403 for a missing scope or persona. **Services send no CORS headers**, and `OPTIONS` gets 405.
+
+Permissions are enforced in the service: fields a persona may not see (discount, margin, partner price) are removed before the response is built. Callers without `quote:write` get a read-only surface.
+
+## What is public, and why
+
+So any Claude instance can discover and learn the platform, these need no credential (all data is illustrative): catalogs, packages, skills, design tokens, service docs and the service list, and the MCP read tools. Before any real data, reads go behind SSO.
+
+The local dev bypass for the admin works only when `ENVIRONMENT=development`, `DEV_ADMIN_EMAIL` is set **and** the host is localhost. A unit test proves it is off in the deployed configuration.
+
+## Outbound fetches by Almanac
+
+Manifests, example payloads, OpenAPI documents, agent cards and health URLs are fetched only from the service's **allowed host** (set by an admin). In-account services are reached through service bindings. Anything else must be HTTPS, must not be an IP literal or a private name, and must not resolve (DNS over HTTPS) to a private range. Redirects are not followed. 5 second timeout, 256 KB limit, no credentials sent.
+
+## Abuse protection
+
+- Rate limits (Workers rate limiting binding) by IP: public routes and MCP 300/min, `/oauth/token` 60/min, write and validation routes 30/min.
+- Request bodies capped at 256 KB. Validation work is bounded (at most 20 services per resolve, 200 indexed operations, 100 skills).
+- At most 10 active sandbox apps per builder.
+
+## Secret handling rules
+
+- Secrets never appear in chat, code, logs, commits, payloads or tool output shown to people.
+- Scripts that create a secret pipe it straight into `wrangler secret put` (`npm run keys:generate`). The admin shows each secret once with instructions to store it as a Worker secret, Workers Builds secret or local environment variable.
+- The register script never logs the key or the `Authorization` header. MCP tool arguments and results are never logged.
+- Lint (`npm run lint`) fails on credential-looking literals and private JWK material in the repo.
+
+## Incident playbook
+
+| Event | Action |
+|---|---|
+| App or service secret leaked | Admin → Credentials → **Revoke** the leaked one (immediate), then **Rotate** to issue a new one and store it |
+| Builder key leaked | Revoke it; suspend the builder if needed (all their keys stop working) |
+| Signing key leaked | `npm run keys:generate` (without `--rotate`, so the leaked key is not kept). Every outstanding token stops verifying within the JWKS cache window (10 minutes) |
+| Admin account compromised | Remove the email from `ADMIN_EMAILS` and the Access policy; review the audit log |
+
+## Path to production
+
+Only the issuer changes. Tokens come from the corporate identity provider, and service-to-service authentication follows the company's patterns (service identity, delegated access on behalf of users). Services already read the issuer and JWKS URL from configuration (`TOKEN_ISSUER`, `JWKS_URL`), so moving off Almanac as issuer is a configuration change.

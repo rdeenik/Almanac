@@ -1,3 +1,5 @@
+// Secret: ALMANAC_SIGNING_KEY (npm run keys:generate). env.bootstrap = first deploy only, before sales-quote and
+// sales-agent exist (service bindings need their target). See docs/SETUP.md.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "almanac-registry",
@@ -63,5 +65,49 @@
   },
   "observability": {
     "enabled": true
+  },
+  "env": {
+    "bootstrap": {
+      "name": "almanac-registry",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "almanac",
+          "database_id": "00000000-0000-0000-0000-000000000001",
+          "migrations_dir": "../migrations"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "RL_PUBLIC",
+          "namespace_id": "1001",
+          "simple": {
+            "limit": 300,
+            "period": 60
+          }
+        },
+        {
+          "name": "RL_TOKEN",
+          "namespace_id": "1002",
+          "simple": {
+            "limit": 60,
+            "period": 60
+          }
+        },
+        {
+          "name": "RL_WRITE",
+          "namespace_id": "1003",
+          "simple": {
+            "limit": 30,
+            "period": 60
+          }
+        }
+      ],
+      "vars": {
+        "PLATFORM_URL": "https://almanac-registry.rdeenik.workers.dev",
+        "ENVIRONMENT": "production",
+        "SERVICE_BINDINGS": ""
+      }
+    }
   }
 }

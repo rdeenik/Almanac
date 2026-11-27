@@ -1,3 +1,5 @@
+// Secrets (wrangler secret put): ADMIN_EMAILS, ACCESS_TEAM_DOMAIN, ACCESS_AUD. See docs/SETUP.md.
+// Preview URLs are off: they would not be behind Cloudflare Access.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "almanac-admin",
@@ -16,11 +18,11 @@
   ],
   "vars": {
     "PLATFORM_URL": "https://almanac-registry.rdeenik.workers.dev",
-    "ENVIRONMENT": "production",
-    "ACCESS_TEAM_DOMAIN": "https://<team>.cloudflareaccess.com",
-    "ACCESS_AUD": "<access-application-aud>"
+    "ENVIRONMENT": "production"
   },
   "observability": {
     "enabled": true
-  }
+  },
+  "workers_dev": true,
+  "preview_urls": false
 }

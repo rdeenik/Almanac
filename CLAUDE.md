@@ -60,6 +60,10 @@ almanac-admin (Cloudflare Access) ──► same D1 `almanac`
 - **scaffold_app** returns a standalone React + Vite app and a dependency-free BFF Worker (`global_fetch_strictly_public` plus same-account service bindings derived from `*.workers.dev` hosts). Verified: it installs from the tarball URLs, typechecks, builds, and opens Q-1042 through the BFF with sandbox credentials.
 - **Health** is checked at registration and refreshed lazily (in `waitUntil`) when a service detail is read and the last check is over 5 minutes old. No Cron Trigger yet.
 
+## Deploy
+
+`docs/SETUP.md` has the full steps; `docs/SECURITY.md` the security model. Every Worker is connected to Workers Builds with the repo root as root directory and `npx wrangler deploy --config <folder>/wrangler.jsonc` as deploy command (services add `&& npm run register -w <folder>`). Admin Access settings (`ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`) and `ADMIN_EMAILS` are secrets, so deploys never overwrite them. The admin has `preview_urls: false`.
+
 ## Repo layout
 
 ```
@@ -86,7 +90,10 @@ npm run lint             # typecheck plus repo rule checks (no raw hex, no prici
 npm run build            # build packages and web assets
 npm run release          # freeze catalogs and pack tarballs into published/ (refuses overwrites)
 npm run register -w <service>   # post-deploy registration with Almanac (add -- --local against npm run dev)
-npm run keys:generate    # ES256 signing key -> wrangler secret put (never printed)
+npm run keys:generate    # ES256 signing key -> wrangler secret put (never printed); -- --rotate keeps the old public key
+npm run deploy:first     # first deploy in binding order (registry bootstrap env, quote, agent, registry, admin, portals)
+npm run db:migrate:remote  # D1 migrations on Cloudflare
+npm run smoke:live       # public URL and security checks against the deployed Workers (docs/SETUP.md)
 ```
 
 Local ports: registry 8787, admin 8788, quote 8791, agent 8792, partner 8801, seller 8802, customer 8803.

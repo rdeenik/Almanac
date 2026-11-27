@@ -1,0 +1,174 @@
+# Setup: deploying Almanac to Cloudflare
+
+Everything runs on the Cloudflare Workers free plan, on the `rdeenik.workers.dev` subdomain.
+
+| Worker | Folder | URL |
+|---|---|---|
+| `almanac-registry` | `platform/api` | https://almanac-registry.rdeenik.workers.dev |
+| `almanac-admin` | `platform/admin` | https://almanac-admin.rdeenik.workers.dev (behind Cloudflare Access) |
+| `sales-quote` | `services/quote-service` | https://sales-quote.rdeenik.workers.dev |
+| `sales-agent` | `services/agent-service` | https://sales-agent.rdeenik.workers.dev |
+| `partner-portal` | `portals/partner-portal` | https://partner-portal.rdeenik.workers.dev |
+| `seller-portal` | `portals/seller-portal` | https://seller-portal.rdeenik.workers.dev |
+
+**Secrets never go into chat, code, commits or logs.** Every secret below is either piped into `wrangler secret put` by a script, or pasted by you at the `wrangler secret put` prompt or into a dashboard secret field.
+
+## 1. Log in to Cloudflare (once)
+
+```bash
+npx wrangler login
+```
+
+A browser window opens. Approve access. Wrangler keeps the login on this machine; nothing is copied anywhere.
+
+## 2. Create the two D1 databases
+
+```bash
+npx wrangler d1 create almanac
+```
+
+```bash
+npx wrangler d1 create quotes
+```
+
+Each prints a `database_id` (not a secret). Put the IDs in:
+
+- `almanac` → `platform/api/wrangler.jsonc` (two places: top level and `env.bootstrap`) and `platform/admin/wrangler.jsonc`
+- `quotes` → `services/quote-service/wrangler.jsonc`
+
+Replace the placeholder `00000000-0000-0000-0000-00000000000x`, then commit and push.
+
+## 3. Create the tables
+
+```bash
+npm run db:migrate:remote
+```
+
+## 4. First deploy (in binding order)
+
+```bash
+npm run deploy:first
+```
+
+This builds everything, then deploys `almanac-registry` without service bindings, then `sales-quote` and `sales-agent`, then the registry again with its bindings, then the admin and both portals. Service bindings need their target Worker to exist, so this order matters only the first time.
+
+## 5. Signing key
+
+```bash
+npm run keys:generate
+```
+
+Generates an ES256 key and stores it as the `ALMANAC_SIGNING_KEY` secret on `almanac-registry`. The private key is never printed or saved. Check: https://almanac-registry.rdeenik.workers.dev/.well-known/jwks.json shows one public key.
+
+Rotation later: `npm run keys:generate -- --rotate` (keeps the old public key published until the last tokens expire).
+
+## 6. Protect the admin with Cloudflare Access
+
+1. Dashboard → **Workers & Pages** → `almanac-admin` → **Settings** → **Domains & Routes**.
+2. On the `workers.dev` row, enable **Cloudflare Access**. (Preview URLs are turned off in `wrangler.jsonc`, so there is no unprotected URL.)
+3. Open **Manage Cloudflare Access** (or Zero Trust → **Access** → **Applications** → the `almanac-admin` application):
+   - Under **Policies**, allow only your email address.
+   - Copy the **Application Audience (AUD) tag** (not a secret, but stored as one so deploys don't overwrite it).
+4. Your team domain looks like `https://<team>.cloudflareaccess.com`. It is shown in Zero Trust → **Settings**, and it is the host of the login page you are sent to when you open the admin URL.
+5. Store three admin secrets. Run each command and paste the value at the prompt:
+
+```bash
+npx wrangler secret put ADMIN_EMAILS --config platform/admin/wrangler.jsonc
+```
+
+```bash
+npx wrangler secret put ACCESS_TEAM_DOMAIN --config platform/admin/wrangler.jsonc
+```
+
+```bash
+npx wrangler secret put ACCESS_AUD --config platform/admin/wrangler.jsonc
+```
+
+`ADMIN_EMAILS` is a comma-separated list, for example `you@example.com`. Then open https://almanac-admin.rdeenik.workers.dev, sign in, and you should see the admin overview. Anyone else gets a 403 page.
+
+## 7. Connect each Worker to Workers Builds
+
+For each Worker: Dashboard → **Workers & Pages** → the Worker → **Settings** → **Build** → **Connect** → GitHub → `rdeenik/Almanac`, branch `main`. Use these settings (the root directory is the repo root for every Worker, because they share npm workspaces):
+
+| Worker | Root directory | Build command | Deploy command |
+|---|---|---|---|
+| `almanac-registry` | `/` | `npm ci && npm run build:registry` | `npx wrangler deploy --config platform/api/wrangler.jsonc` |
+| `almanac-admin` | `/` | `npm ci` | `npx wrangler deploy --config platform/admin/wrangler.jsonc` |
+| `sales-quote` | `/` | `npm ci` | `npx wrangler deploy --config services/quote-service/wrangler.jsonc && npm run register -w services/quote-service` |
+| `sales-agent` | `/` | `npm ci` | `npx wrangler deploy --config services/agent-service/wrangler.jsonc && npm run register -w services/agent-service` |
+| `partner-portal` | `/` | `npm ci && npm run build:partner` | `npx wrangler deploy --config portals/partner-portal/wrangler.jsonc` |
+| `seller-portal` | `/` | `npm ci && npm run build:seller` | `npx wrangler deploy --config portals/seller-portal/wrangler.jsonc` |
+
+**Build variables** (Settings → Build → **Variables and secrets**), all Workers: `NODE_VERSION` = `22`.
+
+For `sales-quote`:
+
+| Name | Type | Value |
+|---|---|---|
+| `ALMANAC_URL` | text | `https://almanac-registry.rdeenik.workers.dev` |
+| `ALMANAC_SERVICE_ID` | text | `sales.quote` |
+| `PUBLIC_URL` | text | `https://sales-quote.rdeenik.workers.dev` |
+| `ALMANAC_REGISTRATION_KEY` | **secret** | from step 8 |
+
+For `sales-agent`: the same with `sales.agent` and `https://sales-agent.rdeenik.workers.dev`.
+
+Optional, to build only what changed: set **Build watch paths** per Worker, for example `services/quote-service/*` and `packages/*` for `sales-quote`.
+
+## 8. Create services, apps and your builder key in the admin
+
+Open https://almanac-admin.rdeenik.workers.dev. Each secret is shown **once**, with a copy button.
+
+1. **Services → Create a service**, twice:
+   - `sales.quote`, name "Quote builder", team "CPQ", your contact email, allowed host `sales-quote.rdeenik.workers.dev`. Leave the service client scopes empty.
+   - `sales.agent`, name "Sales assistant", team "Sales AI", allowed host `sales-agent.rdeenik.workers.dev`.
+
+   For each, paste the **registration key** into the `ALMANAC_REGISTRATION_KEY` build secret of that Worker (step 7). The service's own client secret isn't used yet; you can skip storing it.
+2. **Apps → Create an app**, twice:
+   - `portal.partner`, persona **partner**, scopes `quote:read quote:write agent:chat`, audiences `sales.quote sales.agent`.
+   - `portal.seller`, persona **seller**, scopes `quote:read quote:write agent:chat demo:reset`, audiences `sales.quote sales.agent`.
+
+   For each, store the client ID and secret on that portal's Worker. Run each command and paste at the prompt:
+
+```bash
+npx wrangler secret put APP_CLIENT_ID --config portals/partner-portal/wrangler.jsonc
+```
+
+```bash
+npx wrangler secret put APP_CLIENT_SECRET --config portals/partner-portal/wrangler.jsonc
+```
+
+```bash
+npx wrangler secret put APP_CLIENT_ID --config portals/seller-portal/wrangler.jsonc
+```
+
+```bash
+npx wrangler secret put APP_CLIENT_SECRET --config portals/seller-portal/wrangler.jsonc
+```
+
+3. **Builders → Add a builder** (yourself). Store the builder key as a local environment variable in your shell profile, by editing the file yourself (for example `~/.zshrc`):
+
+   ```text
+   export ALMANAC_BUILDER_KEY=<paste here>
+   ```
+
+   Open a new terminal afterwards.
+
+## 9. Register the services
+
+In the dashboard, open the latest build of `sales-quote` and `sales-agent` and choose **Retry build** (or push any commit). The deploy command deploys and then registers; the build log shows the registration report. Then https://almanac-registry.rdeenik.workers.dev/services lists both, healthy.
+
+## 10. Verify
+
+```bash
+npm run smoke:live
+```
+
+Runs the public URL and security checks against the live Workers. With `ALMANAC_BUILDER_KEY` set it also checks the MCP write tools and sandbox apps.
+
+## Troubleshooting
+
+- **Token endpoint returns 500**: the signing key is missing. Run step 5.
+- **Admin says "Access is not configured"**: one of the three admin secrets is missing (step 6).
+- **Portal says "This portal has no client credentials yet"**: step 8.2.
+- **Registration fails in the build log**: the service is deployed and keeps running. Read the errors in the report; most are a missing or wrong `ALMANAC_REGISTRATION_KEY` build secret, or the allowed host in the admin not matching the Worker's URL.
+- **Deploy says a service binding target doesn't exist**: deploy in the order of step 4 (`npm run deploy:first registry-bootstrap quote agent registry`).
