@@ -13,7 +13,8 @@ Real protection with no interactive login anywhere except the admin pages. Agent
 
 - Every secret is 32 random bytes, base64url, with its prefix. It is shown **once**.
 - Almanac stores only the SHA-256 hash and the first 8 characters (for display and audit).
-- Rotation issues a new secret and keeps the previous one valid for **24 hours**.
+- Rotation issues a new secret. The previous one stays valid **until the new one is first used**, and at most **24 hours**.
+- **Supersession:** the first successful use of a credential revokes every older unrevoked credential of the same subject and type (audit `credential.superseded`). This also covers secrets issued without rotation, so a subject never keeps stale keys around once a newer one is live. Different types (a service's registration key and its client secret) are independent.
 - Expiry: 90 days for app and service credentials, 30 days for builder keys, 14 days for sandbox apps. The admin overview warns 14 days ahead.
 - Every use updates `last_used_at` and writes `credential.use` to the audit log, by prefix.
 

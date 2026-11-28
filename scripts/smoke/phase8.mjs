@@ -37,11 +37,12 @@ const key1 = secretIn(added.text);
 check("add a builder and issue a key", added.status === 200 && key1?.startsWith("bld_"));
 check("…the key works", (await builderTools(key1)) === 400);
 const key2 = secretIn((await post(`/builders/${bid}/rotate`, {})).text);
-check("rotate: new key works and the old one stays valid for the grace period", key2?.startsWith("bld_") && key2 !== key1 && (await builderTools(key2)) === 400 && (await builderTools(key1)) === 400);
+check("rotate: the old key keeps working until the new one is used", key2?.startsWith("bld_") && key2 !== key1 && (await builderTools(key1)) === 400);
+check("…and the new key's first use revokes the old one", (await builderTools(key2)) === 400 && (await builderTools(key1)) === 401);
 const creds = (await get(`/credentials?subject=${bid}`)).text;
 const credIds = [...creds.matchAll(/action="\/credentials\/([^/]+)\/revoke"/g)].map((m) => m[1]);
 for (const id of credIds) await post(`/credentials/${id}/revoke`, {});
-check("revoke: revoked keys stop working", credIds.length === 2 && (await builderTools(key1)) === 401 && (await builderTools(key2)) === 401);
+check("revoke: revoked keys stop working", credIds.length === 1 && (await builderTools(key2)) === 401);
 const key3 = secretIn((await post(`/builders/${bid}/rotate`, {})).text);
 await post(`/builders/${bid}/status`, { status: "suspended" });
 check("suspend: a suspended builder's key stops working", (await builderTools(key3)) === 401);
@@ -63,7 +64,7 @@ check("suspend an app: no more tokens", (await token(appId, appSecret)).status =
 
 // ---- audit ----
 const audit = (await get(`/audit?q=${run}`)).text;
-for (const action of ["domain.add", "service.create", "builder.create", "credential.issue", "credential.revoke", "builder.suspend", "client.create", "client.update"]) {
+for (const action of ["domain.add", "service.create", "builder.create", "credential.issue", "credential.superseded", "credential.revoke", "builder.suspend", "client.create", "client.update"]) {
   check(`audit log records ${action}`, audit.includes(action));
 }
 check("audit log records credential use", (await get(`/audit?q=credential.use`)).text.includes("credential.use"));

@@ -118,7 +118,7 @@ app.post("/services/:id/status", async (c) => {
 app.post("/services/:id/rotate-registration", async (c) => {
   const id = c.req.param("id");
   const { secret } = await reg(c).rotateCredential("service_registration", id, c.get("email"));
-  return c.html(page(`New registration key for ${id}`, c.get("email"), html`${secretBlock("Registration key", secret, "ALMANAC_REGISTRATION_KEY", "")}<p>The previous key stays valid for 24 hours.</p><p><a href="/services">Back</a></p>`));
+  return c.html(page(`New registration key for ${id}`, c.get("email"), html`${secretBlock("Registration key", secret, "ALMANAC_REGISTRATION_KEY", "")}<p>The previous key stays valid until the new one is first used, and at most 24 hours. Then it is revoked automatically.</p><p><a href="/services">Back</a></p>`));
 });
 
 // ---------- Apps ----------
@@ -183,7 +183,7 @@ app.post("/clients/:id/rotate", async (c) => {
   const client = await r.getClient(c.req.param("id"));
   if (!client) throw new RegistryError(404, "Client not found");
   const { secret } = await r.rotateCredential(client.type === "service" ? "service" : "app", client.id, c.get("email"));
-  return c.html(page(`New client secret for ${client.id}`, c.get("email"), html`${secretBlock("Client secret", secret, client.type === "service" ? "SERVICE_CLIENT_SECRET" : "APP_CLIENT_SECRET", "")}<p>The previous secret stays valid for 24 hours.</p>`));
+  return c.html(page(`New client secret for ${client.id}`, c.get("email"), html`${secretBlock("Client secret", secret, client.type === "service" ? "SERVICE_CLIENT_SECRET" : "APP_CLIENT_SECRET", "")}<p>The previous secret stays valid until the new one is first used, and at most 24 hours. Then it is revoked automatically.</p>`));
 });
 
 // ---------- Builders ----------
@@ -215,7 +215,7 @@ app.post("/builders/:id/rotate", async (c) => {
   const id = c.req.param("id");
   if (!(await reg(c).getBuilder(id))) throw new RegistryError(404, "Builder not found");
   const { secret } = await reg(c).rotateCredential("builder", id, c.get("email"));
-  return c.html(page(`New builder key for ${id}`, c.get("email"), html`${secretBlock("Builder key", secret, "ALMANAC_BUILDER_KEY", "")}<p>Any previous key stays valid for 24 hours.</p>`));
+  return c.html(page(`New builder key for ${id}`, c.get("email"), html`${secretBlock("Builder key", secret, "ALMANAC_BUILDER_KEY", "")}<p>Any previous key stays valid until the new one is first used, and at most 24 hours. Then it is revoked automatically.</p>`));
 });
 
 app.post("/builders/:id/status", async (c) => {

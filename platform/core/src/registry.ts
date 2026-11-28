@@ -92,6 +92,16 @@ export class Registry {
     if (subjectId !== undefined && row.subject_id !== subjectId) return null;
     await this.sql.run("UPDATE credentials SET last_used_at = ? WHERE id = ?", nowIso(now), row.id);
     await this.audit(row.prefix, "credential.use", row.subject_id, { type: row.type });
+    // A newer credential in use supersedes every older one for the same subject and type: they are revoked at
+    // once instead of lingering until their grace period or expiry ends.
+    const superseded = await this.sql.all<{ id: string; prefix: string }>(
+      "SELECT id, prefix FROM credentials WHERE subject_id = ? AND type = ? AND revoked_at IS NULL AND id != ? AND created_at < ?",
+      row.subject_id, row.type, row.id, row.created_at,
+    );
+    if (superseded.length) {
+      for (const old of superseded) await this.sql.run("UPDATE credentials SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL", nowIso(now), old.id);
+      await this.audit(row.prefix, "credential.superseded", row.subject_id, { type: row.type, revoked: superseded.map((o) => o.prefix) });
+    }
     const { hash: _h, ...cred } = row;
     return cred;
   }
@@ -102,7 +112,7 @@ export class Registry {
       : this.sql.all<Credential>("SELECT id, type, subject_id, prefix, created_by, created_at, expires_at, revoked_at, last_used_at FROM credentials ORDER BY created_at DESC");
   }
 
-  /** Issue a new secret and keep the old ones of the same type valid for 24 hours. */
+  /** Issue a new secret. Older ones of the same type stay valid until the new one is first used, at most 24 hours. */
   async rotateCredential(type: CredentialType, subjectId: string, actor: string) {
     const graceEnd = new Date(this.clock() + ROTATION_GRACE_HOURS * 3600_000).toISOString();
     await this.sql.run("UPDATE credentials SET expires_at = ? WHERE subject_id = ? AND type = ? AND revoked_at IS NULL AND expires_at > ?", graceEnd, subjectId, type, graceEnd);

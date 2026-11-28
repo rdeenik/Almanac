@@ -32,7 +32,8 @@
     "build:seller": "npm run build:packages && npm run build -w portals/seller-portal",
     "deploy:first": "node scripts/deploy-first.mjs",
     "db:migrate:remote": "wrangler d1 migrations apply almanac --remote --config platform/api/wrangler.jsonc && wrangler d1 migrations apply quotes --remote --config services/quote-service/wrangler.jsonc",
-    "smoke:live": "node scripts/smoke/live.mjs"
+    "smoke:live": "node scripts/smoke/live.mjs",
+    "build:admin": "npm run build:packages"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261125.1",

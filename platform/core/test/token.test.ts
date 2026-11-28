@@ -73,3 +73,35 @@ describe("POST /oauth/token", () => {
     expect(raw).not.toContain(partnerSecret);
   });
 });
+
+describe("credential supersession", () => {
+  it("revokes older credentials of the same subject and type when a newer one is first used", async () => {
+    let t = Date.parse("2026-11-28T10:00:00Z");
+    const r = new Registry(memorySql(), () => t);
+    await r.createClient({ id: "portal.x", type: "app", name: null, persona: "partner", scopes: [], audiences: [], sandbox: false, created_by: "t" }, "t");
+    const a = (await r.issueCredential("app", "portal.x", "t")).secret;
+    t += 1000;
+    const b = (await r.rotateCredential("app", "portal.x", "t")).secret;
+    t += 1000;
+    // Within the grace period, before the new one is used, both work.
+    expect(await r.verifyCredential(a, ["app"])).not.toBeNull();
+    expect(await r.verifyCredential(b, ["app"])).not.toBeNull();
+    // Using the new one revoked the old one.
+    expect(await r.verifyCredential(a, ["app"])).toBeNull();
+    expect(await r.verifyCredential(b, ["app"])).not.toBeNull();
+    expect((await r.listAudit()).some((e) => e.action === "credential.superseded")).toBe(true);
+  });
+
+  it("leaves other subjects and other credential types alone", async () => {
+    let t = Date.parse("2026-11-28T10:00:00Z");
+    const r = new Registry(memorySql(), () => t);
+    await r.createService({ id: "sales.q", name: "q", domain: "sales", owner_team: "x", contact_email: "x@example.com", allowed_host: "q.example.com" }, "t");
+    await r.createClient({ id: "sales.q", type: "service", name: null, persona: "seller", scopes: [], audiences: [], sandbox: false, created_by: "t" }, "t");
+    const reg = (await r.issueCredential("service_registration", "sales.q", "t")).secret;
+    t += 1000;
+    const client = (await r.issueCredential("service", "sales.q", "t")).secret;
+    t += 1000;
+    expect(await r.verifyCredential(client, ["service"])).not.toBeNull();
+    expect(await r.verifyCredential(reg, ["service_registration"])).not.toBeNull();
+  });
+});

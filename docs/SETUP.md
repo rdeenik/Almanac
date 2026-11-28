@@ -93,7 +93,7 @@ For each Worker: Dashboard → **Workers & Pages** → the Worker → **Settings
 | Worker | Root directory | Build command | Deploy command |
 |---|---|---|---|
 | `almanac-registry` | `/` | `npm ci && npm run build:registry` | `npx wrangler deploy --config platform/api/wrangler.jsonc` |
-| `almanac-admin` | `/` | `npm ci` | `npx wrangler deploy --config platform/admin/wrangler.jsonc` |
+| `almanac-admin` | `/` | `npm ci && npm run build:admin` | `npx wrangler deploy --config platform/admin/wrangler.jsonc` |
 | `sales-quote` | `/` | `npm ci` | `npx wrangler deploy --config services/quote-service/wrangler.jsonc && npm run register -w services/quote-service` |
 | `sales-agent` | `/` | `npm ci` | `npx wrangler deploy --config services/agent-service/wrangler.jsonc && npm run register -w services/agent-service` |
 | `partner-portal` | `/` | `npm ci && npm run build:partner` | `npx wrangler deploy --config portals/partner-portal/wrangler.jsonc` |
