@@ -16,7 +16,8 @@ const store = (c: C) => new ServiceStore(d1Sql(c.env.DB));
 app.use("*", async (c, next) => {
   c.header("cache-control", "no-store");
   c.header("x-frame-options", "DENY");
-  c.header("referrer-policy", "no-referrer");
+  // same-origin (not no-referrer): browsers then send a real Origin header on same-origin form posts.
+  c.header("referrer-policy", "same-origin");
   const id = await adminIdentity(c.req.raw, c.env);
   if (!id.ok) {
     const body = html`<p>${id.reason}</p>${id.email ? html`<p>Signed in as <strong>${id.email}</strong>.</p>` : ""}
@@ -26,12 +27,22 @@ app.use("*", async (c, next) => {
   }
   // CSRF: state-changing requests must come from this origin.
   if (c.req.method !== "GET" && c.req.method !== "HEAD") {
-    const origin = c.req.header("origin");
-    if (!origin || new URL(origin).host !== new URL(c.req.url).host) return c.text("Cross-origin request refused", 403);
+    if (!sameOrigin(c.req.raw)) return c.text("Cross-origin request refused", 403);
   }
   c.set("email", id.email);
   await next();
 });
+
+/** CSRF check for state-changing requests: the Origin must be this admin, or (when a browser sends no usable
+ * Origin) Sec-Fetch-Site must say same-origin. Anything else, including a missing header, is refused. */
+export function sameOrigin(req: Request): boolean {
+  const host = new URL(req.url).host;
+  const origin = req.headers.get("origin");
+  if (origin && origin !== "null") {
+    try { return new URL(origin).host === host; } catch { return false; }
+  }
+  return req.headers.get("sec-fetch-site") === "same-origin";
+}
 
 app.onError((err, c) => {
   if (err instanceof RegistryError) return c.html(page("Error", c.get("email") ?? null, html`<p>${err.message}</p><p><a href="javascript:history.back()">Back</a></p>`), err.status);

@@ -52,3 +52,19 @@ describe("admin access", () => {
     expect(yes).toMatchObject({ ok: true, email: "admin@example.com", via: "access" });
   });
 });
+
+describe("admin CSRF check", async () => {
+  const { sameOrigin } = await import("../src/index.js");
+  const req = (h: Record<string, string>) => new Request("https://almanac-admin.example.workers.dev/services", { method: "POST", headers: h });
+  it("accepts the admin's own origin", () => expect(sameOrigin(req({ origin: "https://almanac-admin.example.workers.dev" }))).toBe(true));
+  it("accepts Origin: null only with Sec-Fetch-Site same-origin", () => {
+    expect(sameOrigin(req({ origin: "null", "sec-fetch-site": "same-origin" }))).toBe(true);
+    expect(sameOrigin(req({ origin: "null" }))).toBe(false);
+    expect(sameOrigin(req({ origin: "null", "sec-fetch-site": "cross-site" }))).toBe(false);
+  });
+  it("refuses other origins, malformed origins and no headers", () => {
+    expect(sameOrigin(req({ origin: "https://evil.example" }))).toBe(false);
+    expect(sameOrigin(req({ origin: "not a url" }))).toBe(false);
+    expect(sameOrigin(req({}))).toBe(false);
+  });
+});
