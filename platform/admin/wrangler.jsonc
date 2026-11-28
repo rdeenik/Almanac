@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "almanac",
-      "database_id": "00000000-0000-0000-0000-000000000001",
+      "database_id": "00ace3a2-cbc7-46aa-a8b4-e92769c6c9b9",
       "migrations_dir": "../migrations"
     }
   ],
