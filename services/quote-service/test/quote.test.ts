@@ -205,6 +205,18 @@ describe("quote builder visuals and wiring (1.1.0)", () => {
     expect((await t.store.get("Q-1042"))!.capacityTb).toBe(500);
   });
 
+  it("an edit after opening at a step re-renders on that step, not the stored one", async () => {
+    const t = await setup();
+    const writer = await t.tokenFor("seller");
+    await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 1 }), writer);
+    const after = await (await t.post("/a2ui", t.action("quote.setCapacity", { quoteId: "Q-1042", capacityTb: "500" }), writer)).json();
+    expect(data(after).ui.step).toBe(1);
+    expect(comps(after).some((c) => c.id === "table")).toBe(true);
+    // A reader opening at a step changes nothing.
+    await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 2 }), await t.tokenFor("customer", ["quote:read"]));
+    expect((await t.store.get("Q-1042"))!.step).toBe(1);
+  });
+
   it("an unauthenticated caller gets 401 even with an invalid body", async () => {
     const t = await setup();
     expect((await t.post("/a2ui", { nonsense: true })).status).toBe(401);

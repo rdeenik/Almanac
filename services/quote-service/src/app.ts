@@ -112,6 +112,12 @@ export function createApp(deps: Deps) {
 
     if (action === "quote.open") {
       const step = context.step === undefined ? undefined : Step.parse(context.step);
+      // A writer opening at a step (a link such as "Open quote" at step 2) moves the quote there, like Next and
+      // Back do, so the edits that follow re-render on the step they were made on. Readers change nothing.
+      if (step !== undefined && canWrite && q.status === "draft" && q.step !== step) {
+        q.step = step;
+        await save(q);
+      }
       return c.json({ messages: openMessages(q, opts(persona, step, canWrite)) });
     }
     if (action === "quote.nextStep" || action === "quote.prevStep") {
