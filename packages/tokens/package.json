@@ -1,11 +1,12 @@
 {
   "name": "@everpure/tokens",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Everpure design tokens (W3C DTCG) built to CSS variables per theme.",
+  "description": "Design tokens (W3C DTCG): a palette and four semantic themes (helix, command-center, pure1, proposal) built to CSS variables, upstream --a2ui-* mappings, chart themes, self-hosted fonts and a 1.x compatibility layer.",
   "files": [
     "dist",
-    "tokens"
+    "tokens",
+    "README.md"
   ],
   "exports": {
     ".": {
@@ -13,17 +14,27 @@
       "default": "./dist/index.js"
     },
     "./css/*": "./dist/css/*",
+    "./chart-themes": {
+      "types": "./dist/chart-themes.d.ts",
+      "default": "./dist/chart-themes.js"
+    },
+    "./tokens.json": "./dist/tokens.json",
     "./tokens/*": "./tokens/*"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "tsx build.ts"
+    "build": "tsx build.ts",
+    "check": "node scripts/check-contrast.mjs"
   },
   "license": "UNLICENSED",
   "devDependencies": {
-    "@fontsource/dm-sans": "^5.3.0",
-    "@fontsource/ibm-plex-sans": "^5.3.0",
-    "@fontsource/inter": "^5.3.0"
+    "@fontsource/antonio": "^5.3.0",
+    "@fontsource/ibm-plex-sans-condensed": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0"
+  },
+  "everpure": {
+    "changes": "2.0.0: new token architecture. A palette plus four semantic themes (helix, command-center, pure1, proposal) as --ep-theme-* variables scoped to .ep-theme-<id>, mapped onto the upstream --a2ui-* variables, with --chart-* variables and typed chart themes. A WCAG AA contrast gate runs at build time. Fonts: Antonio, Inter, JetBrains Mono and IBM Plex Sans Condensed, self-hosted. css/compat-v1.css keeps the 1.x variable names working."
   }
 }

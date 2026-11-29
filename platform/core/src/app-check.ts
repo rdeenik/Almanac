@@ -1,5 +1,5 @@
 // MCP validate_app: static checks on what an app shares about itself, plus the compatibility check.
-import { tokens as TOKENS } from "@everpure/tokens";
+import { tokens as TOKENS, COMPAT_V1 } from "@everpure/tokens";
 import { validateApp, type ResolveDeps } from "./resolve.js";
 
 export type Severity = "error" | "warning" | "info";
@@ -69,7 +69,9 @@ export async function checkApp(files: AppFiles, d: ResolveDeps & { serviceHosts:
   const theme = (files.theme ?? "pure1") as keyof typeof TOKENS;
   const known = TOKENS[theme] ?? TOKENS.pure1;
   for (const [k, v] of Object.entries(files.tokenOverrides ?? {})) {
-    const t = known.find((x) => x.cssVar === k || x.name === k || `--ep-${x.name.replace(/\./g, "-")}` === k);
+    // 1.x names (--ep-color-accent, ...) resolve through the compatibility layer to the 2.x token they use.
+    const viaCompat = /^var\((--ep-theme-[a-z0-9-]+)\)$/.exec(COMPAT_V1[k] ?? "")?.[1];
+    const t = known.find((x) => x.cssVar === k || x.name === k || `--ep-${x.name.replace(/\./g, "-")}` === k || (viaCompat && x.cssVar === viaCompat));
     if (!t) add("error", "unknown-token", `${k} is not an Everpure token`);
     else if (!t.customizable) add("error", "locked-token", `${t.name} is a locked base token. Only tokens marked customizable may be overridden.`);
     if (/#[0-9a-f]{3,8}\b/i.test(v) && t?.type !== "color") add("warning", "token-value", `${k} gets a color value`);

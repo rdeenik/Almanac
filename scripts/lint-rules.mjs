@@ -5,7 +5,7 @@ import { resolve, relative, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SKIP = new Set(["node_modules", "dist", "dist-assets", ".wrangler", ".git", "published", "coverage"]);
+const SKIP = new Set(["node_modules", "dist", "dist-assets", ".wrangler", ".git", "published", "coverage", "handoff"]);
 function* walk(dir) {
   for (const e of readdirSync(dir)) {
     if (SKIP.has(e)) continue;

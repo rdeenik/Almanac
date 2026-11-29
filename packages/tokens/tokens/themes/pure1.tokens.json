@@ -1,0 +1,664 @@
+{
+  "$description": "Pure1: crisp, neutral light theme for customer-facing portals.",
+  "$extensions": {
+    "everpure": {
+      "name": "Pure1",
+      "scheme": "light"
+    }
+  },
+  "theme": {
+    "background": {
+      "$type": "color",
+      "$value": "{color.stone-100}",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "{color.white}",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "surface-muted": {
+      "$type": "color",
+      "$value": "{color.stone-100}"
+    },
+    "text": {
+      "$type": "color",
+      "$value": "{color.ash-900}"
+    },
+    "text-muted": {
+      "$type": "color",
+      "$value": "{color.ash-600}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.stone-300}"
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "{color.pure-orange}"
+    },
+    "primary-strong": {
+      "$type": "color",
+      "$value": "{color.orange-600}"
+    },
+    "on-primary": {
+      "$type": "color",
+      "$value": "{color.white}"
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "{color.walnut-500}",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "accent-soft": {
+      "$type": "color",
+      "$value": "{color.stone-300}",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "danger": {
+      "$type": "color",
+      "$value": "{color.problem-700}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.lg}",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "density": {
+      "$type": "dimension",
+      "$value": "{space.3}",
+      "$description": "Base spacing unit.",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "font-size": {
+      "$type": "dimension",
+      "$value": "15px",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "color": {
+      "$description": "Extra surfaces, boundaries, overlay and color-scheme.",
+      "surface-alt": {
+        "$type": "color",
+        "$value": "{color.stone-200}",
+        "$description": "Alternate surface: table stripes, chart panels, hover rows."
+      },
+      "border-strong": {
+        "$type": "color",
+        "$value": "{color.ash-500}",
+        "$description": "Visible boundary for inputs and outlined controls (3:1 against surfaces)."
+      },
+      "scheme": {
+        "$type": "other",
+        "$value": "light",
+        "$description": "CSS color-scheme. Native controls and light-dark() defaults follow the theme, not the OS."
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "#2d2a2780",
+        "$description": "Overlay behind modals and drawers."
+      }
+    },
+    "status": {
+      "$description": "Status text and highlight colors.",
+      "positive": {
+        "$type": "color",
+        "$value": "{color.green-700}",
+        "$description": "Success text and icons (AA on surface)."
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{color.amber-800}",
+        "$description": "Warning text and icons (AA on surface)."
+      },
+      "highlight": {
+        "$type": "color",
+        "$value": "{color.orange-100}",
+        "$description": "Selected row and highlight background."
+      }
+    },
+    "action": {
+      "$description": "Primary (filled) buttons.",
+      "bg": {
+        "$type": "color",
+        "$value": "{color.orange-700}",
+        "$description": "Primary button fill. AA-safe with action.fg; use instead of primary for filled buttons."
+      },
+      "bg-hover": {
+        "$type": "color",
+        "$value": "{color.orange-800}",
+        "$description": "Primary button hover and pressed fill."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Primary button label."
+      }
+    },
+    "secondary": {
+      "$description": "Secondary (outline) buttons.",
+      "bg": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Secondary (outline) button fill."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.ash-900}",
+        "$description": "Secondary button label."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.ash-500}",
+        "$description": "Secondary button edge (3:1 against the page)."
+      },
+      "hover-bg": {
+        "$type": "color",
+        "$value": "{color.stone-100}",
+        "$description": "Secondary button hover fill."
+      }
+    },
+    "control": {
+      "$description": "Inputs, chips, checkboxes and radios.",
+      "bg": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Input, select and chip background."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.ash-500}",
+        "$description": "Input, chip, checkbox and radio edge (3:1)."
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{color.orange-700}",
+        "$description": "Selected indicator: checked box, chosen radio, active chip."
+      }
+    },
+    "focus": {
+      "$description": "Keyboard focus ring.",
+      "ring": {
+        "$type": "color",
+        "$value": "{color.orange-700}",
+        "$description": "Keyboard focus outline color (3:1 against every surface)."
+      },
+      "width": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$description": "Focus outline width.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "offset": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$description": "Focus outline offset.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      }
+    },
+    "header": {
+      "$description": "App header.",
+      "bg": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "App header background."
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.ash-900}",
+        "$description": "App header text and icons."
+      }
+    },
+    "nav": {
+      "$description": "Navigation bar.",
+      "bg": {
+        "$type": "color",
+        "$value": "{color.stone-100}",
+        "$description": "Navigation bar background."
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.ash-900}",
+        "$description": "Navigation link text."
+      }
+    },
+    "shadow": {
+      "$description": "Elevation.",
+      "card": {
+        "$type": "shadow",
+        "$value": "0 1px 2px rgba(45,42,39,.08)",
+        "$description": "Raised card shadow.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "pop": {
+        "$type": "shadow",
+        "$value": "0 12px 32px rgba(45,42,39,.18)",
+        "$description": "Popover, menu and modal shadow.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      }
+    },
+    "sizing": {
+      "$description": "Density: row, control and cell sizes.",
+      "row-height": {
+        "$type": "dimension",
+        "$value": "48px",
+        "$description": "Table and list row height.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "control-height": {
+        "$type": "dimension",
+        "$value": "40px",
+        "$description": "Button and input height.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "cell-pad": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$description": "Table cell padding.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      }
+    },
+    "layout": {
+      "$description": "Page layout dimensions.",
+      "nav-height": {
+        "$type": "dimension",
+        "$value": "64px",
+        "$description": "Header and navigation bar height.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "content-max": {
+        "$type": "dimension",
+        "$value": "1200px",
+        "$description": "Maximum content width.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "chat-width": {
+        "$type": "dimension",
+        "$value": "400px",
+        "$description": "Agent chat panel width.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      }
+    },
+    "type": {
+      "$description": "Typography beyond the base font size.",
+      "family-body": {
+        "$type": "fontFamily",
+        "$value": "{font.family.sans}",
+        "$description": "Body and UI typeface (family names only; self-host the files)."
+      },
+      "family-display": {
+        "$type": "fontFamily",
+        "$value": "{font.family.sans}",
+        "$description": "Display and heading typeface."
+      },
+      "family-mono": {
+        "$type": "fontFamily",
+        "$value": "{font.family.mono}",
+        "$description": "Data and code typeface."
+      },
+      "size-small": {
+        "$type": "dimension",
+        "$value": "13px",
+        "$description": "Captions, labels and table meta."
+      },
+      "size-title": {
+        "$type": "dimension",
+        "$value": "24px",
+        "$description": "Section and card titles."
+      },
+      "size-display": {
+        "$type": "dimension",
+        "$value": "40px",
+        "$description": "Page and hero headings."
+      },
+      "display-transform": {
+        "$type": "other",
+        "$value": "none",
+        "$description": "text-transform for display headings."
+      },
+      "display-tracking": {
+        "$type": "other",
+        "$value": "-0.01em",
+        "$description": "letter-spacing for display headings."
+      },
+      "display-weight": {
+        "$type": "fontWeight",
+        "$value": "600",
+        "$description": "font-weight for display headings."
+      }
+    },
+    "corner": {
+      "$description": "Corner radii per element.",
+      "card": {
+        "$type": "dimension",
+        "$value": "{radius.lg}",
+        "$description": "Card and panel corner radius.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "chip": {
+        "$type": "dimension",
+        "$value": "999px",
+        "$description": "Chip and tag corner radius.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "button": {
+        "$type": "dimension",
+        "$value": "{radius.md}",
+        "$description": "Button corner radius.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      }
+    },
+    "chart": {
+      "$description": "Chart tokens. Series 1..5 are the brand highlighted family; competitor-series 1..5 are the muted comparison target. Values are also emitted as --chart-* for chart services.",
+      "series-1": {
+        "$type": "color",
+        "$value": "{theme.action.bg}",
+        "$description": "Brand segment (brand family)."
+      },
+      "series-2": {
+        "$type": "color",
+        "$value": "{color.walnut-500}",
+        "$description": "Brand segment (brand family)."
+      },
+      "series-3": {
+        "$type": "color",
+        "$value": "#0f766e",
+        "$description": "Brand segment (brand family)."
+      },
+      "series-4": {
+        "$type": "color",
+        "$value": "#6d4c9f",
+        "$description": "Brand segment (brand family)."
+      },
+      "series-5": {
+        "$type": "color",
+        "$value": "#7a5f00",
+        "$description": "Brand segment (brand family)."
+      },
+      "series-1-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "series-2-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "series-3-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "series-4-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "series-5-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "competitor-series-1": {
+        "$type": "color",
+        "$value": "#25282c",
+        "$description": "Comparison target segment (muted family)."
+      },
+      "competitor-series-2": {
+        "$type": "color",
+        "$value": "#383c41",
+        "$description": "Comparison target segment (muted family)."
+      },
+      "competitor-series-3": {
+        "$type": "color",
+        "$value": "#4a4e54",
+        "$description": "Comparison target segment (muted family)."
+      },
+      "competitor-series-4": {
+        "$type": "color",
+        "$value": "#5c6066",
+        "$description": "Comparison target segment (muted family)."
+      },
+      "competitor-series-5": {
+        "$type": "color",
+        "$value": "#6b6f75",
+        "$description": "Comparison target segment (muted family)."
+      },
+      "competitor-series-1-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "competitor-series-2-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "competitor-series-3-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "competitor-series-4-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "competitor-series-5-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{theme.surface}",
+        "$description": "Chart panel background."
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{theme.text}",
+        "$description": "Chart titles and values."
+      },
+      "text-muted": {
+        "$type": "color",
+        "$value": "{theme.text-muted}",
+        "$description": "Axis labels and legends."
+      },
+      "grid": {
+        "$type": "color",
+        "$value": "{theme.border}",
+        "$description": "Grid lines and rules."
+      },
+      "emphasis": {
+        "$type": "color",
+        "$value": "{theme.chart.series-1}",
+        "$description": "Highlighted totals and callouts."
+      },
+      "font": {
+        "$type": "fontFamily",
+        "$value": "{theme.type.family-body}",
+        "$description": "Chart label typeface."
+      },
+      "font-display": {
+        "$type": "fontFamily",
+        "$value": "{theme.type.family-display}",
+        "$description": "Chart totals and figures typeface."
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{radius.lg}",
+        "$description": "Chart panel corner radius.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "bar-radius": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$description": "Bar end radius.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "bar-height": {
+        "$type": "dimension",
+        "$value": "36px",
+        "$description": "Bar thickness.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "bar-spacing": {
+        "$type": "dimension",
+        "$value": "28px",
+        "$description": "Gap between bars.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "segment-gap": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$description": "Gap between stacked segments.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "swatch-size": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$description": "Legend swatch width.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "swatch-height": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$description": "Legend swatch height.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "swatch-radius": {
+        "$type": "dimension",
+        "$value": "3px",
+        "$description": "Legend swatch corner radius.",
+        "$extensions": {
+          "everpure": {
+            "customizable": true
+          }
+        }
+      },
+      "label-transform": {
+        "$type": "other",
+        "$value": "none",
+        "$description": "text-transform for chart labels."
+      },
+      "label-style": {
+        "$type": "other",
+        "$value": "normal",
+        "$description": "font-style for chart labels."
+      },
+      "label-tracking": {
+        "$type": "other",
+        "$value": "0",
+        "$description": "letter-spacing for chart labels."
+      }
+    }
+  }
+}

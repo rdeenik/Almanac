@@ -37,7 +37,7 @@ export function Services() {
   return (
     <section>
       <PageHeader eyebrow="Catalog" title="Services">
-        Every registered Everpure service, across interfaces. Search finds surfaces, actions, API operations, MCP tools and A2A skills together.
+        Every registered service, across interfaces. Search finds surfaces, actions, API operations, MCP tools and A2A skills together.
       </PageHeader>
 
       <form className="card mb-8 flex flex-col gap-3 p-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); set("q", q.trim()); }}>

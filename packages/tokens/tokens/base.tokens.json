@@ -1,0 +1,300 @@
+{
+  "$description": "brand base tokens. Locked: apps must not override these.",
+  "color": {
+    "$type": "color",
+    "pure-orange": {
+      "$value": "#ff7023",
+      "$description": "Brand primary. CTAs, active states."
+    },
+    "orange-600": {
+      "$value": "#d55d1d",
+      "$description": "Focus rings and pressed states."
+    },
+    "cinnamon-500": {
+      "$value": "#bd673d",
+      "$description": "Burnt orange highlight."
+    },
+    "walnut-500": {
+      "$value": "#71584c",
+      "$description": "Warm brown text on stone."
+    },
+    "cloud-white": {
+      "$value": "#fff5e3",
+      "$description": "Warm page background."
+    },
+    "paper": {
+      "$value": "#fffdf9",
+      "$description": "Raised surface on cloud white."
+    },
+    "stone-100": {
+      "$value": "#efede8"
+    },
+    "stone-200": {
+      "$value": "#e7e3dc"
+    },
+    "stone-300": {
+      "$value": "#d0c8ba",
+      "$description": "Storage stone."
+    },
+    "ash-900": {
+      "$value": "#2d2a27",
+      "$description": "Flash ash. Body text; never use pure black."
+    },
+    "ash-700": {
+      "$value": "#45413d"
+    },
+    "ash-300": {
+      "$value": "#73716f",
+      "$description": "Secondary text."
+    },
+    "ash-400": {
+      "$value": "#8a837b",
+      "$description": "Control and outline boundaries on dark surfaces (3:1 on night)."
+    },
+    "ash-200": {
+      "$value": "#9e9b98",
+      "$description": "Tertiary and disabled text."
+    },
+    "basil-500": {
+      "$value": "#5a6359",
+      "$description": "Dark sage."
+    },
+    "moss-500": {
+      "$value": "#8fa596",
+      "$description": "Light sage."
+    },
+    "problem-500": {
+      "$value": "#da4d72",
+      "$description": "Errors and destructive actions."
+    },
+    "night-950": {
+      "$value": "#171513",
+      "$description": "Command center background."
+    },
+    "night-900": {
+      "$value": "#211e1b"
+    },
+    "night-800": {
+      "$value": "#2e2a26"
+    },
+    "night-700": {
+      "$value": "#3d3833"
+    },
+    "white": {
+      "$value": "#ffffff"
+    },
+    "orange-800": {
+      "$value": "#962f00",
+      "$description": "Pressed fill for AA-safe orange buttons."
+    },
+    "orange-700": {
+      "$value": "#b83d00",
+      "$description": "AA-safe orange: filled buttons, links and selected controls on light surfaces."
+    },
+    "orange-400": {
+      "$value": "#ff8a4a",
+      "$description": "Hover fill for orange buttons on dark surfaces."
+    },
+    "orange-100": {
+      "$value": "#ffe4d3",
+      "$description": "Orange tint for highlights."
+    },
+    "sand-100": {
+      "$value": "#f7ead0",
+      "$description": "Warm alternate surface on cloud white."
+    },
+    "ash-600": {
+      "$value": "#504e4b",
+      "$description": "Muted text that stays AA on stone and sand surfaces."
+    },
+    "ash-500": {
+      "$value": "#7a746b",
+      "$description": "Control and outline boundaries (3:1 on light surfaces)."
+    },
+    "mint-100": {
+      "$value": "#cfe8d4",
+      "$description": "Soft green highlight."
+    },
+    "green-700": {
+      "$value": "#1e6b34",
+      "$description": "Positive status text on light surfaces."
+    },
+    "green-300": {
+      "$value": "#5be08a",
+      "$description": "Positive status on dark surfaces."
+    },
+    "amber-800": {
+      "$value": "#8a4200",
+      "$description": "Warning status text on light surfaces."
+    },
+    "amber-300": {
+      "$value": "#ffc857",
+      "$description": "Warning status and focus on dark surfaces."
+    },
+    "problem-700": {
+      "$value": "#b5305a",
+      "$description": "AA-safe error text on light surfaces."
+    },
+    "problem-300": {
+      "$value": "#ef7f9c",
+      "$description": "AA-safe error text on dark surfaces."
+    },
+    "brick-700": {
+      "$value": "#a62a1a",
+      "$description": "Error text for the proposal theme."
+    },
+    "ember-900": {
+      "$value": "#3b2618",
+      "$description": "Selected-row highlight on dark surfaces."
+    },
+    "violet-300": {
+      "$value": "#b79cf5",
+      "$description": "Chart series on dark surfaces."
+    },
+    "mist-50": {
+      "$value": "#f4f6fa",
+      "$description": "Proposal page background."
+    },
+    "mist-100": {
+      "$value": "#eaeff6",
+      "$description": "Proposal alternate surface."
+    },
+    "mist-300": {
+      "$value": "#d3dae5",
+      "$description": "Proposal hairline rules."
+    },
+    "slate-500": {
+      "$value": "#66758c",
+      "$description": "Proposal control boundaries."
+    },
+    "slate-600": {
+      "$value": "#4a5a70",
+      "$description": "Proposal muted text."
+    },
+    "navy-900": {
+      "$value": "#0b1f3a",
+      "$description": "Proposal ink and header."
+    },
+    "navy-700": {
+      "$value": "#1d4e89",
+      "$description": "Proposal secondary accent."
+    },
+    "blue-500": {
+      "$value": "#2e6fb7",
+      "$description": "Proposal soft accent and chart series."
+    },
+    "blue-600": {
+      "$value": "#0b5fcc",
+      "$description": "Proposal focus ring."
+    },
+    "gold-500": {
+      "$value": "#b7791f",
+      "$description": "Proposal signature gold. Decorative; use gold-700 for text and buttons."
+    },
+    "gold-700": {
+      "$value": "#8a5a00",
+      "$description": "AA-safe proposal gold for text and buttons."
+    },
+    "gold-800": {
+      "$value": "#6e4800",
+      "$description": "Proposal button hover."
+    },
+    "gold-100": {
+      "$value": "#f6ebd6",
+      "$description": "Proposal highlight."
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": [
+          "Inter",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$description": "brand UI typeface."
+      },
+      "mono": {
+        "$value": [
+          "JetBrains Mono",
+          "ui-monospace",
+          "monospace"
+        ]
+      },
+      "display": {
+        "$value": [
+          "Antonio",
+          "Impact",
+          "Arial Narrow",
+          "sans-serif"
+        ],
+        "$description": "Condensed display face for Helix headings. Family name only; self-host the files."
+      },
+      "condensed": {
+        "$value": [
+          "IBM Plex Sans Condensed",
+          "Arial Narrow",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$description": "Dense UI face for the command center."
+      },
+      "serif": {
+        "$value": [
+          "Iowan Old Style",
+          "Palatino Linotype",
+          "Palatino",
+          "Book Antiqua",
+          "Georgia",
+          "serif"
+        ],
+        "$description": "Serif face for proposal documents (system fonts)."
+      },
+      "system": {
+        "$value": [
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Helvetica",
+          "Arial",
+          "sans-serif"
+        ],
+        "$description": "Platform UI face, no download."
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "xs": {
+      "$value": "2px"
+    },
+    "sm": {
+      "$value": "4px"
+    },
+    "md": {
+      "$value": "8px"
+    },
+    "lg": {
+      "$value": "12px"
+    }
+  },
+  "space": {
+    "1": {
+      "$value": "4px"
+    },
+    "2": {
+      "$value": "8px"
+    },
+    "3": {
+      "$value": "12px"
+    },
+    "4": {
+      "$value": "16px"
+    },
+    "6": {
+      "$value": "24px"
+    },
+    "$type": "dimension"
+  }
+}

@@ -38,7 +38,7 @@ export function Home() {
             <span className="size-1.5 rounded-full bg-emerald-400" /> A2UI · API · MCP · A2A
           </span>
           <h1 className="mt-6 text-4xl font-semibold tracking-tight sm:text-6xl">
-            Every Everpure service, <span className="bg-linear-to-r from-indigo-300 via-violet-300 to-fuchsia-300 bg-clip-text text-transparent">ready to build with.</span>
+            Every service, <span className="bg-linear-to-r from-indigo-300 via-violet-300 to-fuchsia-300 bg-clip-text text-transparent">ready to build with.</span>
           </h1>
           <p className="mt-6 text-lg leading-relaxed text-slate-300">
             Almanac is where services are discovered and documented. Services own the logic, pricing and permissions. Your app owns the layout, the flow and the look. Ship once, and every app picks it up.

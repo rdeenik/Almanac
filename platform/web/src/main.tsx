@@ -33,7 +33,7 @@ function Shell() {
           <Link to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
             <Logo />
             <span className="text-lg font-semibold tracking-tight text-slate-900">Almanac</span>
-            <span className="badge badge-brand hidden sm:inline-flex">by Everpure</span>
+            <span className="badge badge-brand hidden sm:inline-flex">service registry</span>
           </Link>
           <nav className="hidden items-center gap-1 md:flex">
             {NAV.map(([to, label]) => <NavLink key={to} to={to} className={link}>{label}</NavLink>)}
@@ -66,7 +66,7 @@ function Shell() {
       </main>
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-slate-500 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2"><Logo className="size-6! rounded-md" /> Everpure Almanac · prototype</div>
+          <div className="flex items-center gap-2"><Logo className="size-6! rounded-md" /> Almanac · prototype</div>
           <div>All data is illustrative.</div>
         </div>
       </footer>

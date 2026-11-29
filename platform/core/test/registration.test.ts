@@ -177,7 +177,7 @@ describe("sandbox apps and app checks", () => {
     const r = await checkApp({
       packageJson: { dependencies: { "@everpure/a2ui-react": "https://almanac.test/packages/everpure-a2ui-react/1.1.0.tgz", "@everpure/tokens": "^1.1.0" } },
       usedSurfaces: ["sales.quote/quote.builder", "sales.quote/quote.nope"],
-      tokenOverrides: { "--ep-color-accent": "var(--brand)", "--ep-color-text": "black" },
+      tokenOverrides: { "--ep-theme-accent": "var(--brand)", "--ep-color-text": "black" },
       styleRules: ".card { color: #333; }",
       browserSource: "function OptionTable() {}\nfetch('https://sales-quote.test/a2ui', { headers: { authorization: 'Bearer x' } })",
       bffConfig: { vars: { APP_CLIENT_SECRET: "x" } },
