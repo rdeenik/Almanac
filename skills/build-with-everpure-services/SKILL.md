@@ -39,7 +39,7 @@ Call `get_service` for each candidate. Read its interfaces, surfaces, inputs, ou
 ### 3. Resolve versions
 Call `resolve` with the chosen services and the theme (`helix`, `command-center`, `pure1`, or ask the user). Use exactly what it returns.
 - If it reports a conflict, show it to the user with the options it gives. Don't pick versions by hand.
-- Run the install command it returns. Packages install from tarball URLs, for example `npm install {{PLATFORM_URL}}/packages/everpure-a2ui-react/1.0.0.tgz`.
+- Run the install command it returns. Packages install from tarball URLs of the form `{{PLATFORM_URL}}/packages/everpure-a2ui-react/<version>.tgz`; always take the versions from `resolve`, never from this example.
 
 ### 4. Scaffold
 For a new app, call `scaffold_app` and write the files it returns. They include:

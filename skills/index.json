@@ -5,8 +5,11 @@
       "title": "Build with Everpure services",
       "audience": "App builders and their coding agents",
       "description": "Discover services in Almanac, resolve exact package versions, scaffold an app with a server-side BFF, get sandbox credentials, add surfaces, theme with tokens, validate and register.",
-      "version": "1.0.0",
-      "changes": [{ "version": "1.0.0", "date": "2026-11-26", "notes": "First version." }]
+      "version": "1.0.1",
+      "changes": [
+        { "version": "1.0.1", "date": "2026-11-28", "notes": "The install example no longer names a package version; versions always come from resolve." },
+        { "version": "1.0.0", "date": "2026-11-26", "notes": "First version." }
+      ]
     },
     {
       "name": "publish-an-everpure-service",
