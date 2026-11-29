@@ -29,6 +29,15 @@ export function flatten(base: DtcgNode, theme: DtcgNode): ResolvedToken[] {
   });
 }
 
+export interface FontFile { family: string; weight: number; file: string }
+
+/** @font-face rules for font files that ship with the package. `base` is the path from the CSS file to them. */
+export function fontFaces(files: FontFile[], base: string): string {
+  return files.map((f) =>
+    `@font-face {\n  font-family: "${f.family}";\n  font-style: normal;\n  font-weight: ${f.weight};\n  font-display: swap;\n  src: url("${base}${f.file}") format("woff2");\n}\n`,
+  ).join("");
+}
+
 export function toCss(theme: string, tokens: ResolvedToken[]): string {
   const body = tokens.map((t) => `  ${t.cssVar}: ${t.value};`).join("\n");
   return `/* @everpure/tokens theme ${theme}. Generated; do not edit. */\n[data-ep-theme="${theme}"] {\n${body}\n  color-scheme: ${theme === "command-center" ? "dark" : "light"};\n}\n`;

@@ -37,11 +37,13 @@ describe("catalog <-> renderer parity", () => {
   }
   it("minor versions only add", () => {
     const by = (n: string, v: string) => componentShape(CATALOG_SOURCES.find((s) => s.name === n && s.version === v)!.doc);
-    const a = by("sales", "1.0"), b = by("sales", "1.1");
-    for (const [name, s] of Object.entries(a)) {
-      expect(b[name], name).toBeTruthy();
-      for (const p of s.props) expect(b[name].props).toContain(p);
-      for (const r of b[name].required) expect(s.required).toContain(r);
+    for (const [older, newer] of [["1.0", "1.1"], ["1.1", "1.2"]]) {
+      const a = by("sales", older), b = by("sales", newer);
+      for (const [name, s] of Object.entries(a)) {
+        expect(b[name], `${name} in ${newer}`).toBeTruthy();
+        for (const p of s.props) expect(b[name].props).toContain(p);
+        for (const r of b[name].required) expect(s.required).toContain(r);
+      }
     }
   });
   it("package.json declares the coverage the code implements", () => {

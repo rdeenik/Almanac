@@ -105,7 +105,17 @@ export function createPortalWorker() {
     // Identity as the token states it. The browser never configures its persona.
     return c.json({ appId: String(claims.sub).replace(/^app:/, ""), persona: claims.persona, scopes: String(claims.scope).split(" "), audiences: claims.aud, expiresAt: claims.exp });
   });
-  app.get("/bff/opportunities", (c) => c.json(DEMO_OPPORTUNITIES));
+  // Demo opportunities, with the quotes the quote service holds for each (so chat-created quotes show up).
+  app.get("/bff/opportunities", async (c) => c.json(await Promise.all(DEMO_OPPORTUNITIES.map(async (o) => {
+    let quotes: { id: string; status: string }[] = o.quoteId ? [{ id: o.quoteId, status: "draft" }] : [];
+    try {
+      const res = await callService(c.env, "sales.quote", `/quotes?opportunityId=${encodeURIComponent(o.id)}`, { method: "GET" });
+      if (res.ok) quotes = ((await res.json()) as { quotes: { id: string; status: string }[] }).quotes.map((q) => ({ id: q.id, status: q.status }));
+    } catch {
+      // Quote service unreachable: show the static demo data rather than nothing.
+    }
+    return { id: o.id, name: o.name, account: o.account, quoteId: quotes[0]?.id ?? null, quotes };
+  }))));
 
   app.post("/bff/a2ui/:serviceId", async (c) => {
     const serviceId = c.req.param("serviceId");

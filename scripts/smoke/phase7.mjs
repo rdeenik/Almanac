@@ -56,7 +56,7 @@ check("MCP search_services answers", search.services[0]?.id === "sales.quote");
 const svc = JSON.parse(text(await anon.callTool({ name: "get_service", arguments: { id: "sales.quote" } })));
 check("MCP get_service includes an example payload", Array.isArray(svc.examples?.["quote.builder"]?.messages) && svc.a2ui.actions["quote.open"] === "quote:read");
 const cat = JSON.parse(text(await anon.callTool({ name: "get_catalog", arguments: { name: "sales" } })));
-check("MCP get_catalog answers with instructions", cat.version === "1.1" && cat.components.OptionTable.instructions.length > 10);
+check("MCP get_catalog answers with instructions", cat.version === "1.2" && cat.components.OptionTable.instructions.length > 10);
 const tokensOut = JSON.parse(text(await anon.callTool({ name: "get_design_tokens", arguments: { theme: "pure1" } })));
 check("MCP get_design_tokens marks customizable tokens", tokensOut.tokens.some((t) => t.customizable) && tokensOut.tokens.some((t) => !t.customizable));
 const res = JSON.parse(text(await anon.callTool({ name: "resolve", arguments: { services: [{ id: "sales.quote" }], theme: "pure1" } })));

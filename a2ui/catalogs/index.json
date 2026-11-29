@@ -20,6 +20,13 @@
       "version": "1.1",
       "sha256": "ff127645a17e84b5dbc2a2a89b30b3f23f171270fa4d298f3aac0d98be6bb3b0",
       "frozenAt": "2026-11-26T23:58:59.056Z"
+    },
+    {
+      "name": "sales",
+      "major": 1,
+      "version": "1.2",
+      "sha256": "539d01b5e9ba148a46d22cbda2a371bc1fe074eab0cc7f3a3e514f364050dacf",
+      "frozenAt": "2026-11-29T01:59:20.110Z"
     }
   ]
 }

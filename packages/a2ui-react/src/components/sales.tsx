@@ -56,6 +56,7 @@ export const ChoicePicker = createComponentImplementation(ChoicePickerApi, ({ pr
             className={cls("ep-chip", selected.has(o.value) && "ep-chip-on")}
             onClick={() => toggle(o.value)}
           >
+            {props.multiple && selected.has(o.value) ? <span className="ep-chip-check" aria-hidden="true">✓</span> : null}
             {String(o.label)}
           </button>
         ))}
@@ -65,19 +66,25 @@ export const ChoicePicker = createComponentImplementation(ChoicePickerApi, ({ pr
 });
 
 const Column = z.object({ key: z.string(), label: z.string(), format: z.enum(["text", "number", "currency", "percent", "tb", "months"]).optional(), align: z.enum(["start", "end"]).optional() });
-export const OptionTableApi = {
-  name: "OptionTable",
-  schema: z.object({
-    rows: CommonSchemas.DynamicValue,
-    columns: z.array(Column),
-    rowKey: z.string().optional(),
-    current: CommonSchemas.DynamicString.optional(),
-    selectable: z.boolean().optional(),
-    action: CommonSchemas.Action.optional(),
-    weight: Weight,
-  }),
+const optionTableProps = {
+  rows: CommonSchemas.DynamicValue,
+  columns: z.array(Column),
+  rowKey: z.string().optional(),
+  current: CommonSchemas.DynamicString.optional(),
+  selectable: z.boolean().optional(),
+  action: CommonSchemas.Action.optional(),
+  weight: Weight,
 };
-export const OptionTable = createComponentImplementation(OptionTableApi, ({ props }) => {
+/** sales/v1 1.0 and 1.1. */
+export const OptionTableApi = { name: "OptionTable", schema: z.object(optionTableProps) };
+/** sales/v1 1.2 adds currentLabel: a short tag next to the first cell of the current row. */
+export const OptionTableApi12 = { name: "OptionTable", schema: z.object({ ...optionTableProps, currentLabel: CommonSchemas.DynamicString.optional() }) };
+
+type OptionTableProps = {
+  rows?: unknown; columns: z.infer<typeof Column>[]; rowKey?: string; current?: unknown; currentLabel?: unknown; selectable?: boolean; weight?: number;
+  setCurrent?: (v: string) => void; action?: () => unknown;
+};
+function OptionTableView({ props }: { props: OptionTableProps }) {
   const rows = (Array.isArray(props.rows) ? props.rows : []) as Record<string, unknown>[];
   const key = props.rowKey ?? "id";
   const current = props.current == null ? null : String(props.current);
@@ -87,6 +94,7 @@ export const OptionTable = createComponentImplementation(OptionTableApi, ({ prop
     void props.action?.();
   };
   const isNum = (f?: string) => f && f !== "text";
+  const tag = props.currentLabel ? String(props.currentLabel) : "";
   return (
     <div className="ep-table-wrap" style={flex(props.weight)}>
       <table className={cls("ep-table", props.selectable && "ep-table-selectable")}>
@@ -103,7 +111,12 @@ export const OptionTable = createComponentImplementation(OptionTableApi, ({ prop
             return (
               <tr key={k} className={cls(on && "ep-row-on")} onClick={() => select(k)} aria-selected={props.selectable ? on : undefined}>
                 {props.selectable ? <td><span className={cls("ep-radio", on && "ep-radio-on")} /></td> : null}
-                {props.columns.map((c) => <td key={c.key} className={(c.align ?? (isNum(c.format) ? "end" : "start")) === "end" ? "ep-num" : undefined}>{formatValue(r[c.key], c.format)}</td>)}
+                {props.columns.map((c, ci) => (
+                  <td key={c.key} className={(c.align ?? (isNum(c.format) ? "end" : "start")) === "end" ? "ep-num" : undefined}>
+                    {formatValue(r[c.key], c.format)}
+                    {ci === 0 && on && tag ? <span className="ep-tag">{tag}</span> : null}
+                  </td>
+                ))}
               </tr>
             );
           })}
@@ -111,7 +124,9 @@ export const OptionTable = createComponentImplementation(OptionTableApi, ({ prop
       </table>
     </div>
   );
-});
+}
+export const OptionTable = createComponentImplementation(OptionTableApi, ({ props }) => <OptionTableView props={props as OptionTableProps} />);
+export const OptionTable12 = createComponentImplementation(OptionTableApi12, ({ props }) => <OptionTableView props={props as OptionTableProps} />);
 
 export const PriceSummaryApi = { name: "PriceSummary", schema: z.object({ lines: CommonSchemas.DynamicValue, emphasis: CommonSchemas.DynamicString.optional(), note: CommonSchemas.DynamicString.optional(), weight: Weight }) };
 export const PriceSummary = createComponentImplementation(PriceSummaryApi, ({ props }) => {
@@ -139,5 +154,11 @@ export const StatRow = createComponentImplementation(StatRowApi, ({ props }) => 
   </div>
 ));
 
+export const BadgeApi = { name: "Badge", schema: z.object({ label: CommonSchemas.DynamicString, tone: z.enum(["neutral", "info", "success", "warning"]).optional(), weight: Weight }) };
+export const Badge = createComponentImplementation(BadgeApi, ({ props }) => (
+  <span className={cls("ep-badge", `ep-badge-${props.tone ?? "neutral"}`)} style={flex(props.weight)}>{String(props.label ?? "")}</span>
+));
+
 export const SALES_COMPONENTS_1_0 = [Stepper, ChoicePicker, OptionTable, PriceSummary];
 export const SALES_COMPONENTS_1_1 = [...SALES_COMPONENTS_1_0, StatRow];
+export const SALES_COMPONENTS_1_2 = [Stepper, ChoicePicker, OptionTable12, PriceSummary, StatRow, Badge];

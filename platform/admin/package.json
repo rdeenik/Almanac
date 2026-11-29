@@ -12,6 +12,7 @@
     "jose": "^6.2.0",
     "@everpure/contracts": "*",
     "@everpure/auth": "*",
-    "@almanac/core": "*"
+    "@almanac/core": "*",
+    "@everpure/tokens": "*"
   }
 }

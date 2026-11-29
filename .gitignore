@@ -12,3 +12,4 @@ coverage/
 *.tsbuildinfo
 .local-dev.log
 platform/api/dist-assets/
+screenshots/

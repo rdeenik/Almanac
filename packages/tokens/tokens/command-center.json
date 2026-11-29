@@ -75,6 +75,24 @@
     "placeholder-text": {
       "$type": "color",
       "$value": "#f0c560"
+    },
+    "bar": {
+      "$type": "color",
+      "$value": "#07090c",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "bar-text": {
+      "$type": "color",
+      "$value": "#e6edf3",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
     }
   },
   "radius": {

@@ -15,9 +15,15 @@ const FIELD_LABELS: Record<string, [string, string]> = {
   netMonthly: ["Net / month", "currency"], netTotal: ["Net total", "currency"], marginPct: ["Margin", "percent"],
   partnerMonthly: ["Partner price / month", "currency"], partnerTotal: ["Partner price total", "currency"],
 };
+/**
+ * Chat replies use compact columns so the table fits a chat panel: the monthly and total price the caller may see,
+ * plus margin when the quote service sent it (sellers only). The quote flow keeps the full table. This is a content
+ * choice by the service, not styling: the columns come from the persona-filtered rows the quote service returned.
+ */
+const COMPACT = ["netMonthly", "netTotal", "partnerMonthly", "partnerTotal", "marginPct"];
 export function columnsFor(row: Record<string, unknown>, first: "capacityTb" | "termMonths") {
-  const lead = first === "capacityTb" ? { key: "capacityTb", label: "Capacity", format: "tb" } : { key: "termMonths", label: "Term", format: "months" };
-  return [lead, ...Object.keys(row).filter((k) => FIELD_LABELS[k]).map((k) => ({ key: k, label: FIELD_LABELS[k][0], format: FIELD_LABELS[k][1] }))];
+  const lead = first === "capacityTb" ? { key: "capacityTb", label: "Capacity", format: "tb", align: "start" } : { key: "termMonths", label: "Term", format: "months", align: "start" };
+  return [lead, ...COMPACT.filter((k) => k in row).map((k) => ({ key: k, label: FIELD_LABELS[k][0], format: FIELD_LABELS[k][1] }))];
 }
 
 export interface OptionsReply {
@@ -61,8 +67,9 @@ export function textSurface(surfaceId: string, message: string, create = true, e
   ];
 }
 
+/** The confirmation is a new message (new surface), so the option table it came from stays in the conversation. */
 export function createdSurface(surfaceId: string, quoteId: string, capacityTb: number, termMonths: number): A2uiServerMessage[] {
-  return textSurface(surfaceId, `Created quote **${quoteId}** for ${capacityTb} TB on a ${termMonths}-month term.`, false,
+  return textSurface(surfaceId, `Created quote **${quoteId}** for ${capacityTb} TB on a ${termMonths}-month term.`, true,
     [{ id: "openRow", component: "Row", children: ["openQuote"] },
      // An outcome the portal handles: services never navigate.
      ...button("openQuote", "Open quote", "portal.openQuote", { quoteId, step: 2 }, "primary")],

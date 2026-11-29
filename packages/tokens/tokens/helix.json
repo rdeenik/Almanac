@@ -51,6 +51,24 @@
           "customizable": true
         }
       }
+    },
+    "bar": {
+      "$type": "color",
+      "$value": "#0b3d3a",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "bar-text": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
     }
   },
   "radius": {
@@ -89,7 +107,7 @@
     },
     "row-padding": {
       "$type": "dimension",
-      "$value": "14px"
+      "$value": "10px"
     },
     "gap": {
       "$type": "dimension",

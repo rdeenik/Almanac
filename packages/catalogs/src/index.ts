@@ -1,6 +1,7 @@
 import core10 from "../catalogs/core/v1/1.0.json" with { type: "json" };
 import sales10 from "../catalogs/sales/v1/1.0.json" with { type: "json" };
 import sales11 from "../catalogs/sales/v1/1.1.json" with { type: "json" };
+import sales12 from "../catalogs/sales/v1/1.2.json" with { type: "json" };
 import { PLATFORM_URL, PLATFORM_URL_TOKEN } from "@everpure/contracts";
 
 export type CatalogDoc = {
@@ -28,6 +29,7 @@ export const CATALOG_SOURCES: { name: string; major: number; version: string; do
   { name: "core", major: 1, version: "1.0", doc: core10 as unknown as CatalogDoc },
   { name: "sales", major: 1, version: "1.0", doc: sales10 as unknown as CatalogDoc },
   { name: "sales", major: 1, version: "1.1", doc: sales11 as unknown as CatalogDoc },
+  { name: "sales", major: 1, version: "1.2", doc: sales12 as unknown as CatalogDoc },
 ];
 
 /** Replace the `{{PLATFORM_URL}}` token. */

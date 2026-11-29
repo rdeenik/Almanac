@@ -75,4 +75,39 @@ describe("createRenderer", () => {
     expect(onAction.mock.calls[0][0]).toMatchObject({ name: "quote.setCapacity", context: { capacityTb: ["350"] } });
     await waitFor(() => expect(screen.getByText("saved")).toBeTruthy());
   });
+
+  it("renders Badge (sales/v1 1.2) and the option table's current-row tag", async () => {
+    const r = createRenderer({ theme: "pure1" });
+    r.process(surface([
+      { id: "root", component: "Column", children: ["badge", "table"] },
+      { id: "badge", component: "Badge", ...sales, label: "Draft", tone: "neutral" },
+      { id: "table", component: "OptionTable", ...sales, rows: [{ tb: 200 }, { tb: 350 }], columns: [{ key: "tb", label: "Capacity", format: "tb" }], rowKey: "tb", current: "350", currentLabel: "On quote" },
+    ]));
+    const { container } = render(<r.Surface surfaceId={S} />);
+    await waitFor(() => expect(screen.getByText("Draft").className).toContain("ep-badge"));
+    expect(screen.getByText("On quote").closest("tr")!.textContent).toContain("350 TB");
+    expect(container.querySelectorAll(".ep-tag")).toHaveLength(1);
+  });
+
+  it("a renderer that only covers sales/v1 1.1 shows the placeholder for Badge", async () => {
+    const r = createRenderer({ theme: "helix", catalogs: [{ id: CATALOG_IDS.core }, { id: CATALOG_IDS.sales, version: "1.1" }] });
+    r.process(surface([
+      { id: "root", component: "Column", children: ["badge", "stat"] },
+      { id: "badge", component: "Badge", ...sales, label: "Draft" },
+      { id: "stat", component: "StatRow", ...sales, label: "Power", value: "4.2", unit: "kW" },
+    ]));
+    const { container } = render(<r.Surface surfaceId={S} />);
+    await waitFor(() => expect(screen.getByText("Power")).toBeTruthy());
+    expect(container.querySelector(".ep-unknown")!.textContent).toContain("Badge");
+    expect(container.querySelector(".ep-badge")).toBeNull();
+  });
+
+  it("multi-select chips show a check mark when selected", async () => {
+    const r = createRenderer({ theme: "helix" });
+    r.process(surface([{ id: "root", component: "ChoicePicker", ...sales, multiple: true, options: [{ label: "200 TB", value: "200" }, { label: "350 TB", value: "350" }], value: { "@path": "/o" } }], { o: ["350"] }));
+    const { container } = render(<r.Surface surfaceId={S} />);
+    await waitFor(() => expect(screen.getByText("350 TB")).toBeTruthy());
+    expect(container.querySelectorAll(".ep-chip-check")).toHaveLength(1);
+    expect(container.querySelector(".ep-chip-on")!.textContent).toContain("350 TB");
+  });
 });

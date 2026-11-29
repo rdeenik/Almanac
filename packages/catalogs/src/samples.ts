@@ -26,10 +26,11 @@ export const COMPONENT_SAMPLES: ComponentSample[] = [
   { catalog: "sales", component: "ChoicePicker", since: "1.0", components: [{ id: "root", component: "ChoicePicker", ...S, label: "Capacity", options: [100, 200, 350, 500].map((v) => ({ label: `${v} TB`, value: String(v) })), value: { "@path": "/cap" } }], dataModel: { cap: ["350"] } },
   {
     catalog: "sales", component: "OptionTable", since: "1.0",
-    components: [{ id: "root", component: "OptionTable", ...S, rows: { "@path": "/rows" }, rowKey: "capacityTb", current: { "@path": "/sel" }, selectable: true, columns: [{ key: "capacityTb", label: "Capacity", format: "tb" }, { key: "termMonths", label: "Term", format: "months" }, { key: "monthly", label: "Per month", format: "currency" }, { key: "total", label: "Total", format: "currency" }] }],
+    components: [{ id: "root", component: "OptionTable", ...S, rows: { "@path": "/rows" }, rowKey: "capacityTb", current: { "@path": "/sel" }, currentLabel: "On quote", selectable: true, columns: [{ key: "capacityTb", label: "Capacity", format: "tb", align: "start" }, { key: "monthly", label: "Per month", format: "currency" }, { key: "total", label: "Total", format: "currency" }] }],
     dataModel: { sel: "350", rows: [{ capacityTb: 200, termMonths: 36, monthly: 1960, total: 70560 }, { capacityTb: 350, termMonths: 36, monthly: 3430, total: 123480 }, { capacityTb: 500, termMonths: 36, monthly: 4410, total: 158760 }] },
   },
   { catalog: "sales", component: "PriceSummary", since: "1.0", components: [{ id: "root", component: "PriceSummary", ...S, lines: { "@path": "/lines" }, emphasis: "net", note: "Illustrative pricing." }], dataModel: { lines: [{ key: "list", label: "List price", value: 176400, format: "currency" }, { key: "net", label: "Net price", value: 123480, format: "currency" }] } },
+  { catalog: "sales", component: "Badge", since: "1.2", components: [{ id: "root", component: "Row", children: ["n", "i", "s", "w"] }, { id: "n", component: "Badge", ...S, label: "Draft" }, { id: "i", component: "Badge", ...S, label: "Submitted for approval", tone: "info" }, { id: "s", component: "Badge", ...S, label: "Approved", tone: "success" }, { id: "w", component: "Badge", ...S, label: "Needs review", tone: "warning" }] },
   { catalog: "sales", component: "StatRow", since: "1.1", components: [{ id: "root", component: "Column", children: ["p", "r"] }, { id: "p", component: "StatRow", ...S, label: "Estimated power", value: "3.2", unit: "kW" }, { id: "r", component: "StatRow", ...S, label: "Rack space", value: "6", unit: "RU" }] },
 ];
 

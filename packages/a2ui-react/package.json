@@ -1,6 +1,6 @@
 {
   "name": "@everpure/a2ui-react",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Everpure A2UI React renderer: createRenderer, catalog components, UnknownComponent fallback.",
   "files": [
@@ -46,7 +46,7 @@
   "a2ui": {
     "catalogs": {
       "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/core/v1/catalog.json": "1.0",
-      "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/sales/v1/catalog.json": "1.1"
+      "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/sales/v1/catalog.json": "1.2"
     },
     "protocolVersion": "1.0"
   }

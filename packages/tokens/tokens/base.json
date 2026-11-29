@@ -75,6 +75,26 @@
     "placeholder-text": {
       "$type": "color",
       "$value": "#7a5b00"
+    },
+    "bar": {
+      "$type": "color",
+      "$value": "#1b1f24",
+      "$description": "Portal header band background.",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "bar-text": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$description": "Text and links on the header band.",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
     }
   },
   "font": {

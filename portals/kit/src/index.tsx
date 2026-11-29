@@ -29,7 +29,9 @@ function Shell({ config }: { config: PortalConfig }) {
           <span className="portal-spacer" />
           {session ? <span className="persona-badge" title={`App ${session.appId}, from the access token`}>Persona: {session.persona}</span> : null}
           {sessionError ? <span className="persona-badge persona-error">{sessionError}</span> : null}
-          <button type="button" className="chat-toggle" onClick={() => setChatOpen((o) => !o)}>{chatOpen ? "Hide" : "Show"} {config.assistantName}</button>
+          <button type="button" className="chat-toggle" onClick={() => setChatOpen((o) => !o)} aria-label={`${chatOpen ? "Hide" : "Show"} ${config.assistantName}`}>
+            <span className="label-long">{chatOpen ? "Hide" : "Show"} {config.assistantName}</span><span className="label-short">Assistant</span>
+          </button>
         </header>
         <div className={`portal-body ${chatOpen ? "with-chat" : ""}`}>
           <main className="portal-main">

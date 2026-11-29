@@ -34,7 +34,9 @@ describe("registration", () => {
     const r = await registerVersion(await svc("sales.quote"), MANIFEST, deps, "svc_test");
     expect(r.report.errors).toEqual([]);
     expect(r.status).toBe(201);
-    expect(r.report.compatibleRenderers).toContain("1.0.0");
+    // The quote service needs sales/v1 1.2 (Badge), which only @everpure/a2ui-react 1.1.0 renders.
+    expect(r.report.compatibleRenderers).toContain("1.1.0");
+    expect(r.report.compatibleRenderers).not.toContain("1.0.0");
     expect(r.report.interfaces.map((i) => `${i.type}:${i.level}:${i.ok}`)).toEqual(["a2ui:validated:true", "api:documented:true"]);
     expect(r.report.health?.ok).toBe(true);
   });
@@ -74,12 +76,12 @@ describe("registration", () => {
     const r = await evaluateManifest("sales.quote", { manifestUrl: MANIFEST }, deps);
     expect(r.report.errors.join("\n")).toMatch(/Scope agent:chat must use the service's own prefix "quote:"/);
 
-    await build(true); // 1.1.0 (power and space)
+    await build(true); // 1.2.0 (power and space)
     expect((await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t")).status).toBe(201);
     deps.fetch = wrap(deps.fetch, (m) => ({ ...m, version: "1.0.5" }));
     const lower = await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
     expect(lower.status).toBe(422);
-    expect(lower.report.errors[0]).toMatch(/not higher than the latest active version 1.1.0/);
+    expect(lower.report.errors[0]).toMatch(/not higher than the latest active version 1.2.0/);
   });
 
   it("refuses an example that uses a component outside the declared catalogs", async () => {
@@ -108,9 +110,9 @@ describe("resolve", () => {
     await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
     const r: any = await resolve({ services: [{ id: "sales.quote" }], theme: "pure1" }, { store, frozen: deps.frozen, linkBase: "https://almanac.test" });
     expect(r.ok).toBe(true);
-    expect(r.packages["@everpure/a2ui-react"].tarball).toBe("https://almanac.test/packages/everpure-a2ui-react/1.0.0.tgz");
-    expect(r.install).toContain("https://almanac.test/packages/everpure-tokens/1.0.0.tgz");
-    expect(r.catalogs).toEqual([{ id: CATALOG_IDS.core, version: "1.0" }, { id: CATALOG_IDS.sales, version: "1.0" }]);
+    expect(r.packages["@everpure/a2ui-react"].tarball).toBe("https://almanac.test/packages/everpure-a2ui-react/1.1.0.tgz");
+    expect(r.install).toContain("https://almanac.test/packages/everpure-tokens/1.1.0.tgz");
+    expect(r.catalogs).toEqual([{ id: CATALOG_IDS.core, version: "1.0" }, { id: CATALOG_IDS.sales, version: "1.2" }]);
     expect(r.auth.tokenEndpoint).toBe(`${ISS}/oauth/token`);
     expect(r.rendererSetup).toContain(`theme: "pure1"`);
   });
@@ -173,7 +175,7 @@ describe("sandbox apps and app checks", () => {
     await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
     const { checkApp } = await import("../src/index.js");
     const r = await checkApp({
-      packageJson: { dependencies: { "@everpure/a2ui-react": "https://almanac.test/packages/everpure-a2ui-react/1.0.0.tgz", "@everpure/tokens": "^1.0.0" } },
+      packageJson: { dependencies: { "@everpure/a2ui-react": "https://almanac.test/packages/everpure-a2ui-react/1.1.0.tgz", "@everpure/tokens": "^1.1.0" } },
       usedSurfaces: ["sales.quote/quote.builder", "sales.quote/quote.nope"],
       tokenOverrides: { "--ep-color-accent": "var(--brand)", "--ep-color-text": "black" },
       styleRules: ".card { color: #333; }",

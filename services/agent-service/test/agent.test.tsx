@@ -68,10 +68,23 @@ describe("agent /a2ui", () => {
     const action = { version: "1.0", action: { name: "agent.createQuote", surfaceId: "chat-1", sourceComponentId: "createQuote", timestamp: new Date().toISOString(), context: { capacityTb: "500", termMonths: "60", workload: "vmware" } } };
     const r = await (await t.post(action, token)).json() as { messages: any[]; outcomes: any[] };
     expect(r.outcomes[0]).toMatchObject({ type: "quote.created", quoteId: "Q-1043", caller: { sub: "app:portal.seller", persona: "seller" } });
-    const open = r.messages[0].updateComponents.components.find((c: any) => c.id === "openQuote");
+    // A new message: a new surface, not an update of the option table's surface.
+    expect(r.messages[0].createSurface.surfaceId).not.toBe("chat-1");
+    expect(r.messages.some((m: any) => m.updateComponents?.surfaceId === "chat-1")).toBe(false);
+    const open = r.messages[1].updateComponents.components.find((c: any) => c.id === "openQuote");
     expect(open.action.event).toEqual({ name: "portal.openQuote", context: { quoteId: "Q-1043", step: 2 } });
     const stored = await t.q.store.get("Q-1043");
     expect(stored).toMatchObject({ capacityTb: 500, termMonths: 60, step: 1, createdBy: "app:portal.seller" });
+  });
+
+  it("chat tables use compact columns: margin for sellers only", async () => {
+    const t = await setup();
+    const cols = async (persona: "seller" | "partner") => {
+      const r = await (await t.post({ text: "Size 350 TB for VMware, 3 years" }, await t.tok(persona))).json() as { messages: any[] };
+      return r.messages.flatMap((m) => m.updateComponents?.components ?? []).find((c: any) => c.component === "OptionTable").columns.map((c: any) => c.label);
+    };
+    expect(await cols("seller")).toEqual(["Capacity", "Net / month", "Net total", "Margin"]);
+    expect(await cols("partner")).toEqual(["Capacity", "Partner price / month", "Partner price total"]);
   });
 
   it("chat payloads render without errors", async () => {

@@ -13,7 +13,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export interface Session { appId: string; persona: string; scopes: string[]; audiences: string[]; expiresAt: number }
-export interface Opportunity { id: string; name: string; account: string; quoteId: string | null }
+export interface Opportunity { id: string; name: string; account: string; quoteId: string | null; quotes: { id: string; status: string }[] }
 
 export const bff = {
   session: () => call<Session>("/bff/session"),

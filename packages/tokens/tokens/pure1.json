@@ -51,6 +51,24 @@
           "customizable": true
         }
       }
+    },
+    "bar": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
+    },
+    "bar-text": {
+      "$type": "color",
+      "$value": "#202124",
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
     }
   },
   "radius": {
@@ -94,6 +112,23 @@
     "gap": {
       "$type": "dimension",
       "$value": "12px"
+    }
+  },
+  "font": {
+    "family-base": {
+      "$type": "fontFamily",
+      "$value": [
+        "DM Sans",
+        "system-ui",
+        "-apple-system",
+        "Segoe UI",
+        "sans-serif"
+      ],
+      "$extensions": {
+        "everpure": {
+          "customizable": true
+        }
+      }
     }
   }
 }

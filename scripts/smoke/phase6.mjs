@@ -22,7 +22,7 @@ check("…and changes no file", before === after);
 // ---- catalogs ----
 const cat = await get("/a2ui/catalogs/sales/v1/catalog.json");
 const catDoc = JSON.parse(cat.text);
-check("catalog ID URL serves the latest minor", cat.status === 200 && catDoc.metadata.extensions.everpure.version === "1.1");
+check("catalog ID URL serves the latest minor", cat.status === 200 && catDoc.metadata.extensions.everpure.version === "1.2");
 check("catalog carries its canonical ID (not the serving host)", catDoc.catalogId === `${CANON}/a2ui/catalogs/sales/v1/catalog.json`, catDoc.catalogId);
 const v10 = JSON.parse((await get("/a2ui/catalogs/sales/v1/1.0/catalog.json")).text);
 check("a frozen version is served as is", !("StatRow" in v10.components) && "OptionTable" in v10.components);
@@ -37,7 +37,7 @@ check("package index links tarballs on this host", tgzUrl === `${A}/packages/eve
 const tgz = Buffer.from(await (await fetch(tgzUrl)).arrayBuffer());
 const integrity = "sha512-" + createHash("sha512").update(tgz).digest("base64");
 check("tarball downloads and matches its integrity", integrity === idx.versions["1.0.0"].integrity);
-check("index declares catalog coverage", idx.versions["1.0.0"].a2ui.catalogs[`${CANON}/a2ui/catalogs/sales/v1/catalog.json`] === "1.1");
+check("index declares catalog coverage", idx.versions["1.1.0"].a2ui.catalogs[`${CANON}/a2ui/catalogs/sales/v1/catalog.json`] === "1.2");
 
 // ---- skills and schema ----
 const skill = await get("/skills/build-with-everpure-services/SKILL.md");

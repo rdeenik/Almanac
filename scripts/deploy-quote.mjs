@@ -2,8 +2,8 @@
 // then wait until the live service reports the expected version. No portal is built or deployed.
 //
 //   npm run deploy:quote                      deploy with the flag as set in services/quote-service/wrangler.jsonc
-//   npm run deploy:quote -- --power-space on  deploy with "Power and space" on  (service 1.1.0, needs sales/v1 1.1)
-//   npm run deploy:quote -- --power-space off deploy with it off again          (service 1.0.0)
+//   npm run deploy:quote -- --power-space on  deploy with "Power and space" on  (POWER_SPACE_VERSION in version.ts)
+//   npm run deploy:quote -- --power-space off deploy with it off again          (BASE_VERSION)
 //
 // The flag given here applies to this deploy only. The next Workers Build of sales-quote uses wrangler.jsonc again.
 // If ALMANAC_REGISTRATION_KEY is set in the environment, the new version is also registered with Almanac.
@@ -23,7 +23,9 @@ if (flagArg !== undefined && !["on", "off"].includes(flagArg)) {
 const configText = readFileSync(`${root}/${CONFIG}`, "utf8");
 const fromConfig = /"FEATURE_POWER_SPACE"\s*:\s*"true"/.test(configText);
 const powerSpace = flagArg === undefined ? fromConfig : flagArg === "on";
-const expected = powerSpace ? "1.1.0" : "1.0.0";
+const versionTs = readFileSync(`${root}/services/quote-service/src/version.ts`, "utf8");
+const versionOf = (name) => new RegExp(`${name} = "([^"]+)"`).exec(versionTs)?.[1];
+const expected = powerSpace ? versionOf("POWER_SPACE_VERSION") : versionOf("BASE_VERSION");
 const publicUrl = /"PUBLIC_URL"\s*:\s*"([^"]+)"/.exec(configText)?.[1];
 if (!publicUrl) { console.error(`PUBLIC_URL not found in ${CONFIG}`); process.exit(1); }
 

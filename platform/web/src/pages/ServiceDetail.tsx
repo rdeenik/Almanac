@@ -1,3 +1,4 @@
+import type React from "react";
 import { Link, useParams } from "react-router-dom";
 import { useApi, ago } from "../api.js";
 import { HealthBadge, LEVEL, type Health } from "./Services.js";
@@ -44,6 +45,7 @@ export function ServiceDetail() {
       <table className="data">
         <thead><tr><th>Interface</th><th>Support level</th><th>Descriptor</th><th>Checked</th></tr></thead>
         <tbody>
+          {d.interfaces.length === 0 ? <EmptyRow cols={4}>No interfaces yet. They appear when the service registers a version.</EmptyRow> : null}
           {d.interfaces.map((i) => (
             <tr key={i.type}><td><a href={`#${i.type}`}>{i.type}</a></td><td>{LEVEL[i.level]} {i.ok ? "" : <span className="badge bad">problem</span>}</td><td><code>{i.descriptorUrl}</code></td><td className="muted">{i.lastChecked ? ago(i.lastChecked) : ""}</td></tr>
           ))}
@@ -111,7 +113,7 @@ export function ServiceDetail() {
 
       <h2>Versions</h2>
       <table className="data"><thead><tr><th>Version</th><th>Status</th><th>Registered</th></tr></thead>
-        <tbody>{d.versions.map((v) => <tr key={v.version}><td><code>{v.version}</code></td><td>{v.status}{v.replacement ? ` → ${v.replacement}` : ""}</td><td className="muted">{ago(v.registeredAt)}</td></tr>)}</tbody></table>
+        <tbody>{d.versions.length === 0 ? <EmptyRow cols={3}>No version registered yet.</EmptyRow> : null}{d.versions.map((v) => <tr key={v.version}><td><code>{v.version}</code></td><td>{v.status}{v.replacement ? ` → ${v.replacement}` : ""}</td><td className="muted">{ago(v.registeredAt)}</td></tr>)}</tbody></table>
 
       <h2>Consumers</h2>
       {d.consumers.length ? (
@@ -122,4 +124,9 @@ export function ServiceDetail() {
       {d.validationReport?.warnings.length ? (<><h2>Registration warnings</h2><ul>{d.validationReport.warnings.map((w, i) => <li key={i} className="muted">{w}</li>)}</ul></>) : null}
     </section>
   );
+}
+
+/** One muted line instead of a bare table header. */
+export function EmptyRow({ cols, children }: { cols: number; children: React.ReactNode }) {
+  return <tr><td colSpan={cols} className="muted empty">{children}</td></tr>;
 }

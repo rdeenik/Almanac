@@ -87,13 +87,16 @@ export function createApp(deps: Deps) {
 
   // ---------- A2UI ----------
   app.post("/a2ui", async (c) => {
+    // Token first: an unauthenticated caller always gets 401, whatever the body. The scope depends on the
+    // action, so it is checked after the body is read.
+    const claims = await auth(c, "");
+    if (claims instanceof Response) return claims;
     const body = A2uiRequest.parse(await c.req.json());
     if (!("action" in body)) throw new HttpError(400, "unsupported", "The quote service accepts A2UI action messages only");
     const { name, context } = body.action;
     const scope = (QUOTE_ACTIONS as Record<string, string>)[name];
     if (!scope) throw new HttpError(400, "unknown_action", `Unknown action ${name}`);
-    const claims = await auth(c, scope);
-    if (claims instanceof Response) return claims;
+    if (!scopesOf(claims).has(scope)) return c.json({ error: "insufficient_scope", message: `Missing scope ${scope}` }, 403, { "www-authenticate": `Bearer error="insufficient_scope", scope="${scope}"` });
     const persona = claims.persona;
     const canWrite = scopesOf(claims).has("quote:write");
     const quoteId = QuoteId.parse(context.quoteId);
@@ -148,6 +151,15 @@ export function createApp(deps: Deps) {
     };
     await save(q);
     return c.json({ quote: publicQuote(q, claims.persona), caller: { sub: claims.sub, persona: claims.persona }, surfaceId: surfaceId(q.id), outcomes: [{ type: "quote.created", quoteId: q.id }] }, 201);
+  });
+  app.get("/quotes", async (c) => {
+    const claims = await auth(c, "quote:read");
+    if (claims instanceof Response) return claims;
+    const opportunityId = OpportunityId.parse(c.req.query("opportunityId"));
+    // The demo quote is seeded on first read, so it shows on its opportunity even before anyone opened it.
+    if (opportunityId === seedQuote().opportunityId) await load(seedQuote().id);
+    const quotes = await deps.store.listByOpportunity(opportunityId);
+    return c.json({ opportunityId, quotes: quotes.map((q) => publicQuote(q, claims.persona)) });
   });
   app.get("/quotes/:id", async (c) => {
     const claims = await auth(c, "quote:read");

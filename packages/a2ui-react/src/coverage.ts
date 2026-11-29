@@ -1,13 +1,13 @@
 import { CATALOG_IDS } from "@everpure/contracts";
 import { CORE_COMPONENTS } from "./components/core.js";
-import { SALES_COMPONENTS_1_0, SALES_COMPONENTS_1_1 } from "./components/sales.js";
+import { SALES_COMPONENTS_1_0, SALES_COMPONENTS_1_1, SALES_COMPONENTS_1_2 } from "./components/sales.js";
 
 type Impl = (typeof CORE_COMPONENTS)[number];
 
 /** What this renderer implements: canonical catalog ID -> minor version -> components. */
 export const IMPLEMENTED: Record<string, { name: string; major: number; versions: Record<string, Impl[]> }> = {
   [CATALOG_IDS.core]: { name: "core", major: 1, versions: { "1.0": CORE_COMPONENTS } },
-  [CATALOG_IDS.sales]: { name: "sales", major: 1, versions: { "1.0": SALES_COMPONENTS_1_0, "1.1": SALES_COMPONENTS_1_1 } },
+  [CATALOG_IDS.sales]: { name: "sales", major: 1, versions: { "1.0": SALES_COMPONENTS_1_0, "1.1": SALES_COMPONENTS_1_1, "1.2": SALES_COMPONENTS_1_2 } },
 };
 
 const cmp = (a: string, b: string) => {

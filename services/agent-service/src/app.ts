@@ -90,7 +90,7 @@ export function createApp(deps: Deps) {
       case "agent.createQuote": {
         const capacityTb = Capacity.parse(context.capacityTb), termMonths = Term.parse(context.termMonths);
         const created = await deps.quotes.createQuote(token, { opportunityId: opportunityId ?? DEFAULT_OPPORTUNITY, capacityTb, termMonths, workload });
-        return c.json({ messages: createdSurface(surfaceId, created.quote.id, capacityTb, termMonths), outcomes: [{ type: "quote.created", quoteId: created.quote.id, caller: created.caller }] });
+        return c.json({ messages: createdSurface(newSurfaceId(), created.quote.id, capacityTb, termMonths), outcomes: [{ type: "quote.created", quoteId: created.quote.id, caller: created.caller }] });
       }
     }
     return c.json({ error: "unknown_action" }, 400);

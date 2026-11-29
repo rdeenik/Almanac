@@ -20,9 +20,10 @@ const button = (id: string, label: string, name: string, context: Record<string,
 ];
 
 const STATUS_LABEL = { draft: "Draft", pending: "Submitted for approval", approved: "Approved" } as const;
+const STATUS_TONE = { draft: "neutral", pending: "info", approved: "success" } as const;
 
 function columns(persona: Persona) {
-  const cap = { key: "capacityTb", label: "Capacity", format: "tb" };
+  const cap = { key: "capacityTb", label: "Capacity", format: "tb", align: "start" };
   switch (persona) {
     case "seller":
       return [cap, { key: "listMonthly", label: "List / month", format: "currency" }, { key: "discountPct", label: "Discount", format: "percent" }, { key: "netMonthly", label: "Net / month", format: "currency" }, { key: "netTotal", label: "Net total", format: "currency" }, { key: "marginPct", label: "Margin", format: "percent" }];
@@ -59,20 +60,48 @@ function summary(q: Quote, persona: Persona) {
   }
 }
 
+/** Compact live price under the step 1 choices. Same persona rules as everywhere: no discount or margin for partners and customers. */
+function quickSummary(q: Quote, persona: Persona) {
+  const p = price(q.capacityTb, q.termMonths);
+  switch (persona) {
+    case "seller":
+      return { emphasis: "net", lines: [
+        { key: "list", label: "List total", value: p.listTotal, format: "currency" },
+        { key: "discount", label: "Discount", value: p.discountPct, format: "percent" },
+        { key: "margin", label: "Margin", value: p.marginPct, format: "percent" },
+        { key: "net", label: "Net price", value: p.netTotal, format: "currency" }] };
+    case "partner":
+      return { emphasis: "partner", lines: [
+        { key: "list", label: "List total", value: p.listTotal, format: "currency" },
+        { key: "partner", label: "Partner price", value: p.netTotal, format: "currency" }] };
+    case "customer":
+      return { emphasis: "net", lines: [
+        { key: "list", label: "List price", value: p.listTotal, format: "currency" },
+        { key: "net", label: "Net price", value: p.netTotal, format: "currency" }] };
+  }
+}
+
 /** The data model the surface binds to. Persona-filtered here: fields a persona can't see are never included. */
 export function dataModel(q: Quote, opts: RenderOptions) {
   const step = opts.viewStep ?? q.step;
   const sum = summary(q, opts.persona);
   const ps = powerAndSpace(q.capacityTb);
-  const account = DEMO_OPPORTUNITIES.find((o) => o.id === q.opportunityId)?.account ?? q.opportunityId;
+  const quick = quickSummary(q, opts.persona);
+  const opp = DEMO_OPPORTUNITIES.find((o) => o.id === q.opportunityId);
+  const account = opp?.account ?? q.opportunityId;
   return {
-    quote: { id: q.id, opportunityId: q.opportunityId, status: q.status, statusLabel: STATUS_LABEL[q.status], account, title: `## Quote ${q.id} · ${account}` },
+    quote: {
+      id: q.id, opportunityId: q.opportunityId, status: q.status, statusLabel: STATUS_LABEL[q.status], account,
+      title: `## ${opp?.name ?? account}`, subline: `Quote ${q.id} · Opp ${q.opportunityId}`,
+    },
     ui: { step, steps: STEPS },
     form: { capacity: [String(q.capacityTb)], workload: [q.workload], term: [String(q.termMonths)], options: q.options.map(String) },
     optionRows: q.options.slice().sort((a, b) => a - b).map((tb) => priceForPersona(price(tb, q.termMonths), opts.persona)),
     selectedOption: String(q.capacityTb),
     summary: sum.lines,
     summaryEmphasis: sum.emphasis,
+    quickSummary: quick.lines,
+    quickEmphasis: quick.emphasis,
     ...(opts.powerSpace ? { power: { kw: String(ps.kw), rackUnits: String(ps.rackUnits) } } : {}),
   };
 }
@@ -95,18 +124,22 @@ export function components(q: Quote, opts: RenderOptions): A2uiComponent[] {
       ]
     : [];
   const header: A2uiComponent[] = [
+    { id: "headRow", component: "Row", justify: "spaceBetween", align: "start", children: ["headText", "status"] },
+    { id: "headText", component: "Column", children: ["title", "subline"] },
     text("title", { "@path": "/quote/title" }),
+    text("subline", { "@path": "/quote/subline" }, "caption"),
+    { id: "status", component: "Badge", ...SALES, label: { "@path": "/quote/statusLabel" }, tone: STATUS_TONE[q.status] },
     text("subtitle", "Illustrative pricing. Not a real offer.", "caption"),
-    text("status", { "@path": "/quote/statusLabel" }, "caption"),
     { id: "stepper", component: "Stepper", ...SALES, steps: { "@path": "/ui/steps" }, current: { "@path": "/ui/step" } },
   ];
   const body: A2uiComponent[] = [];
   let bodyRoot: string[];
   if (step === 0) {
-    bodyRoot = ["capacity", "workload", "nav"];
+    bodyRoot = ["capacity", "workload", "quick", "nav"];
     body.push(
       { id: "capacity", component: "ChoicePicker", ...SALES, label: "Capacity", options: CAPACITIES_TB.map((tb) => ({ label: `${tb.toLocaleString("en-US")} TB`, value: String(tb) })), value: { "@path": "/form/capacity" }, ...(editable ? { action: { event: { name: "quote.setCapacity", context: { quoteId: qid, capacityTb: { "@path": "/form/capacity" } } } } } : {}) },
       { id: "workload", component: "ChoicePicker", ...SALES, label: "Workload", options: WORKLOADS.map((w) => ({ label: w.label, value: w.value })), value: { "@path": "/form/workload" }, ...(editable ? { action: { event: { name: "quote.setWorkload", context: { quoteId: qid, workload: { "@path": "/form/workload" } } } } } : {}) },
+      { id: "quick", component: "PriceSummary", ...SALES, lines: { "@path": "/quickSummary" }, emphasis: { "@path": "/quickEmphasis" }, note: "Illustrative pricing. Changes as you pick." },
       ...nav(false, { label: "Next: term and options", name: "quote.nextStep", primary: true }),
     );
   } else if (step === 1) {
@@ -114,7 +147,9 @@ export function components(q: Quote, opts: RenderOptions): A2uiComponent[] {
     body.push(
       { id: "term", component: "ChoicePicker", ...SALES, label: "Term", options: TERMS_MONTHS.map((m) => ({ label: `${m} months`, value: String(m) })), value: { "@path": "/form/term" }, ...(editable ? { action: { event: { name: "quote.setTerm", context: { quoteId: qid, termMonths: { "@path": "/form/term" } } } } } : {}) },
       { id: "options", component: "ChoicePicker", ...SALES, label: "Capacity options to offer", multiple: true, options: CAPACITIES_TB.map((tb) => ({ label: `${tb.toLocaleString("en-US")} TB`, value: String(tb) })), value: { "@path": "/form/options" }, ...(editable ? { action: { event: { name: "quote.setOptions", context: { quoteId: qid, options: { "@path": "/form/options" } } } } } : {}) },
-      { id: "table", component: "OptionTable", ...SALES, rows: { "@path": "/optionRows" }, columns: columns(opts.persona), rowKey: "capacityTb", current: { "@path": "/selectedOption" }, selectable: true },
+      // Picking a row sets the quote's capacity, so step 3 prices what was picked. Readers get a plain table.
+      { id: "table", component: "OptionTable", ...SALES, rows: { "@path": "/optionRows" }, columns: columns(opts.persona), rowKey: "capacityTb", current: { "@path": "/selectedOption" }, currentLabel: "On quote",
+        selectable: editable, ...(editable ? { action: { event: { name: "quote.setCapacity", context: { quoteId: qid, capacityTb: { "@path": "/selectedOption" } } } } } : {}) },
       ...power,
       ...nav(true, { label: "Next: review", name: "quote.nextStep", primary: true }),
     );
@@ -128,7 +163,7 @@ export function components(q: Quote, opts: RenderOptions): A2uiComponent[] {
   }
   return [
     { id: "root", component: "Column", children: ["header", "body"] },
-    { id: "header", component: "Column", children: ["title", "subtitle", "status", "stepper"] },
+    { id: "header", component: "Column", children: ["headRow", "subtitle", "stepper"] },
     { id: "body", component: "Card", child: "bodyCol" },
     { id: "bodyCol", component: "Column", children: bodyRoot },
     ...header,

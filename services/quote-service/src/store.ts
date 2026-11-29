@@ -23,6 +23,8 @@ export interface QuoteStore {
   put(q: Quote): Promise<void>;
   nextId(): Promise<string>;
   delete(id: string): Promise<void>;
+  /** Quotes for one opportunity, oldest first. */
+  listByOpportunity(opportunityId: string): Promise<Quote[]>;
 }
 
 export const seedQuote = (now = new Date().toISOString()): Quote => ({
@@ -51,6 +53,10 @@ export function d1QuoteStore(db: D1Database): QuoteStore {
     async delete(id) {
       await db.prepare("DELETE FROM quotes WHERE id = ?").bind(id).run();
     },
+    async listByOpportunity(opportunityId) {
+      const { results } = await db.prepare("SELECT * FROM quotes WHERE opportunity_id = ? ORDER BY CAST(SUBSTR(id, 3) AS INTEGER) LIMIT 50").bind(opportunityId).all<Row>();
+      return results.map((r) => ({ ...JSON.parse(r.data), id: r.id, opportunityId: r.opportunity_id, status: r.status, submittedAt: r.submitted_at, updatedAt: r.updated_at }));
+    },
   };
 }
 
@@ -61,5 +67,8 @@ export function memoryQuoteStore(): QuoteStore {
     async put(q) { m.set(q.id, structuredClone(q)); },
     async nextId() { return `Q-${Math.max(1042, ...[...m.keys()].map((k) => Number(k.slice(2)))) + 1}`; },
     async delete(id) { m.delete(id); },
+    async listByOpportunity(opportunityId) {
+      return [...m.values()].filter((q) => q.opportunityId === opportunityId).sort((a, b) => Number(a.id.slice(2)) - Number(b.id.slice(2))).map((q) => structuredClone(q));
+    },
   };
 }

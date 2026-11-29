@@ -10,6 +10,9 @@ type Entry = { id: number; kind: "user"; text: string } | { id: number; kind: "a
 
 type NewEntry = Entry extends infer E ? (E extends Entry ? Omit<E, "id"> : never) : never;
 
+const newSurfaces = (res: A2uiResponse | void) =>
+  (res?.messages ?? []).flatMap((m) => ("createSurface" in m ? [(m as { createSurface: { surfaceId: string } }).createSurface.surfaceId] : []));
+
 const SUGGESTIONS = ["Size 350 TB for VMware, 3 years", "Size 1 PB for AI, 60 months", "Compare terms for 500 TB"];
 
 /** Chat with the sales agent. Replies are A2UI surfaces drawn with the same catalog components as the quote flow. */
@@ -30,13 +33,18 @@ export function ChatPanel() {
     theme: config.theme,
     onAction: async (a) => {
       try {
-        return await routeAction(a, (name, ctx) => {
+        const res = await routeAction(a, (name, ctx) => {
           if (name === "portal.openQuote") navRef.current(`/quote/${encodeURIComponent(String(ctx.quoteId))}?step=${Number(ctx.step ?? 2)}`);
         });
+        // A reply in a new surface is a new agent message; earlier messages stay as they are.
+        for (const id of newSurfaces(res)) push({ kind: "agent", surfaceId: id });
+        return res;
       } catch (e) {
         push({ kind: "error", text: (e as Error).message });
       }
     },
+    // Let the opportunity list pick up quotes created from chat.
+    onOutcome: (o) => { if (o.type === "quote.created") window.dispatchEvent(new CustomEvent("ep:quote-created", { detail: o })); },
     onError: (e) => console.warn("A2UI renderer reported a problem", e),
   }), [config.theme]);
 
@@ -51,8 +59,7 @@ export function ChatPanel() {
     try {
       const res: A2uiResponse = await bff.a2ui("sales.agent", { text: t });
       renderer.process(res);
-      const created = res.messages.find((m) => "createSurface" in m) as { createSurface: { surfaceId: string } } | undefined;
-      if (created) push({ kind: "agent", surfaceId: created.createSurface.surfaceId });
+      for (const id of newSurfaces(res)) push({ kind: "agent", surfaceId: id });
     } catch (e) {
       push({ kind: "error", text: (e as Error).message });
     } finally {

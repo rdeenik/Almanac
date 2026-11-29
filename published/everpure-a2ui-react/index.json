@@ -21,7 +21,28 @@
         "protocolVersion": "1.0"
       },
       "releasedAt": "2026-11-27T00:08:27.761Z"
+    },
+    "1.1.0": {
+      "tarball": "{{PLATFORM_URL}}/packages/everpure-a2ui-react/1.1.0.tgz",
+      "sha256": "62ba88414f9ebc0533b1a268736714b679dc3e2d54725e6252ee48c2d85d6b45",
+      "integrity": "sha512-0H4q25JfMgvEUR/7X9V5tePpGnokjgMwhafzB4WIlMxywmDox5+5V1h+fTWwkGcbpLutIyQh25WnXzP09SyVog==",
+      "peerDependencies": {
+        "@a2ui/react": "^0.16.1",
+        "@a2ui/web_core": "^0.16.1",
+        "@everpure/tokens": "^1.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0",
+        "zod": "^3.25.76"
+      },
+      "a2ui": {
+        "catalogs": {
+          "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/core/v1/catalog.json": "1.0",
+          "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/sales/v1/catalog.json": "1.2"
+        },
+        "protocolVersion": "1.0"
+      },
+      "releasedAt": "2026-11-29T01:59:20.110Z"
     }
   },
-  "latest": "1.0.0"
+  "latest": "1.1.0"
 }
