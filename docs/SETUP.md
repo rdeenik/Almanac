@@ -153,6 +153,14 @@ npx wrangler secret put APP_CLIENT_SECRET --config portals/seller-portal/wrangle
 
    Open a new terminal afterwards.
 
+   If you can't copy the key onto this machine (for example, you added the builder from your phone), issue a key here instead. The script stores it in `~/.config/almanac/builder-key` (mode 600) without printing it, and sends only its hash to D1. Its first use revokes the key the admin showed:
+
+   ```bash
+   npx tsx scripts/issue-builder-key.ts <builder-id>
+   ```
+
+   Then load it in `~/.zshrc` with `export ALMANAC_BUILDER_KEY="$(cat ~/.config/almanac/builder-key)"`.
+
 ## 9. Register the services
 
 In the dashboard, open the latest build of `sales-quote` and `sales-agent` and choose **Retry build** (or push any commit). The deploy command deploys and then registers; the build log shows the registration report. Then https://almanac-registry.rdeenik.workers.dev/services lists both, healthy.
