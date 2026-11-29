@@ -8,21 +8,23 @@
     "dev": "vite build --watch"
   },
   "dependencies": {
+    "@a2ui/react": "0.16.1",
+    "@a2ui/web_core": "0.16.1",
+    "@everpure/a2ui-react": "*",
+    "@everpure/catalogs": "*",
+    "@everpure/contracts": "*",
+    "@everpure/tokens": "*",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.0",
-    "@everpure/tokens": "*",
-    "@everpure/a2ui-react": "*",
-    "@a2ui/react": "0.16.1",
-    "@a2ui/web_core": "0.16.1",
-    "zod": "^3.25.76",
-    "@everpure/catalogs": "*",
-    "@everpure/contracts": "*"
+    "zod": "^3.25.76"
   },
   "devDependencies": {
-    "vite": "^7.2.0",
-    "@vitejs/plugin-react": "^5.1.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0"
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^7.2.0"
   }
 }

@@ -1,0 +1,67 @@
+/* Almanac platform UI: shared component classes for the public registry pages and the admin.
+   Tailwind v4 palette only (no raw colors). Everpure components keep their own token-based styles. */
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+}
+
+@utility brand-gradient {
+  @apply bg-linear-to-br from-indigo-500 via-violet-500 to-fuchsia-500;
+}
+
+@layer components {
+  /* Brand */
+  .brand-text { @apply bg-linear-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent; }
+  .logo-tile { @apply brand-gradient inline-flex size-8 items-center justify-center rounded-lg text-white shadow-md shadow-violet-500/30; }
+
+  /* Surfaces */
+  .card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/5; }
+  .card-body { @apply p-5 sm:p-6; }
+  .card-head { @apply flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6; }
+  .card-title { @apply text-base font-semibold text-slate-900; }
+  .section-title { @apply mb-3 mt-10 flex items-center gap-2 text-lg font-semibold text-slate-900; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-wider text-violet-600; }
+  .muted { @apply text-slate-500; }
+
+  /* Badges */
+  .badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200; }
+  .badge-brand { @apply bg-violet-50 text-violet-700 ring-violet-200; }
+  .badge-ok { @apply bg-emerald-50 text-emerald-700 ring-emerald-200; }
+  .badge-warn { @apply bg-amber-50 text-amber-800 ring-amber-200; }
+  .badge-bad { @apply bg-rose-50 text-rose-700 ring-rose-200; }
+  .dot { @apply inline-block size-1.5 rounded-full bg-current; }
+
+  /* Buttons */
+  .btn { @apply inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply brand-gradient border-transparent text-white shadow-violet-500/25 hover:border-transparent hover:opacity-95 hover:shadow-md; }
+  .btn-danger { @apply border-rose-200 text-rose-700 hover:border-rose-300 hover:bg-rose-50; }
+  .btn-lg { @apply px-4 py-2.5 text-base; }
+  .btn-sm { @apply px-2.5 py-1 text-xs; }
+
+  /* Forms */
+  .input { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-500/15; }
+  .label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
+  .hint { @apply mt-1 text-xs text-slate-500; }
+  .check { @apply inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 has-checked:border-violet-300 has-checked:bg-violet-50 has-checked:text-violet-800; }
+  .check input { @apply accent-violet-600; }
+
+  /* Tables */
+  .table-wrap { @apply overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/5; }
+  .tbl { @apply w-full border-collapse text-left text-sm; }
+  .tbl th { @apply border-b border-slate-200 bg-slate-50/80 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500; }
+  .tbl td { @apply border-b border-slate-100 px-4 py-3 align-top text-slate-700; }
+  .tbl tbody tr:last-child td { @apply border-b-0; }
+  .tbl tbody tr { @apply transition-colors hover:bg-slate-50/70; }
+  .tbl td.empty { @apply py-6 text-center italic text-slate-400; }
+
+  /* Code */
+  .code { @apply rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.8125rem] text-slate-800; }
+  .codeblock { @apply overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-[0.8125rem] leading-relaxed text-slate-100 shadow-inner; }
+
+  /* Callouts */
+  .callout { @apply rounded-xl border px-4 py-3 text-sm; }
+  .callout-warn { @apply border-amber-200 bg-amber-50 text-amber-900; }
+  .callout-info { @apply border-violet-200 bg-violet-50 text-violet-900; }
+  .callout-bad { @apply border-rose-200 bg-rose-50 text-rose-800; }
+}

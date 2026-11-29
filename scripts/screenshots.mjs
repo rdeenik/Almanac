@@ -2,7 +2,10 @@
 // "Create quote", and the Almanac components page, each at 1440 and 400 px wide. Headless Chrome over the
 // DevTools protocol; no extra dependencies.
 //
-//   node scripts/screenshots.mjs [--base local|live] [--out <dir>]
+//   node scripts/screenshots.mjs [--base local|live] [--out <dir>] [--set portals|platform]
+//
+// --set platform shoots the Almanac public pages and the admin instead (the admin only locally, where the
+// dev bypass signs you in; live it is behind Cloudflare Access).
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,10 +14,11 @@ import { join, resolve } from "node:path";
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const base = opt("--base", "local");
+const set = opt("--set", "portals");
 const out = resolve(opt("--out", "screenshots"));
 const U = base === "live"
   ? { partner: "https://partner-portal.rdeenik.workers.dev", seller: "https://seller-portal.rdeenik.workers.dev", almanac: "https://almanac-registry.rdeenik.workers.dev" }
-  : { partner: "http://localhost:8801", seller: "http://localhost:8802", almanac: "http://localhost:8787" };
+  : { partner: "http://localhost:8801", seller: "http://localhost:8802", almanac: "http://localhost:8787", admin: "http://localhost:8788" };
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 mkdirSync(out, { recursive: true });
 
@@ -22,7 +26,7 @@ const port = 9300 + Math.floor(Math.random() * 500);
 const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), "shots-"))}`, "--hide-scrollbars", "--no-first-run", "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let target;
-for (let i = 0; i < 50 && !target; i++) {
+for (let i = 0; i < 150 && !target; i++) {
   try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch { await sleep(200); }
 }
 const ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -55,7 +59,22 @@ const click = (selectorExpr) => evaluate(`(${selectorExpr})?.click() ?? true`);
 
 await send("Page.enable");
 await send("Runtime.enable");
+const PLATFORM_PAGES = [
+  ["almanac-home", "/", "document.querySelector('dl dd')"],
+  ["almanac-services", "/services", "document.querySelector('main a[href^=\"/services/\"]')"],
+  ["almanac-service", "/services/sales.quote", "document.querySelector('main h1')"],
+  ["almanac-components", "/components", "document.querySelector('.gallery-cell .ep-surface')"],
+  ["almanac-design", "/design", "document.querySelector('main table')"],
+  ["almanac-packages", "/packages", "document.querySelector('main pre')"],
+  ["almanac-skills", "/skills", "document.querySelector('main a[download]')"],
+];
+const ADMIN_PAGES = ["/", "/services", "/apps", "/apps/portal.partner", "/builders", "/domains", "/credentials", "/audit"];
 for (const width of [1440, 400]) {
+  if (set === "platform") {
+    for (const [name, path, ready] of PLATFORM_PAGES) { await open(`${U.almanac}${path}`, width, ready); await shot(name, width); }
+    if (U.admin) for (const path of ADMIN_PAGES) { await open(`${U.admin}${path}`, width, "document.querySelector('main')"); await shot(`admin${path.replace(/\//g, "-").replace(/-$/, "") || "-overview"}`, width); }
+    continue;
+  }
   for (const portal of ["partner", "seller"]) {
     for (const step of [1, 2, 3]) {
       await open(`${U[portal]}/quote/Q-1042?step=${step}`, width, "document.querySelector('.ep-stepper')");

@@ -23,7 +23,7 @@
     "build": "npm run build --workspaces --if-present",
     "pretest": "npm run build:packages",
     "test": "vitest run",
-    "lint": "tsc -p tsconfig.json --noEmit && node scripts/lint-rules.mjs",
+    "lint": "tsc -p tsconfig.json --noEmit && node scripts/lint-rules.mjs && node platform/admin/scripts/build-css.mjs --check",
     "release": "tsx scripts/release.ts",
     "keys:generate": "tsx scripts/generate-signing-key.ts",
     "deploy": "npm run deploy --workspaces --if-present",
@@ -34,7 +34,7 @@
     "deploy:first": "node scripts/deploy-first.mjs",
     "db:migrate:remote": "wrangler d1 migrations apply almanac --remote --config platform/api/wrangler.jsonc && wrangler d1 migrations apply quotes --remote --config services/quote-service/wrangler.jsonc",
     "smoke:live": "node scripts/smoke/live.mjs",
-    "build:admin": "npm run build:packages",
+    "build:admin": "npm run build:packages && npm run build:css -w platform/admin",
     "deploy:quote": "node scripts/deploy-quote.mjs"
   },
   "devDependencies": {

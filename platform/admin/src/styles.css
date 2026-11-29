@@ -1,0 +1,4 @@
+/* Admin stylesheet input. Compiled by scripts/build-css.mjs into src/generated/styles.ts (inlined in each page). */
+@import "tailwindcss";
+@import "../../web/src/almanac-ui.css";
+@source "./";

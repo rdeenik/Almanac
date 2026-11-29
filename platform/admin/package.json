@@ -5,14 +5,19 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --port 8788",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "build:css": "node scripts/build-css.mjs"
   },
   "dependencies": {
-    "hono": "^4.13.0",
-    "jose": "^6.2.0",
-    "@everpure/contracts": "*",
-    "@everpure/auth": "*",
     "@almanac/core": "*",
-    "@everpure/tokens": "*"
+    "@everpure/auth": "*",
+    "@everpure/contracts": "*",
+    "@everpure/tokens": "*",
+    "hono": "^4.13.0",
+    "jose": "^6.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
   }
 }

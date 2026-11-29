@@ -24,8 +24,9 @@ for (const file of walk(root)) {
   const rel = relative(root, file);
   const text = readFileSync(file, "utf8");
   const lines = text.split("\n");
-  // 1. No raw hex colors outside the token source files (and this script).
-  if (!rel.startsWith("packages/tokens/tokens/") && rel !== "scripts/lint-rules.mjs" && !rel.includes(".test.")) {
+  // 1. No raw hex colors outside the token source files (and this script). Compiled Tailwind output
+  //    (platform/*/src/generated/) is a build artifact of the Tailwind palette, not hand-written styling.
+  if (!rel.startsWith("packages/tokens/tokens/") && rel !== "scripts/lint-rules.mjs" && !rel.includes(".test.") && !/^platform\/[^/]+\/src\/generated\//.test(rel)) {
     lines.forEach((l, i) => {
       if (/(["'\s:(,])#[0-9a-fA-F]{3,8}\b/.test(l) && !/^\s*(\/\/|\*)/.test(l)) add(file, i + 1, "raw hex color (use a token)");
     });
