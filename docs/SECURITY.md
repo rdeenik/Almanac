@@ -64,7 +64,8 @@ Manifests, example payloads, OpenAPI documents, agent cards and health URLs are 
 
 ## Known residual risk
 
-- **zod 3 advisory GHSA-mrhx-c7xc-m3w5** (high: memory exhaustion when parsing oversized collections). zod 3.25.76 is pinned by `@a2ui/*` and can't simply be bumped; zod 4 in `platform/api` (4.6.7) is not affected. The services and the portal BFFs parse request bodies with zod 3, so every body they parse is capped at 64 KB first (see Abuse protection), which bounds collection sizes far below what the advisory needs. Remove this note when `@a2ui/*` moves to a fixed zod.
+- **zod advisory GHSA-mrhx-c7xc-m3w5: resolved (2026-11-29).** zod 3.25.76 is no longer installed. The Zod 3 API comes from zod 4.6.7's legacy `v3` entry through `lib/zod3-compat`, patched so oversized arrays and sets are rejected before their elements are parsed (`patches/zod4+4.6.7.patch`); a test fails if the patch is missing. The 64 KB body limits stay as defence in depth. `npm audit`: 0 vulnerabilities. Apps that install `@everpure/a2ui-react` from a tarball bring their own zod; the 2.0.1 peer range accepts zod 3 or the compat build.
+- **Proposal page persona.** The proposal service reads quotes and TCO with its own client credentials and refuses to work unless that client's token says persona `customer`. A partner or seller who opens a proposal therefore sees the customer's list and net price (the page is meant for the customer), never discount, margin or partner price.
 
 ## Secret handling rules
 

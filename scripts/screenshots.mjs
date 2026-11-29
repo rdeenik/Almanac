@@ -63,7 +63,7 @@ const PLATFORM_PAGES = [
   ["almanac-home", "/", "document.querySelector('dl dd')"],
   ["almanac-services", "/services", "document.querySelector('main a[href^=\"/services/\"]')"],
   ["almanac-service", "/services/sales.quote", "document.querySelector('main h1')"],
-  ["almanac-components", "/components", "document.querySelector('.gallery-cell .ep-surface')"],
+  ["almanac-components", "/components", "document.querySelector('main .ep-surface')"],
   ["almanac-design", "/design", "document.querySelector('main table')"],
   ["almanac-packages", "/packages", "document.querySelector('main pre')"],
   ["almanac-skills", "/skills", "document.querySelector('main a[download]')"],
@@ -90,7 +90,7 @@ for (const width of [1440, 400]) {
   await click("[...document.querySelectorAll('.chat-agent button')].find((b) => b.textContent.includes('Create quote'))");
   await waitFor("[...document.querySelectorAll('.chat-agent button')].some((b) => b.textContent.includes('Open quote'))");
   await shot("seller-chat-created", width);
-  await open(`${U.almanac}/components`, width, "document.querySelector('.gallery-cell .ep-surface')");
+  await open(`${U.almanac}/components`, width, "document.querySelector('main .ep-surface')");
   await shot("almanac-components", width);
 }
 ws.close();

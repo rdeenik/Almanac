@@ -3,6 +3,7 @@ import { createRenderer } from "@everpure/a2ui-react";
 import { COMPONENT_SAMPLES, sampleMessages, type ComponentSample } from "@everpure/catalogs";
 import { CATALOG_IDS } from "@everpure/contracts";
 import { PageHeader } from "../ui.js";
+import { GalleryV2 } from "./GalleryV2.js";
 
 const THEMES = ["helix", "command-center", "pure1"] as const;
 
@@ -25,12 +26,26 @@ function SampleCell({ sample, theme, renderer }: { sample: ComponentSample; them
 }
 
 export function Gallery() {
+  const [catalog, setCatalog] = useState<"v2" | "v1">("v2");
+  return (
+    <section>
+      <PageHeader eyebrow="Catalogs" title="Components">
+        Every catalog component with its agent instructions and properties, rendered live from illustrative example payloads.
+      </PageHeader>
+      <div className="mb-6 inline-flex rounded-xl bg-slate-100 p-1" role="tablist">
+        {([["v2", "sales/v2 2.0"], ["v1", "sales/v1 and core/v1 1.0"]] as const).map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={catalog === k} onClick={() => setCatalog(k)} className={`rounded-lg px-4 py-1.5 text-sm ${catalog === k ? "bg-white text-violet-700 shadow-sm" : "text-slate-600"}`}>{label}</button>
+        ))}
+      </div>
+      {catalog === "v2" ? <GalleryV2 /> : <GalleryV1 />}
+    </section>
+  );
+}
+
+function GalleryV1() {
   const [renderer, setRenderer] = useState<"full" | "sales-1.0">("full");
   return (
     <section>
-      <PageHeader eyebrow="Catalog sales/v1 and core/v1" title="Components">
-        Every catalog component in every theme, with illustrative sample data. Same payload, three themes.
-      </PageHeader>
       <div className="mb-8 flex flex-wrap items-center gap-4">
         <nav className="flex flex-wrap gap-1.5">
           {COMPONENT_SAMPLES.map((s) => <a key={s.component} href={`#${s.component}`} className="badge hover:bg-violet-50 hover:text-violet-700 hover:ring-violet-200">{s.component}</a>)}

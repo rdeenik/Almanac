@@ -10,6 +10,8 @@ Everything runs on the Cloudflare Workers free plan, on the `rdeenik.workers.dev
 | `sales-agent` | `services/agent-service` | https://sales-agent.rdeenik.workers.dev |
 | `partner-portal` | `portals/partner-portal` | https://partner-portal.rdeenik.workers.dev |
 | `seller-portal` | `portals/seller-portal` | https://seller-portal.rdeenik.workers.dev |
+| `sales-tco` | `services/tco-service` | https://sales-tco.rdeenik.workers.dev |
+| `sales-proposal` | `services/proposal-service` | https://sales-proposal.rdeenik.workers.dev |
 
 **Secrets never go into chat, code, commits or logs.** Every secret below is either piped into `wrangler secret put` by a script, or pasted by you at the `wrangler secret put` prompt or into a dashboard secret field.
 
@@ -182,6 +184,28 @@ npx wrangler secret put APP_CLIENT_SECRET --config portals/seller-portal/wrangle
    ```
 
    Then load it in `~/.zshrc` with `export ALMANAC_BUILDER_KEY="$(cat ~/.config/almanac/builder-key)"`.
+
+## 8b. TCO and proposal services
+
+Both Workers exist already (deployed once with wrangler, because the registry and the portals bind to them). To finish them:
+
+1. **Admin → Services → Create a service**, twice:
+   - `sales.tco`, name "TCO comparison", team "Value Engineering", allowed host `sales-tco.rdeenik.workers.dev`. Leave the service client scopes empty.
+   - `sales.proposal`, name "Digital proposal", team "Sales Experience", allowed host `sales-proposal.rdeenik.workers.dev`, **service client persona `customer`**, scopes `quote:read` and `tco:read`.
+
+   Each shows a registration key once: store it as the `ALMANAC_REGISTRATION_KEY` build secret of that Worker (step 7). For `sales.proposal`, also store its client credentials on the Worker. Run each command and paste at the prompt (the client ID is `sales.proposal`):
+
+```bash
+npx wrangler secret put SERVICE_CLIENT_ID --config services/proposal-service/wrangler.jsonc
+```
+
+```bash
+npx wrangler secret put SERVICE_CLIENT_SECRET --config services/proposal-service/wrangler.jsonc
+```
+
+2. **Admin → Apps → `sales.proposal` → Edit**: audiences `sales.quote` and `sales.tco`. Save. (The proposal service refuses to run unless its token has the customer persona.)
+3. **Admin → Apps → `portal.partner` and `portal.seller` → Edit**: add scopes `tco:read`, `proposal:read`, `proposal:write` and audiences `sales.tco`, `sales.proposal`. Save. Portal tokens are cached for up to 15 minutes, so the new access shows within that time.
+4. **Workers Builds** for `sales-tco` and `sales-proposal` as in step 7: build command `npm ci`, deploy command `npx wrangler deploy --config services/<folder>/wrangler.jsonc && npm run register -w services/<folder>`, variables `NODE_VERSION=22`, `ALMANAC_URL`, `ALMANAC_SERVICE_ID` (`sales.tco` / `sales.proposal`), `PUBLIC_URL` and the secret `ALMANAC_REGISTRATION_KEY`.
 
 ## 9. Register the services
 

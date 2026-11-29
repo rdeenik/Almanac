@@ -18,6 +18,8 @@ almanac-admin (Cloudflare Access) ──► same D1 `almanac`
 - **almanac-admin** (`platform/admin`): services, apps, builders, credentials, audit. Behind Cloudflare Access plus an in-code JWT and email allowlist check.
 - **sales-quote** (`services/quote-service`): A2UI quote surface, D1 `quotes`, pricing.
 - **sales-agent** (`services/agent-service`): scripted chat. Calls the quote service over the `QUOTE_SERVICE` binding.
+- **sales-tco** (`services/tco-service`): 5-year TCO comparison for a quote. Reads the quote over `QUOTE_SERVICE` with the caller's token.
+- **sales-proposal** (`services/proposal-service`): customer-facing proposal page. Reads the quote and TCO with its **own** client credentials, which must have the customer persona, so the page only holds list and net prices.
 - **partner-portal / seller-portal** (`portals/*`): React SPA plus a BFF Worker. They use the same app code and differ only in theme, copy, density and credentials.
 - **customer-portal**: built in Phase 10 by a separate agent session, from the skill only. Installs packages from Almanac tarball URLs.
 
@@ -47,7 +49,10 @@ almanac-admin (Cloudflare Access) ──► same D1 `almanac`
 - **A2UI v1.0** messages: `{version:"1.0", createSurface|updateComponents|updateDataModel|deleteSurface}`. Components set `@catalogId` when not in the surface's default catalog.
 - **Catalog IDs** are `{PLATFORM_URL}/a2ui/catalogs/<name>/v<major>/catalog.json`. `PLATFORM_URL` comes from `almanac.config.json`. Frozen files under `a2ui/catalogs/` store the literal token `{{PLATFORM_URL}}` and are substituted at serve and build time, so freezing doesn't depend on the deployed host. `catalogAliases` maps other hosts (for example a future company domain, or localhost) to the canonical ID.
 - **Unknown components:** the renderer adapter (`packages/a2ui-react`) rewrites any component whose catalog or type it doesn't cover into an `UnknownComponent` before it reaches `MessageProcessor`, because `A2uiSurface` renders nothing for unknown types. The wire format stays pure A2UI.
-- **zod split:** A2UI packages need zod 3. The MCP SDK v2 needs zod 4, which is installed only in `platform/api`.
+- **zod:** A2UI packages need the Zod 3 API, but zod 3.25.76 has GHSA-mrhx-c7xc-m3w5. Every Zod 3 request resolves to `lib/zod3-compat` (a local package named `zod`, version `4.6.7-compat.0`) that re-exports zod 4.6.7's legacy `v3` entry, hardened by `patches/zod4+4.6.7.patch` (patch-package on postinstall). Workspaces depend on it with `file:`; the root override `zod@^3.25.76` covers `@a2ui/*`. The MCP SDK v2 uses the real zod 4.6.7, installed only in `platform/api`. `packages/catalogs/test/dependency-security.test.ts` guards it.
+- **Versions (2026-11-29):** `@everpure/tokens` 2.0.0 (palette + four semantic themes `helix`, `command-center`, `pure1`, `proposal`; `--ep-theme-*` scoped to `.ep-theme-<id>`; WCAG AA gate; `css/compat-v1.css` keeps 1.x names), `@everpure/a2ui-react` 2.0.1 (renders core/v1 1.0–1.1, sales/v1 1.0–1.2 and sales/v2 2.0; sales/v2 code in `src/v2`, classes `ep2-*`), catalogs core/v1 1.1 and **sales/v2 2.0** (self-contained, reference component set). Services: sales.quote 2.0.0 (2.1.0 with power and space), sales.agent 2.0.0, sales.tco 1.0.0, sales.proposal 1.0.0, all on sales/v2.
+- **Naming:** UI copy never says "Everpure"; the fictitious vendor in data is **Tessera** (products TessArray, TessBlade). Package scopes and catalog/token IDs keep `everpure` (published, frozen).
+- **Reference build:** `docs/handoff/almanac-alignment/` (gitignored) holds the Replit reference source and screenshots used for the alignment. The registry and admin keep Almanac's own Tailwind design; portals and services follow the reference.
 - **Platform interfaces** (`quoteStore`, `quoteClient`, `registryDb`, `tokenVerifier`) each have a Cloudflare implementation and an in-memory implementation for Node tests.
 - **In-account hops use service bindings.** HTTPS is used only for out-of-account services. Almanac's own outbound fetches (manifests, examples, OpenAPI, health) go through `createSafeFetch` (`platform/core/src/safe-fetch.ts`): binding map first, otherwise HTTPS only, private-range check via DNS over HTTPS, 5 s timeout, 256 KB cap, no redirects.
 - **Release** (`scripts/release.ts`): frozen catalogs in `a2ui/catalogs/<name>/v<major>/<minor>/catalog.json` (+ `index.json`), tarballs in `published/everpure-<pkg>/<version>.tgz` (+ `index.json`). Existing identical versions are skipped; existing versions with different content fail the whole release; nothing new also fails. Nothing is written until every check passes. `npm pack` is byte-reproducible, so tarballs are compared by hash.
@@ -97,4 +102,4 @@ npm run db:migrate:remote  # D1 migrations on Cloudflare
 npm run smoke:live       # public URL and security checks against the deployed Workers (docs/SETUP.md)
 ```
 
-Local ports: registry 8787, admin 8788, quote 8791, agent 8792, partner 8801, seller 8802, customer 8803.
+Local ports: registry 8787, admin 8788, quote 8791, agent 8792, TCO 8793, proposal 8794, partner 8801, seller 8802, customer 8803.

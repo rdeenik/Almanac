@@ -8,7 +8,7 @@ const platform = JSON.parse(readFileSync(`${root}/almanac.config.json`, "utf8"))
 const sub = new URL(platform).hostname.replace(/^almanac-registry\./, "");
 const U = {
   almanac: platform, admin: `https://almanac-admin.${sub}`, quote: `https://sales-quote.${sub}`, agent: `https://sales-agent.${sub}`,
-  partner: `https://partner-portal.${sub}`, seller: `https://seller-portal.${sub}`,
+  partner: `https://partner-portal.${sub}`, seller: `https://seller-portal.${sub}`, tco: `https://sales-tco.${sub}`, proposal: `https://sales-proposal.${sub}`,
 };
 const builderKey = process.env.ALMANAC_BUILDER_KEY;
 const get = (u, init) => fetch(u, { redirect: "manual", ...init });
@@ -27,7 +27,7 @@ check("JWKS publishes only public keys", jwks.keys.length >= 1 && jwks.keys.ever
 
 // ---- registration and health ----
 const services = (await json(`${U.almanac}/api/v1/services`)).body.services;
-for (const id of ["sales.quote", "sales.agent"]) {
+for (const id of ["sales.quote", "sales.agent", "sales.tco", "sales.proposal"]) {
   const s = services.find((x) => x.id === id);
   check(`${id} is registered`, !!s, s ? `version ${s.version}` : "not listed");
   const d = (await json(`${U.almanac}/api/v1/services/${id}`)).body;
@@ -47,7 +47,7 @@ const expired = `${header}.${payload({ iat: now - 3600, exp: now - 1800 })}.${Bu
 check("service request with an expired (and unsigned) token: 401", (await get(`${U.quote}/a2ui`, { method: "POST", headers: { authorization: `Bearer ${expired}`, "content-type": "application/json" }, body: action("quote.open", { quoteId: "Q-1042" }) })).status === 401);
 
 // ---- CORS ----
-for (const [name, base] of [["quote", U.quote], ["agent", U.agent]]) {
+for (const [name, base] of [["quote", U.quote], ["agent", U.agent], ["tco", U.tco], ["proposal", U.proposal]]) {
   const pre = await get(`${base}/a2ui`, { method: "OPTIONS", headers: { origin: "https://evil.example", "access-control-request-method": "POST" } });
   const h = await get(`${base}/health`, { headers: { origin: "https://evil.example" } });
   check(`${name} sends no CORS headers`, !pre.headers.get("access-control-allow-origin") && !h.headers.get("access-control-allow-origin"));
@@ -64,7 +64,7 @@ check("partner portal token has persona partner", (await json(`${U.partner}/bff/
 const ex = async (n) => JSON.stringify((await json(`${U.quote}/examples/${n}.json`)).body ?? "").toLowerCase();
 const [sellerEx, partnerEx] = [await ex("quote-builder-step3-seller"), await ex("quote-builder-step3-partner")];
 check("seller payloads carry margin, partner payloads for the same quote don't", sellerEx.includes("margin") && !partnerEx.includes("margin") && !partnerEx.includes("discount"));
-const BAD = [/sales-quote\./, /sales-agent\./, /almanac-registry\.[a-z0-9.-]+\/(?!a2ui\/catalogs\/)/, /\/oauth\/token/, /\b(app|svc|bld)_[A-Za-z0-9_-]{20,}/, /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\./];
+const BAD = [/sales-quote\./, /sales-agent\./, /sales-tco\./, /sales-proposal\./, /almanac-registry\.[a-z0-9.-]+\/(?!a2ui\/catalogs\/)/, /\/oauth\/token/, /\b(app|svc|bld)_[A-Za-z0-9_-]{20,}/, /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\./];
 {
   const html = await (await get(`${U.partner}/`)).text();
   const scripts = [...html.matchAll(/src="(\/assets\/[^"]+\.js)"/g)].map((m) => m[1]);
@@ -86,11 +86,12 @@ const BAD = [/sales-quote\./, /sales-agent\./, /almanac-registry\.[a-z0-9.-]+\/(
 // ---- section 2: cross-site writes, seller login, size limits ----
 const capacityOf = async () => {
   const r = await (await get(`${U.partner}/bff/a2ui/sales.quote`, { method: "POST", headers: PARTNER_ORIGIN, body: action("quote.open", { quoteId: "Q-1042", step: 0 }) })).json().catch(() => null);
-  return r?.messages?.find((m) => m.updateDataModel)?.updateDataModel?.value?.form?.capacity?.[0];
+  const c = r?.messages?.find((m) => m.updateDataModel)?.updateDataModel?.value?.form?.capacity;
+  return c === undefined ? undefined : String(Array.isArray(c) ? c[0] : c);
 };
 const before = await capacityOf();
 for (const [name, base] of [["partner", U.partner], ["seller", U.seller]]) {
-  const r = await get(`${base}/bff/a2ui/sales.quote`, { method: "POST", headers: { "content-type": "text/plain", origin: "https://evil.example", "sec-fetch-site": "cross-site" }, body: action("quote.setCapacity", { quoteId: "Q-1042", capacityTb: [before === "1000" ? "100" : "1000"] }) });
+  const r = await get(`${base}/bff/a2ui/sales.quote`, { method: "POST", headers: { "content-type": "text/plain", origin: "https://evil.example", "sec-fetch-site": "cross-site" }, body: action("quote.setCapacity", { quoteId: "Q-1042", capacityTb: before === "1000" ? 100 : 1000 }) });
   check(`${name} portal refuses a cross-site text/plain POST`, r.status === 403 || ((r.status === 302 || r.status === 303) && /cloudflareaccess\.com/.test(r.headers.get("location") ?? "")), String(r.status));
 }
 check("…and the quote didn't change", before !== undefined && (await capacityOf()) === before, `capacity ${before}`);
@@ -101,9 +102,21 @@ const sellerSessionText = await sellerSession.text();
 check("seller /bff/session doesn't return the seller session without a login", sellerSession.status !== 200 && !/"persona"\s*:\s*"seller"/.test(sellerSessionText), String(sellerSession.status));
 const big = action("quote.open", { quoteId: "Q-1042", pad: "x".repeat(70 * 1024) });
 check("partner BFF: an oversized body gets 413", (await get(`${U.partner}/bff/a2ui/sales.quote`, { method: "POST", headers: PARTNER_ORIGIN, body: big })).status === 413);
-for (const [name, base] of [["quote", U.quote], ["agent", U.agent]]) {
+for (const [name, base] of [["quote", U.quote], ["agent", U.agent], ["tco", U.tco], ["proposal", U.proposal]]) {
   check(`${name} service: an oversized body gets 413`, (await get(`${base}/a2ui`, { method: "POST", headers: { "content-type": "application/json" }, body: big })).status === 413);
   check(`${name} service: no token and an invalid body still gets 401`, (await get(`${base}/a2ui`, { method: "POST", headers: { "content-type": "application/json" }, body: "{\"nonsense\":" })).status === 401);
+}
+
+// ---- sales/v2 flow, TCO and the proposal page (through the public partner BFF) ----
+{
+  const open = await (await get(`${U.partner}/bff/a2ui/sales.quote`, { method: "POST", headers: PARTNER_ORIGIN, body: action("quote.open", { quoteId: "Q-1042", step: 2 }) })).json().catch(() => null);
+  check("quote surface is on catalog sales/v2", /\/a2ui\/catalogs\/sales\/v2\/catalog\.json$/.test(open?.messages?.[0]?.createSurface?.catalogId ?? ""));
+  const tcoRes = await get(`${U.partner}/bff/a2ui/sales.tco`, { method: "POST", headers: PARTNER_ORIGIN, body: action("tco.open", { quoteId: "Q-1042" }, "tco-Q-1042") });
+  const tcoText = await tcoRes.text();
+  check("partner portal opens the TCO comparison, without margin or discount", tcoRes.status === 200 && /5-year TCO/.test(tcoText) && !/margin|discount/i.test(tcoText), `${tcoRes.status} (needs tco:read and audience sales.tco on portal.partner)`);
+  const pRes = await get(`${U.partner}/bff/a2ui/sales.proposal`, { method: "POST", headers: PARTNER_ORIGIN, body: action("proposal.open", { quoteId: "Q-1042" }, "proposal-Q-1042") });
+  const pText = await pRes.text();
+  check("proposal page shows customer prices only (no partner price, discount, margin or picker)", pRes.status === 200 && /Your price/.test(pText) && !/margin|discount|partner|compare against/i.test(pText), `${pRes.status} (needs the proposal service set up, docs/SETUP.md 8b)`);
 }
 
 // ---- MCP ----
