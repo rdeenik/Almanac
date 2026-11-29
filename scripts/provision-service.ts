@@ -16,9 +16,9 @@ import { generateSecret, hashSecret, secretPrefixOf } from "../packages/auth/src
 import { PERSONAS, SCOPES } from "../packages/contracts/src/index.js";
 
 const argv = process.argv.slice(2);
-const id = argv.find((a) => !a.startsWith("--") && argv[argv.indexOf(a) - 1]?.startsWith("--") !== true);
+const id = argv.find((a: string) => !a.startsWith("--") && argv[argv.indexOf(a) - 1]?.startsWith("--") !== true);
 const opt = (k: string) => (argv.includes(`--${k}`) ? argv[argv.indexOf(`--${k}`) + 1] : undefined);
-const list = (k: string) => (opt(k) ? opt(k)!.split(",").map((s) => s.trim()).filter(Boolean) : []);
+const list = (k: string) => (opt(k) ? opt(k)!.split(",").map((s: string) => s.trim()).filter(Boolean) : []);
 const fail = (m: string): never => { console.error(m); process.exit(1); throw new Error(m); };
 
 if (!id || !/^[a-z][a-z0-9]*\.[a-z][a-z0-9-]*$/.test(id)) fail("Usage: npx tsx scripts/provision-service.ts <service-id> --name ... --team ... --contact ... --host ...");
