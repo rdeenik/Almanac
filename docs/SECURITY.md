@@ -37,6 +37,9 @@ Almanac is the prototype's token issuer (OAuth 2.0 client credentials).
 | Service | Almanac | Registration with the `svc_` key, which only registers its own service. Token verification uses cached JWKS (refresh every 10 minutes or on an unknown `kid`; cached keys are kept if Almanac is down) |
 | Builder's agent | Almanac MCP and REST | Read tools need nothing. Write tools need `Authorization: Bearer bld_…`; an invalid key gets 401, not a silent downgrade |
 | Admin | Admin pages | Cloudflare Access on the workers.dev URL (preview URLs off), plus in code: the `Cf-Access-Jwt-Assertion` JWT (team JWKS, issuer, audience) and the `ADMIN_EMAILS` allowlist. State-changing requests must come from the admin's own origin (CSRF) |
+| Seller (a person) | Seller portal | Cloudflare Access on the workers.dev URL (preview URLs off), plus in code on every `/bff/*` call: the same Access JWT check (shared with the admin, in `@everpure/auth`) and the `ALLOWED_EMAILS` allowlist. Fails closed when Access isn't configured. The local dev bypass works only with `ENVIRONMENT=development` on localhost. The partner portal is public for the demo (partner pricing only) |
+
+**Portal BFF writes.** Every `/bff/*` POST must be `content-type: application/json`, and is refused when `Sec-Fetch-Site` is `cross-site` or `Origin` is present and isn't the portal's own origin. So a page on another site can't drive a portal's credentials with a `text/plain` form post (which needs no CORS preflight). `demo:reset` is on the seller client only, behind the seller Access login.
 
 Services verify every request: signature, `iss`, `exp`, their own ID in `aud`, and the scope the action needs. 401 for a missing or invalid token, 403 for a missing scope or persona. **Services send no CORS headers**, and `OPTIONS` gets 405.
 
@@ -55,8 +58,13 @@ Manifests, example payloads, OpenAPI documents, agent cards and health URLs are 
 ## Abuse protection
 
 - Rate limits (Workers rate limiting binding) by IP: public routes and MCP 300/min, `/oauth/token` 60/min, write and validation routes 30/min.
-- Request bodies capped at 256 KB. Validation work is bounded (at most 20 services per resolve, 200 indexed operations, 100 skills).
+- Request bodies capped at 256 KB on Almanac, and at 64 KB on every portal `/bff/*` route and every service route (by `content-length` and by the bytes actually read, before any parsing): 413 above that.
+- Services check the token before reading the body, so an unauthenticated caller always gets 401. Validation work is bounded (at most 20 services per resolve, 200 indexed operations, 100 skills).
 - At most 10 active sandbox apps per builder.
+
+## Known residual risk
+
+- **zod 3 advisory GHSA-mrhx-c7xc-m3w5** (high: memory exhaustion when parsing oversized collections). zod 3.25.76 is pinned by `@a2ui/*` and can't simply be bumped; zod 4 in `platform/api` (4.6.7) is not affected. The services and the portal BFFs parse request bodies with zod 3, so every body they parse is capped at 64 KB first (see Abuse protection), which bounds collection sizes far below what the advisory needs. Remove this note when `@a2ui/*` moves to a fixed zod.
 
 ## Secret handling rules
 

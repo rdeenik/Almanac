@@ -1,4 +1,8 @@
 import { Hono, type Context } from "hono";
+import { bodyLimit } from "hono/body-limit";
+
+/** 64 KB. */
+export const MAX_BODY_BYTES = 64 * 1024;
 import { z } from "zod";
 import { A2uiRequest, AGENT_ACTIONS, DEMO_OPPORTUNITIES, CAPACITIES_TB, TERMS_MONTHS, type AccessTokenClaims } from "@everpure/contracts";
 import { parseBearer, wwwAuthenticate, type VerifyResult } from "@everpure/auth";
@@ -24,6 +28,9 @@ const DEFAULT_OPPORTUNITY = DEMO_OPPORTUNITIES.find((o) => !o.quoteId)!.id;
 export function createApp(deps: Deps) {
   const app = new Hono();
   app.options("*", (c) => c.body(null, 405));
+  // Request bodies are capped before anything parses them: 64 KB by content-length and by the bytes actually read.
+  // (zod 3, pinned by @a2ui/*, has a memory advisory for oversized collections; see docs/SECURITY.md.)
+  app.use("*", bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.json({ error: "payload_too_large", message: `Request bodies are limited to ${MAX_BODY_BYTES} bytes.` }, 413) }));
   app.onError((err, c) => {
     if (err instanceof z.ZodError) return c.json({ error: "invalid_request", message: err.issues.map((i) => i.message).join("; ") }, 400);
     if (err instanceof QuoteServiceError) return c.json({ error: "quote_service", message: `The quote service said: ${err.message}` }, err.status === 401 || err.status === 403 ? 403 : 502);

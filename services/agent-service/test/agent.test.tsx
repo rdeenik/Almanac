@@ -87,6 +87,12 @@ describe("agent /a2ui", () => {
     expect(await cols("partner")).toEqual(["Capacity", "Partner price / month", "Partner price total"]);
   });
 
+  it("answers 413 for bodies over 64 KB, and 401 without a token whatever the body", async () => {
+    const t = await setup();
+    expect((await t.post({ text: "x".repeat(70 * 1024) }, await t.tok("seller"))).status).toBe(413);
+    expect((await t.post({ nonsense: true })).status).toBe(401);
+  });
+
   it("chat payloads render without errors", async () => {
     const t = await setup();
     const token = await t.tok("seller");

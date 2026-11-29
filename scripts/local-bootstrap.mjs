@@ -75,7 +75,7 @@ export async function bootstrapLocal({ root, stateDir }) {
     "services/quote-service": svc("sales.quote", 8791),
     "services/agent-service": svc("sales.agent", 8792),
     "portals/partner-portal": portal("portal.partner"),
-    "portals/seller-portal": portal("portal.seller"),
+    "portals/seller-portal": { ...portal("portal.seller"), DEV_ACCESS_EMAIL: "dev@localhost", ALLOWED_EMAILS: "dev@localhost" },
   };
   for (const [d, v] of Object.entries(vars)) writeDevVars(resolve(root, d), v);
 }

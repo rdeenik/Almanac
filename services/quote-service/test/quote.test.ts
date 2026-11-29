@@ -226,3 +226,16 @@ describe("quote builder visuals and wiring (1.1.0)", () => {
     expect((await list("not-an-id", partner)).status).toBe(400);
   });
 });
+
+describe("request size", () => {
+  it("answers 413 for bodies over 64 KB before parsing, with or without a token", async () => {
+    const t = await setup();
+    const big = t.action("quote.open", { quoteId: "Q-1042", pad: "x".repeat(70 * 1024) });
+    expect((await t.post("/a2ui", big)).status).toBe(413);
+    expect((await t.post("/a2ui", big, await t.tokenFor("seller"))).status).toBe(413);
+    expect((await t.post("/quotes", { opportunityId: "006-3PL7", capacityTb: 350, termMonths: 36, pad: "x".repeat(70 * 1024) }, await t.tokenFor("seller"))).status).toBe(413);
+    const stream = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(JSON.stringify(big))); c.close(); } });
+    const r = await t.app.request("/a2ui", { method: "POST", body: stream, headers: { "content-type": "application/json", authorization: `Bearer ${await t.tokenFor("seller")}` }, duplex: "half" } as RequestInit);
+    expect(r.status).toBe(413);
+  });
+});

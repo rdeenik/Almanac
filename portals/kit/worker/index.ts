@@ -1,6 +1,8 @@
 // Backend for frontend. Holds the app's client credentials, gets and caches Almanac tokens,
 // and forwards A2UI requests to services over service bindings. The browser only calls /bff/* on this origin.
-import { Hono } from "hono";
+import { Hono, type MiddlewareHandler } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { accessIdentity } from "@everpure/auth";
 import { A2uiRequest, serviceForAction, DEMO_OPPORTUNITIES, TOKEN_REFRESH_MARGIN_SECONDS } from "@everpure/contracts";
 
 export interface PortalEnv {
@@ -11,6 +13,32 @@ export interface PortalEnv {
   APP_CLIENT_ID: string;
   APP_CLIENT_SECRET: string;
   TOKEN_ENDPOINT: string;
+  ENVIRONMENT?: string;
+  /** "true" on portals whose BFF holds credentials that only signed-in people may use (the seller portal). */
+  ACCESS_REQUIRED?: string;
+  /** Cloudflare Access settings (secrets), used when ACCESS_REQUIRED is "true". */
+  ACCESS_TEAM_DOMAIN?: string;
+  ACCESS_AUD?: string;
+  ALLOWED_EMAILS?: string;
+  /** Local dev only: ignored unless ENVIRONMENT is "development" and the request host is localhost. */
+  DEV_ACCESS_EMAIL?: string;
+}
+
+/** Bigger bodies get 413 before anything parses them (zod 3 advisory GHSA-mrhx-c7xc-m3w5, see docs/SECURITY.md). */
+export const MAX_BFF_BODY_BYTES = 64 * 1024;
+
+/**
+ * Cross-site write protection for /bff/* POSTs. The BFF acts with the app's credentials, so a page on another site
+ * must not be able to drive it (a text/plain form post needs no CORS preflight). Requires a JSON body, refuses
+ * Sec-Fetch-Site: cross-site, and refuses an Origin other than the portal's own.
+ */
+export function bffWriteGuard(req: Request): string | null {
+  const type = (req.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (type !== "application/json") return "Send JSON (content-type: application/json).";
+  if (req.headers.get("sec-fetch-site") === "cross-site") return "Cross-site requests are refused.";
+  const origin = req.headers.get("origin");
+  if (origin !== null && origin !== new URL(req.url).origin) return "Requests from another origin are refused.";
+  return null;
 }
 
 /** Service ID -> service binding name. In-account services are reached by binding, never by workers.dev URL. */
@@ -99,6 +127,25 @@ export function createPortalWorker() {
     return c.json({ error: "bff_error", message: "Something went wrong in the portal backend." }, 502);
   });
   app.use("/bff/*", async (c, next) => { await next(); c.header("cache-control", "no-store"); });
+  // People only: on the seller portal, every /bff/* call needs a Cloudflare Access login on the allowlist,
+  // checked again in code (Access at the edge protects the pages). Agents and services never call /bff/*.
+  app.use("/bff/*", async (c, next) => {
+    if (c.env.ACCESS_REQUIRED !== "true") return next();
+    const who = await accessIdentity(c.req.raw, {
+      environment: c.env.ENVIRONMENT ?? "production", teamDomain: c.env.ACCESS_TEAM_DOMAIN, aud: c.env.ACCESS_AUD,
+      allowlist: c.env.ALLOWED_EMAILS, devEmail: c.env.DEV_ACCESS_EMAIL, what: "this portal",
+    });
+    if (!who.ok) return c.json({ error: "access_required", message: who.reason }, 403);
+    return next();
+  });
+  const writes: MiddlewareHandler = async (c, next) => {
+    if (c.req.method !== "POST") return next();
+    const refused = bffWriteGuard(c.req.raw);
+    if (refused) return c.json({ error: "forbidden", message: refused }, 403);
+    return next();
+  };
+  app.use("/bff/*", writes);
+  app.use("/bff/*", bodyLimit({ maxSize: MAX_BFF_BODY_BYTES, onError: (c) => c.json({ error: "payload_too_large", message: "Request too large." }, 413) }));
 
   app.get("/bff/session", async (c) => {
     const { claims } = await getToken(c.env);
@@ -120,8 +167,9 @@ export function createPortalWorker() {
   app.post("/bff/a2ui/:serviceId", async (c) => {
     const serviceId = c.req.param("serviceId");
     const raw = await c.req.text();
-    if (raw.length > 64 * 1024) throw new BffError(400, "too_large", "Request too large.");
-    const parsed = A2uiRequest.safeParse(JSON.parse(raw || "null"));
+    let json: unknown;
+    try { json = JSON.parse(raw || "null"); } catch { throw new BffError(400, "invalid_request", "Not valid JSON."); }
+    const parsed = A2uiRequest.safeParse(json);
     if (!parsed.success) throw new BffError(400, "invalid_request", "Not a valid A2UI request.");
     if ("action" in parsed.data) {
       const target = serviceForAction(parsed.data.action.name);

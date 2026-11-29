@@ -86,6 +86,28 @@ npx wrangler secret put ACCESS_AUD --config platform/admin/wrangler.jsonc
 
 `ADMIN_EMAILS` is a comma-separated list, for example `you@example.com`. Then open https://almanac-admin.rdeenik.workers.dev, sign in, and you should see the admin overview. Anyone else gets a 403 page.
 
+## 6b. Protect the seller portal with Cloudflare Access
+
+The seller portal's backend holds seller credentials (margin, submit, demo reset), so only allowlisted people may use it. This is a browser login only: agents, services and MCP never go through it. The partner portal stays public for the demo; it only sees partner pricing.
+
+1. Dashboard → **Workers & Pages** → `seller-portal` → **Settings** → **Domains & Routes**. On the `workers.dev` row, enable **Cloudflare Access** (preview URLs are off in `wrangler.jsonc`).
+2. **Manage Cloudflare Access**: under **Policies**, allow only your email address. Copy the **Application Audience (AUD) tag**.
+3. Store three secrets on the seller portal. Run each command and paste the value at the prompt:
+
+```bash
+npx wrangler secret put ACCESS_TEAM_DOMAIN --config portals/seller-portal/wrangler.jsonc
+```
+
+```bash
+npx wrangler secret put ACCESS_AUD --config portals/seller-portal/wrangler.jsonc
+```
+
+```bash
+npx wrangler secret put ALLOWED_EMAILS --config portals/seller-portal/wrangler.jsonc
+```
+
+`ACCESS_TEAM_DOMAIN` is the same team domain as the admin's. `ALLOWED_EMAILS` is a comma-separated list. Until all three are set, the seller portal's `/bff/*` answers 403 (it fails closed). Open https://seller-portal.rdeenik.workers.dev, sign in, and the portal works as before.
+
 ## 7. Connect each Worker to Workers Builds
 
 For each Worker: Dashboard → **Workers & Pages** → the Worker → **Settings** → **Build** → **Connect** → GitHub → `rdeenik/Almanac`, branch `main`. Use these settings (the root directory is the repo root for every Worker, because they share npm workspaces):
@@ -178,5 +200,6 @@ Runs the public URL and security checks against the live Workers. With `ALMANAC_
 - **Token endpoint returns 500**: the signing key is missing. Run step 5.
 - **Admin says "Access is not configured"**: one of the three admin secrets is missing (step 6).
 - **Portal says "This portal has no client credentials yet"**: step 8.2.
+- **Seller portal says "No Cloudflare Access session" or "Access is not configured for this portal"**: step 6b.
 - **Registration fails in the build log**: the service is deployed and keeps running. Read the errors in the report; most are a missing or wrong `ALMANAC_REGISTRATION_KEY` build secret, or the allowed host in the admin not matching the Worker's URL.
 - **Deploy says a service binding target doesn't exist**: deploy in the order of step 4 (`npm run deploy:first registry-bootstrap quote agent registry`).
