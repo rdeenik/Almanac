@@ -92,6 +92,7 @@ npm run release          # freeze catalogs and pack tarballs into published/ (re
 npm run register -w <service>   # post-deploy registration with Almanac (add -- --local against npm run dev)
 npm run keys:generate    # ES256 signing key -> wrangler secret put (never printed); -- --rotate keeps the old public key
 npm run deploy:first     # first deploy in binding order (registry bootstrap env, quote, agent, registry, admin, portals)
+npm run deploy:quote     # demo moment 3: deploy only sales-quote; -- --power-space on|off flips the flag for that deploy
 npm run db:migrate:remote  # D1 migrations on Cloudflare
 npm run smoke:live       # public URL and security checks against the deployed Workers (docs/SETUP.md)
 ```
