@@ -48,11 +48,13 @@ describe("agent /a2ui", () => {
     const r = await (await t.post({ text: "Size 350 TB for VMware, 3 years" }, await t.tok("seller"))).json() as { messages: any[] };
     const comps = r.messages.find((m) => m.updateComponents).updateComponents.components;
     const table = comps.find((c: any) => c.id === "options");
-    expect(table).toMatchObject({ component: "OptionTable", "@catalogId": CATALOG_IDS.sales });
+    expect(table).toMatchObject({ component: "OptionTable", selectable: true, rowKey: "id" });
+    expect(table["@catalogId"]).toBeUndefined();
     expect(comps.map((c: any) => c.action?.event?.name).filter(Boolean)).toEqual(["agent.createQuote", "agent.compareTerms"]);
     const data = r.messages.find((m) => m.updateDataModel).updateDataModel.value;
-    expect(data.rows.map((x: any) => x.capacityTb)).toEqual([200, 350, 500]);
-    expect(data.rows[1].netTotal).toBe(123480); // same numbers as the quote flow
+    expect(data.rows.map((x: any) => x.id)).toEqual(["200", "350", "500"]);
+    expect(data.rows[1].cells).toMatchObject({ capacityTb: "350 TB", netTotal: "$123,480", marginPct: "41%" }); // same numbers as the quote flow
+    expect(data.selectedCapacity).toBe("350");
   });
 
   it("the partner sees partner price only in chat too", async () => {
@@ -62,7 +64,7 @@ describe("agent /a2ui", () => {
     expect(s).not.toContain("discount");
   });
 
-  it("creates a real quote at step 2 as the calling app and offers portal.openQuote", async () => {
+  it("creates a real quote as the calling app and offers portal.openQuote at the Quote Builder", async () => {
     const t = await setup();
     const token = await t.tok("seller");
     const action = { version: "1.0", action: { name: "agent.createQuote", surfaceId: "chat-1", sourceComponentId: "createQuote", timestamp: new Date().toISOString(), context: { capacityTb: "500", termMonths: "60", workload: "vmware" } } };
@@ -72,9 +74,9 @@ describe("agent /a2ui", () => {
     expect(r.messages[0].createSurface.surfaceId).not.toBe("chat-1");
     expect(r.messages.some((m: any) => m.updateComponents?.surfaceId === "chat-1")).toBe(false);
     const open = r.messages[1].updateComponents.components.find((c: any) => c.id === "openQuote");
-    expect(open.action.event).toEqual({ name: "portal.openQuote", context: { quoteId: "Q-1043", step: 2 } });
+    expect(open.action.event).toEqual({ name: "portal.openQuote", context: { quoteId: "Q-1043", step: 3 } });
     const stored = await t.q.store.get("Q-1043");
-    expect(stored).toMatchObject({ capacityTb: 500, termMonths: 60, step: 1, createdBy: "app:portal.seller" });
+    expect(stored).toMatchObject({ capacityTb: 500, termMonths: 60, step: 2, createdBy: "app:portal.seller" });
   });
 
   it("chat tables use compact columns: margin for sellers only", async () => {

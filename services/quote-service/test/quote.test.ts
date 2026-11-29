@@ -38,8 +38,8 @@ describe("POST /a2ui", () => {
       expect(text(p)).not.toContain("margin");
       expect(text(p)).not.toContain("discount");
     }
-    const s1 = await (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 1 }), seller)).json();
-    expect(allKeys(s1).has("marginPct")).toBe(true);
+    const s1 = text(await (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 1 }), seller)).json());
+    expect(s1).toContain("margin");
     const s2 = text(await (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 2 }), seller)).json());
     expect(s2).toContain("margin");
     expect(s2).toContain("discount");
@@ -69,19 +69,20 @@ describe("POST /a2ui", () => {
     const t = await setup();
     const rows = async (p: "partner" | "seller") => {
       const r = await (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 1 }), await t.tokenFor(p))).json();
-      return r.messages.find((m: { updateDataModel?: unknown }) => m.updateDataModel).updateDataModel.value.optionRows;
+      return r.messages.find((m: { updateDataModel?: unknown }) => m.updateDataModel).updateDataModel.value.options as { id: string; cells: Record<string, string> }[];
     };
     const [pr, sr] = [await rows("partner"), await rows("seller")];
-    expect(pr.map((r: { capacityTb: number }) => r.capacityTb)).toEqual(sr.map((r: { capacityTb: number }) => r.capacityTb));
-    expect(pr.map((r: { partnerTotal: number }) => r.partnerTotal)).toEqual(sr.map((r: { netTotal: number }) => r.netTotal));
+    expect(pr.map((r) => r.id)).toEqual(sr.map((r) => r.id));
+    expect(pr.map((r) => r.cells.total)).toEqual(sr.map((r) => r.cells.total));
+    expect(pr.map((r) => r.cells.total)).toContain("$123,480");
   });
 
   it("applies edits, then rejects them after submit; approves lazily after 2 seconds", async () => {
     let clock = Date.parse("2026-11-26T10:00:00Z");
     const t = await setup({ now: () => clock });
     const seller = await t.tokenFor("seller");
-    const r1 = await (await t.post("/a2ui", t.action("quote.setCapacity", { quoteId: "Q-1042", capacityTb: ["500"] }), seller)).json();
-    expect(JSON.stringify(r1)).toContain('"capacity":["500"]');
+    const r1 = await (await t.post("/a2ui", t.action("quote.setCapacity", { quoteId: "Q-1042", capacityTb: 500 }), seller)).json();
+    expect(JSON.stringify(r1)).toContain('"capacity":500');
     const sub = await (await t.post("/a2ui", t.action("quote.submit", { quoteId: "Q-1042" }), seller)).json();
     expect(sub.outcomes).toEqual([{ type: "quote.submitted", quoteId: "Q-1042" }]);
     const locked = await t.post("/a2ui", t.action("quote.setTerm", { quoteId: "Q-1042", termMonths: ["12"] }), seller);
@@ -97,20 +98,23 @@ describe("POST /a2ui", () => {
     const t = await setup();
     const s = await t.tokenFor("seller");
     expect((await t.post("/a2ui", t.action("quote.setCapacity", { quoteId: "Q-1042", capacityTb: ["123"] }), s)).status).toBe(400);
+    expect((await t.post("/a2ui", t.action("quote.setCapacity", { quoteId: "Q-1042", capacityTb: 5000 }), s)).status).toBe(400);
+    expect((await t.post("/a2ui", t.action("quote.setProduct", { quoteId: "Q-1042", productId: "nope" }), s)).status).toBe(400);
+    expect((await t.post("/a2ui", t.action("quote.setConfig", { quoteId: "Q-1042", field: "price", value: 1 }), s)).status).toBe(400);
     expect((await t.post("/a2ui", t.action("quote.hack", { quoteId: "Q-1042" }), s)).status).toBe(400);
     expect((await t.post("/a2ui", t.action("quote.open", { quoteId: "../etc" }), s)).status).toBe(400);
   });
 
-  it("the power and space flag adds StatRows and bumps the version and catalog requirement", async () => {
+  it("the power and space flag adds a StatRow panel and bumps the version", async () => {
     const off = await setup();
     const on = await setup({ powerSpace: true });
     const open = async (t: Awaited<ReturnType<typeof setup>>) => JSON.stringify(await (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 1 }), await t.tokenFor("partner"))).json());
     expect(await open(off)).not.toContain("StatRow");
     expect(await open(on)).toContain("StatRow");
     const m = await (await on.app.request("/.well-known/service-manifest.json")).json();
-    expect(m.version).toBe("1.2.0");
-    expect(m.interfaces.a2ui.catalogs[1].minVersion).toBe("1.2");
-    expect((await (await on.app.request("/health")).json()).version).toBe("1.2.0");
+    expect(m.version).toBe("2.1.0");
+    expect(m.interfaces.a2ui.catalogs).toEqual([{ id: expect.stringContaining("/a2ui/catalogs/sales/v2/catalog.json"), minVersion: "2.0" }]);
+    expect((await (await on.app.request("/health")).json()).version).toBe("2.1.0");
   });
 });
 
@@ -120,7 +124,7 @@ describe("service-to-service and public endpoints", () => {
     const r = await t.post("/quotes", { opportunityId: "006-3PL7", capacityTb: 350, termMonths: 36 }, await t.tokenFor("seller"));
     expect(r.status).toBe(201);
     const body = await r.json();
-    expect(body.quote).toMatchObject({ id: "Q-1043", step: 1, capacityTb: 350, termMonths: 36 });
+    expect(body.quote).toMatchObject({ id: "Q-1043", step: 2, capacityTb: 350, termMonths: 36, productId: "tessarray-c70", name: "Contoso Retail: analytics tier" });
     expect(body.outcomes).toEqual([{ type: "quote.created", quoteId: "Q-1043" }]);
     expect((await t.store.get("Q-1043"))!.createdBy).toBe("app:portal.seller");
   });
@@ -137,7 +141,7 @@ describe("service-to-service and public endpoints", () => {
   it("serves manifest, health, OpenAPI and examples without a token", async () => {
     const t = await setup();
     const m = await (await t.app.request("/.well-known/service-manifest.json")).json();
-    expect(m).toMatchObject({ id: "sales.quote", version: "1.1.0", schemaVersion: "1" });
+    expect(m).toMatchObject({ id: "sales.quote", version: "2.0.0", schemaVersion: "1" });
     expect((await t.app.request("/openapi.json")).status).toBe(200);
     for (const url of m.interfaces.a2ui.surfaces[0].examples) {
       const ex = await (await t.app.request(new URL(url).pathname)).json();
@@ -166,55 +170,90 @@ describe("read-only callers", () => {
   });
 });
 
-describe("quote builder visuals and wiring (1.1.0)", () => {
-  const comps = (body: { messages: { updateComponents?: { components: Record<string, unknown>[] } }[] }) =>
+describe("quote flow on sales/v2 (2.0.0)", () => {
+  const comps = (body: { messages: { updateComponents?: { components: Record<string, any>[] } }[] }) =>
     body.messages.flatMap((m) => m.updateComponents?.components ?? []);
   const data = (body: { messages: { updateDataModel?: { value: Record<string, any> } }[] }) =>
     body.messages.find((m) => m.updateDataModel)!.updateDataModel!.value;
+  const open = async (t: Awaited<ReturnType<typeof setup>>, step: number, tok: string) => (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step }), tok)).json();
 
-  it("the header names the opportunity, shows the quote and opportunity IDs, and the status as a Badge", async () => {
+  it("opens on sales/v2 with breadcrumbs, header, status Badge, Stepper and ActionBar", async () => {
     const t = await setup();
-    const body = await (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042" }), await t.tokenFor("partner"))).json();
-    expect(data(body).quote.title).toBe("## Northwind Health: VMware refresh");
-    expect(data(body).quote.subline).toBe("Quote Q-1042 · Opp 006-8KX2");
-    expect(comps(body).find((c) => c.id === "status")).toMatchObject({ component: "Badge", tone: "neutral" });
+    const body = await open(t, 0, await t.tokenFor("partner"));
+    expect(body.messages[0].createSurface.catalogId).toMatch(/\/a2ui\/catalogs\/sales\/v2\/catalog\.json$/);
+    const c = comps(body);
+    expect(c.find((x) => x.id === "root")!.children).toEqual(["crumbs", "headRow", "stepper", "tabs", "bar"]);
+    expect(c.find((x) => x.id === "status")).toMatchObject({ component: "Badge", tone: "neutral" });
+    expect(c.find((x) => x.id === "stepper")!.steps.map((s: { label: string }) => s.label)).toEqual(["Catalog", "Configure", "Quote Builder"]);
+    expect(data(body).view).toMatchObject({ heading: "## Northwind Health: VMware refresh", subline: "Quote Q-1042 · Opp 006-8KX2 · Northwind Health", status: "Draft" });
+    expect(c.find((x) => x.id === "crumbs")!.items[0].action.event.name).toBe("portal.openOpportunities");
   });
 
-  it("step 1 shows a persona-filtered live price that changes with capacity", async () => {
+  it("step 1 is the product catalog; picking a product sets it and keeps capacity in range", async () => {
     const t = await setup();
-    const seller = await t.tokenFor("seller"), partner = await t.tokenFor("partner");
-    const labels = async (tok: string) => (data(await (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 0 }), tok)).json()).quickSummary as { label: string }[]).map((l) => l.label);
-    expect(await labels(seller)).toEqual(["List total", "Discount", "Margin", "Net price"]);
-    expect(await labels(partner)).toEqual(["List total", "Partner price"]);
-    const before = data(await (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 0 }), partner)).json()).quickSummary;
-    const after = data(await (await t.post("/a2ui", t.action("quote.setCapacity", { quoteId: "Q-1042", capacityTb: ["500"] }), partner)).json()).quickSummary;
-    expect(after[1].value).not.toBe(before[1].value);
+    const seller = await t.tokenFor("seller");
+    const body = await open(t, 0, seller);
+    expect(comps(body).find((x) => x.id === "catalog")).toMatchObject({ component: "ProductGrid", action: { event: { name: "quote.setProduct" } } });
+    expect(data(body).products.map((p: { id: string }) => p.id)).toEqual(["tessarray-c70", "tessarray-x50", "tessblade-s200"]);
+    const picked = data(await (await t.post("/a2ui", t.action("quote.setProduct", { quoteId: "Q-1042", productId: "tessblade-s200" }), seller)).json());
+    expect(picked.sel).toBe("tessblade-s200");
+    expect((await t.store.get("Q-1042"))!.productId).toBe("tessblade-s200");
   });
 
-  it("picking a row in the step 2 option table sets the quote's capacity; readers get a plain table", async () => {
+  it("step 2 configures the quote: name, connectivity, DC power, capacity slider and term", async () => {
+    const t = await setup();
+    const seller = await t.tokenFor("seller");
+    const c = comps(await open(t, 1, seller));
+    expect(c.find((x) => x.id === "capacity")).toMatchObject({ component: "Slider", min: 100, max: 4200, step: 25, unit: "TB" });
+    expect(c.find((x) => x.id === "product")).toMatchObject({ component: "ProductHeader", name: "TessArray", tag: "//C70-R4" });
+    for (const [field, value] of [["name", "Northwind refresh"], ["connectivity", ["FC"]], ["dcPower", true]] as const)
+      expect((await t.post("/a2ui", t.action("quote.setConfig", { quoteId: "Q-1042", field, value }), seller)).status).toBe(200);
+    const q = (await t.store.get("Q-1042"))!;
+    expect([q.name, q.connectivity, q.dcPower]).toEqual(["Northwind refresh", "FC", true]);
+    const slid = data(await (await t.post("/a2ui", t.action("quote.setCapacity", { quoteId: "Q-1042", capacityTb: 425 }), seller)).json());
+    expect(slid.form.capacity).toBe(425);
+  });
+
+  it("step 3 builds the quote: BOM, capacity options wired to the quote, price summary and Submit", async () => {
     const t = await setup();
     const writer = await t.tokenFor("partner"), reader = await t.tokenFor("customer", ["quote:read"]);
-    const table = async (tok: string) => comps(await (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 1 }), tok)).json()).find((c) => c.id === "table")!;
-    const w = await table(writer);
-    expect(w).toMatchObject({ selectable: true, currentLabel: "On quote", action: { event: { name: "quote.setCapacity" } } });
-    const r = await table(reader);
-    expect(r.selectable).toBe(false);
-    expect(r.action).toBeUndefined();
+    const w = await open(t, 2, writer);
+    const cw = comps(w);
+    expect(cw.find((x) => x.id === "options")).toMatchObject({ component: "OptionTable", selectable: true, selected: { "@path": "/current" }, action: { event: { name: "quote.setCapacity" } } });
+    expect(cw.find((x) => x.id === "bom")!.component).toBe("DataTable");
+    expect(data(w).rows[0]).toMatchObject({ kind: "group", cells: { sku: "Appliance 1 · TessArray //C70-R4" } });
+    expect(data(w).rows[1]).toMatchObject({ kind: "sub", cells: { sku: "TA-C70R4-CTO", total: "$123,480.00" } });
+    expect(data(w).total).toBe(123480);
+    const bar = cw.find((x) => x.id === "bar")!.actions.map((a: { id: string }) => a.id);
+    expect(bar).toEqual(["exit", "back", "export", "submit"]);
+    const r = comps(await open(t, 2, reader));
+    expect(r.find((x) => x.id === "options")!.selectable).toBe(false);
+    expect(r.find((x) => x.id === "options")!.action).toBeUndefined();
+    expect(r.find((x) => x.id === "bar")!.actions.map((a: { id: string }) => a.id)).not.toContain("submit");
     const picked = await t.post("/a2ui", t.action("quote.setCapacity", { quoteId: "Q-1042", capacityTb: "500" }), writer);
-    expect(data(await picked.json()).selectedOption).toBe("500");
+    expect(data(await picked.json()).current).toBe("500");
     expect((await t.store.get("Q-1042"))!.capacityTb).toBe(500);
   });
 
   it("an edit after opening at a step re-renders on that step, not the stored one", async () => {
     const t = await setup();
     const writer = await t.tokenFor("seller");
-    await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 1 }), writer);
+    await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 2 }), writer);
     const after = await (await t.post("/a2ui", t.action("quote.setCapacity", { quoteId: "Q-1042", capacityTb: "500" }), writer)).json();
-    expect(data(after).ui.step).toBe(1);
-    expect(comps(after).some((c) => c.id === "table")).toBe(true);
+    expect(data(after).view.step).toBe(2);
+    expect(comps(after).some((c) => c.id === "options")).toBe(true);
     // A reader opening at a step changes nothing.
-    await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 2 }), await t.tokenFor("customer", ["quote:read"]));
-    expect((await t.store.get("Q-1042"))!.step).toBe(1);
+    await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 1 }), await t.tokenFor("customer", ["quote:read"]));
+    expect((await t.store.get("Q-1042"))!.step).toBe(2);
+  });
+
+  it("readers get disabled inputs and no edit actions", async () => {
+    const t = await setup();
+    const c = comps(await open(t, 1, await t.tokenFor("customer", ["quote:read"])));
+    for (const id of ["name", "workload", "connectivity", "capacity", "dc", "term"]) {
+      expect(c.find((x) => x.id === id)!.disabled, id).toBe(true);
+      expect(c.find((x) => x.id === id)!.action, id).toBeUndefined();
+    }
   });
 
   it("an unauthenticated caller gets 401 even with an invalid body", async () => {

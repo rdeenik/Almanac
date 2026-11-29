@@ -77,7 +77,7 @@ for (const width of [1440, 400]) {
   }
   for (const portal of ["partner", "seller"]) {
     for (const step of [1, 2, 3]) {
-      await open(`${U[portal]}/quote/Q-1042?step=${step}`, width, "document.querySelector('.ep-stepper')");
+      await open(`${U[portal]}/quote/Q-1042?step=${step}`, width, "document.querySelector('.ep-stepper, .ep2-stepper')");
       await shot(`${portal}-step${step}`, width);
     }
   }
@@ -85,7 +85,7 @@ for (const width of [1440, 400]) {
   await open(`${U.seller}/`, width, "document.querySelector('.chat-form input')");
   await evaluate(`(() => { const i = document.querySelector('.chat-form input'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Size 350 TB for VMware, 3 years'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
   await click("document.querySelector('.chat-form button')");
-  await waitFor("document.querySelector('.chat-agent .ep-table')");
+  await waitFor("document.querySelector('.chat-agent .ep-table, .chat-agent .ep2-table')");
   await shot("seller-chat", width);
   await click("[...document.querySelectorAll('.chat-agent button')].find((b) => b.textContent.includes('Create quote'))");
   await waitFor("[...document.querySelectorAll('.chat-agent button')].some((b) => b.textContent.includes('Open quote'))");

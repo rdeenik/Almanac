@@ -11,10 +11,11 @@ const load = (refs: string[]) => loadDeclaredCatalogs(frozen, refs.map((r) => pa
 describe("validate payload", () => {
   it("accepts every quote service example", async () => {
     const { app } = await setup({ powerSpace: true });
-    const { docs, errors } = await load([`${CATALOG_IDS.core}@1.0`, `${CATALOG_IDS.sales}@1.2`]);
-    expect(errors).toEqual([]);
     for (const step of [1, 2, 3]) for (const p of ["partner", "seller", "customer"]) {
-      const ex = await (await app.request(`/examples/quote-builder-step${step}-${p}.json`)).json() as { messages: unknown[] };
+      const ex = await (await app.request(`/examples/quote-builder-step${step}-${p}.json`)).json() as { messages: unknown[]; catalogs: string[] };
+      expect(ex.catalogs).toEqual([`${CATALOG_IDS.salesV2}@2.0`]);
+      const { docs, errors } = await load(ex.catalogs);
+      expect(errors).toEqual([]);
       const r = validatePayload(ex.messages, docs);
       expect(r.errors, `step${step}-${p}`).toEqual([]);
     }

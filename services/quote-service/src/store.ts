@@ -1,15 +1,26 @@
-import { DEMO_QUOTE_ID } from "@everpure/contracts";
+import { DEMO_QUOTE_ID, DEMO_OPPORTUNITIES } from "@everpure/contracts";
+import { DEFAULT_PRODUCT } from "./products.js";
+
+/** Quotes stored before 2.0.0 have no product or configuration fields: fill in the defaults. */
+export function normalize(q: Omit<Quote, "name" | "productId" | "connectivity" | "dcPower"> & Partial<Quote>): Quote {
+  return { ...q, name: q.name ?? DEMO_OPPORTUNITIES.find((o) => o.id === q.opportunityId)?.name ?? q.opportunityId, productId: q.productId ?? DEFAULT_PRODUCT, connectivity: q.connectivity ?? "ETH", dcPower: q.dcPower ?? false } as Quote;
+}
 
 export type QuoteStatus = "draft" | "pending" | "approved";
 export interface Quote {
   id: string;
   opportunityId: string;
+  /** Quote name shown in the flow; defaults to the opportunity name. */
+  name: string;
+  productId: string;
+  connectivity: "ETH" | "FC";
+  dcPower: boolean;
   capacityTb: number;
   workload: string;
   termMonths: number;
   /** Capacity points offered as options (TB). */
   options: number[];
-  /** 0 configure, 1 term and options, 2 review. */
+  /** 0 catalog, 1 configure, 2 quote builder. */
   step: number;
   status: QuoteStatus;
   submittedAt: string | null;
@@ -28,7 +39,7 @@ export interface QuoteStore {
 }
 
 export const seedQuote = (now = new Date().toISOString()): Quote => ({
-  id: DEMO_QUOTE_ID, opportunityId: "006-8KX2", capacityTb: 350, workload: "vmware", termMonths: 36,
+  id: DEMO_QUOTE_ID, opportunityId: "006-8KX2", name: "Northwind Health: VMware refresh", productId: DEFAULT_PRODUCT, connectivity: "ETH", dcPower: false, capacityTb: 350, workload: "vmware", termMonths: 36,
   options: [200, 350, 500], step: 0, status: "draft", submittedAt: null, updatedAt: now, createdBy: "seed",
 });
 
@@ -39,7 +50,7 @@ export function d1QuoteStore(db: D1Database): QuoteStore {
     async get(id) {
       const r = await db.prepare("SELECT * FROM quotes WHERE id = ?").bind(id).first<Row>();
       if (!r) return null;
-      return { ...JSON.parse(r.data), id: r.id, opportunityId: r.opportunity_id, status: r.status, submittedAt: r.submitted_at, updatedAt: r.updated_at };
+      return normalize({ ...JSON.parse(r.data), id: r.id, opportunityId: r.opportunity_id, status: r.status, submittedAt: r.submitted_at, updatedAt: r.updated_at });
     },
     async put(q) {
       const { id, opportunityId, status, submittedAt, updatedAt, ...data } = q;
@@ -55,7 +66,7 @@ export function d1QuoteStore(db: D1Database): QuoteStore {
     },
     async listByOpportunity(opportunityId) {
       const { results } = await db.prepare("SELECT * FROM quotes WHERE opportunity_id = ? ORDER BY CAST(SUBSTR(id, 3) AS INTEGER) LIMIT 50").bind(opportunityId).all<Row>();
-      return results.map((r) => ({ ...JSON.parse(r.data), id: r.id, opportunityId: r.opportunity_id, status: r.status, submittedAt: r.submitted_at, updatedAt: r.updated_at }));
+      return results.map((r) => normalize({ ...JSON.parse(r.data), id: r.id, opportunityId: r.opportunity_id, status: r.status, submittedAt: r.submitted_at, updatedAt: r.updated_at }));
     },
   };
 }

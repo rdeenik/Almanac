@@ -20,7 +20,7 @@ export function manifest(cfg: ServiceConfig) {
     id: cfg.serviceId,
     name: "Quote builder",
     version: serviceVersion(cfg.powerSpace),
-    description: "Multi-step quote building with persona-aware pricing.",
+    description: "Guided quote flow with a product catalog and persona-aware pricing.",
     owner: { team: "CPQ", contact: "cpq-team@example.com" },
     channel: "prod",
     health: `${base}/health`,
@@ -37,14 +37,11 @@ export function manifest(cfg: ServiceConfig) {
     interfaces: {
       a2ui: {
         endpoint: `${base}/a2ui`,
-        catalogs: [
-          { id: CATALOG_IDS.core, minVersion: "1.0" },
-          { id: CATALOG_IDS.sales, minVersion: salesCatalogMinVersion(cfg.powerSpace) },
-        ],
+        catalogs: [{ id: CATALOG_IDS.salesV2, minVersion: salesCatalogMinVersion(cfg.powerSpace) }],
         surfaces: [
           {
             id: "quote.builder",
-            summary: "Three-step quote flow: configure (capacity, workload), term and options (priced option table), review and submit. Open it with the action quote.open and context { quoteId, step? }. Prices and visible fields depend on the caller's persona: sellers see discount and margin, partners see partner price only, customers see list and net. Callers with only quote:read get a read-only surface: they can move between steps, but edit controls and Submit are left out.",
+            summary: "Guided quote flow on sales/v2: Catalog (product grid), Configure (product header, configuration and subscription panels with field, choice pickers, capacity slider and check box) and Quote Builder (bill of materials, priced capacity options, figures, price summary, summary card, Submit). Open it with the action quote.open and context { quoteId, step? }. Prices and visible fields depend on the caller's persona: sellers see discount and margin, partners see partner price only, customers see list and net. Callers with only quote:read get a read-only surface: inputs are disabled and Submit is left out. Exit and the breadcrumb send portal.openOpportunities and Export > Create proposal sends proposal.create; the host app handles both.",
             inputs: { opportunityId: "string", quoteId: "string?" },
             outcomes: ["quote.created", "quote.submitted"],
             scopes: ["quote:read", "quote:write"],

@@ -4,12 +4,13 @@ import { bodyLimit } from "hono/body-limit";
 /** 64 KB. */
 export const MAX_BODY_BYTES = 64 * 1024;
 import { z } from "zod";
-import { A2uiRequest, QUOTE_ACTIONS, QuoteId, OpportunityId, CAPACITIES_TB, TERMS_MONTHS, WORKLOADS, type AccessTokenClaims, type QuoteAction, type Persona } from "@everpure/contracts";
+import { A2uiRequest, QUOTE_ACTIONS, QuoteId, OpportunityId, CAPACITIES_TB, TERMS_MONTHS, WORKLOADS, DEMO_OPPORTUNITIES, type AccessTokenClaims, type QuoteAction, type Persona } from "@everpure/contracts";
 import type { VerifyResult } from "@everpure/auth";
 import { wwwAuthenticate, scopesOf } from "@everpure/auth";
 import { price, priceForPersona } from "./pricing.js";
 import { seedQuote, type Quote, type QuoteStore } from "./store.js";
 import { openMessages, updateMessages, surfaceId } from "./surface.js";
+import { PRODUCTS, productById, validCapacity, DEFAULT_PRODUCT } from "./products.js";
 import { manifest, EXAMPLE_NAMES, type ServiceConfig } from "./manifest.js";
 import { openapi } from "./openapi.js";
 import { serviceVersion } from "./version.js";
@@ -29,6 +30,14 @@ const AUTO_APPROVE_MS = 2000;
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v);
 const toInt = (v: unknown) => Number(one(v));
 const Capacity = z.preprocess(toInt, z.number().refine((n) => (CAPACITIES_TB as readonly number[]).includes(n), "capacity must be one of 100, 200, 350, 500, 750, 1000"));
+/** Any 25 TB step within the quote's product range (the Slider and the option table). */
+const capacityFor = (productId: string) => z.preprocess(toInt, z.number().refine((n) => validCapacity(productById(productId), n), () => { const p = productById(productId); return { message: `capacity must be a multiple of 25 TB between ${p.min} and ${p.max} for ${p.title} ${p.tag}` }; }));
+const ProductId = z.preprocess(one, z.enum(PRODUCTS.map((p) => p.id) as [string, ...string[]]));
+const Config = z.discriminatedUnion("field", [
+  z.object({ field: z.literal("name"), value: z.preprocess(one, z.string().trim().min(1).max(80)) }),
+  z.object({ field: z.literal("connectivity"), value: z.preprocess(one, z.enum(["ETH", "FC"])) }),
+  z.object({ field: z.literal("dcPower"), value: z.preprocess(one, z.boolean()) }),
+]);
 const Term = z.preprocess(toInt, z.number().refine((n) => (TERMS_MONTHS as readonly number[]).includes(n), "term must be 12, 36 or 60"));
 const Workload = z.preprocess(one, z.enum(WORKLOADS.map((w) => w.value) as [string, ...string[]]));
 const Options = z.array(z.preprocess(toInt, z.number().refine((n) => (CAPACITIES_TB as readonly number[]).includes(n)))).min(1).max(6);
@@ -85,7 +94,7 @@ export function createApp(deps: Deps) {
     const m = manifest(deps.config);
     return c.json({
       name,
-      description: `Quote builder, step ${step} (${["configure", "term and options", "review and submit"][Number(step) - 1]}), as the ${persona} persona sees it. Generated from the service's real rendering code.`,
+      description: `Quote flow, step ${step} (${["catalog", "configure", "quote builder"][Number(step) - 1]}), as the ${persona} persona sees it. Generated from the service's real rendering code.`,
       persona,
       catalogs: m.interfaces.a2ui.catalogs.map((x) => `${x.id}@${x.minVersion}`),
       messages: openMessages(q, opts(persona as Persona)),
@@ -133,13 +142,29 @@ export function createApp(deps: Deps) {
     const outcomes: { type: string; [k: string]: unknown }[] = [];
     switch (action) {
       case "quote.setCapacity": {
-        q.capacityTb = Capacity.parse(context.capacityTb);
+        q.capacityTb = capacityFor(q.productId).parse(context.capacityTb);
         if (!q.options.includes(q.capacityTb)) q.options = [...q.options, q.capacityTb].sort((a, b) => a - b).slice(-6);
         break;
       }
       case "quote.setTerm": q.termMonths = Term.parse(context.termMonths); break;
       case "quote.setWorkload": q.workload = Workload.parse(context.workload); break;
       case "quote.setOptions": q.options = [...new Set(Options.parse(context.options))].sort((a, b) => a - b); break;
+      case "quote.setProduct": {
+        q.productId = ProductId.parse(context.productId);
+        // Keep the capacity inside the new product's range.
+        const p = productById(q.productId);
+        if (!validCapacity(p, q.capacityTb)) q.capacityTb = Math.min(p.max, Math.max(p.min, Math.round(q.capacityTb / 25) * 25));
+        q.options = q.options.filter((o) => validCapacity(p, o));
+        if (!q.options.includes(q.capacityTb)) q.options = [...q.options, q.capacityTb].sort((a, b) => a - b);
+        break;
+      }
+      case "quote.setConfig": {
+        const c = Config.parse({ field: context.field, value: context.value });
+        if (c.field === "name") q.name = c.value;
+        else if (c.field === "connectivity") q.connectivity = c.value;
+        else q.dcPower = c.value;
+        break;
+      }
       case "quote.submit":
         q.status = "pending";
         q.submittedAt = new Date(now()).toISOString();
@@ -159,8 +184,9 @@ export function createApp(deps: Deps) {
     const input = CreateQuote.parse(await c.req.json());
     const options = input.options ?? CAPACITIES_TB.filter((tb) => Math.abs(CAPACITIES_TB.indexOf(tb) - CAPACITIES_TB.indexOf(input.capacityTb as never)) <= 1);
     const q: Quote = {
-      id: await deps.store.nextId(), opportunityId: input.opportunityId, capacityTb: input.capacityTb, workload: input.workload as string, termMonths: input.termMonths,
-      options: [...new Set([...options, input.capacityTb])].sort((a, b) => a - b), step: 1, status: "draft", submittedAt: null, updatedAt: "", createdBy: claims.sub,
+      id: await deps.store.nextId(), opportunityId: input.opportunityId, name: DEMO_OPPORTUNITIES.find((o) => o.id === input.opportunityId)?.name ?? input.opportunityId,
+      productId: DEFAULT_PRODUCT, connectivity: "ETH", dcPower: false, capacityTb: input.capacityTb, workload: input.workload as string, termMonths: input.termMonths,
+      options: [...new Set([...options, input.capacityTb])].sort((a, b) => a - b), step: 2, status: "draft", submittedAt: null, updatedAt: "", createdBy: claims.sub,
     };
     await save(q);
     return c.json({ quote: publicQuote(q, claims.persona), caller: { sub: claims.sub, persona: claims.persona }, surfaceId: surfaceId(q.id), outcomes: [{ type: "quote.created", quoteId: q.id }] }, 201);
@@ -200,5 +226,5 @@ export function createApp(deps: Deps) {
 }
 
 export function publicQuote(q: Quote, persona: Persona) {
-  return { id: q.id, opportunityId: q.opportunityId, capacityTb: q.capacityTb, termMonths: q.termMonths, workload: q.workload, options: q.options, status: q.status, step: q.step, price: priceForPersona(price(q.capacityTb, q.termMonths), persona) };
+  return { id: q.id, opportunityId: q.opportunityId, name: q.name, productId: q.productId, capacityTb: q.capacityTb, termMonths: q.termMonths, workload: q.workload, options: q.options, status: q.status, step: q.step, price: priceForPersona(price(q.capacityTb, q.termMonths, productById(q.productId).rateFactor), persona) };
 }

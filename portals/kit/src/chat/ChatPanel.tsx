@@ -34,7 +34,8 @@ export function ChatPanel() {
     onAction: async (a) => {
       try {
         const res = await routeAction(a, (name, ctx) => {
-          if (name === "portal.openQuote") navRef.current(`/quote/${encodeURIComponent(String(ctx.quoteId))}?step=${Number(ctx.step ?? 2)}`);
+          if (name === "portal.openQuote") navRef.current(`/quote/${encodeURIComponent(String(ctx.quoteId))}?step=${Number(ctx.step ?? 3)}`);
+          else if (name === "portal.openOpportunities") navRef.current("/");
         });
         // A reply in a new surface is a new agent message; earlier messages stay as they are.
         for (const id of newSurfaces(res)) push({ kind: "agent", surfaceId: id });

@@ -35,7 +35,7 @@ describe("registration", () => {
     expect(r.report.errors).toEqual([]);
     expect(r.status).toBe(201);
     // The quote service needs sales/v1 1.2 (Badge), which only @everpure/a2ui-react 1.1.0 renders.
-    expect(r.report.compatibleRenderers).toContain("1.1.0");
+    expect(r.report.compatibleRenderers).toEqual(["2.0.0"]);
     expect(r.report.compatibleRenderers).not.toContain("1.0.0");
     expect(r.report.interfaces.map((i) => `${i.type}:${i.level}:${i.ok}`)).toEqual(["a2ui:validated:true", "api:documented:true"]);
     expect(r.report.health?.ok).toBe(true);
@@ -81,16 +81,16 @@ describe("registration", () => {
     deps.fetch = wrap(deps.fetch, (m) => ({ ...m, version: "1.0.5" }));
     const lower = await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
     expect(lower.status).toBe(422);
-    expect(lower.report.errors[0]).toMatch(/not higher than the latest active version 1.2.0/);
+    expect(lower.report.errors[0]).toMatch(/not higher than the latest active version 2.1.0/);
   });
 
   it("refuses an example that uses a component outside the declared catalogs", async () => {
-    // The power-and-space quote (StatRow, sales 1.1) declaring only sales 1.0 must fail.
+    // The sales/v2 quote flow declaring only core/v1 1.0 must fail.
     await build(true);
-    deps.fetch = wrap(deps.fetch, (m) => ({ ...m, interfaces: { ...m.interfaces, a2ui: { ...m.interfaces.a2ui, catalogs: m.interfaces.a2ui.catalogs.map((c: any) => ({ ...c, minVersion: "1.0" })) } } }));
+    deps.fetch = wrap(deps.fetch, (m) => ({ ...m, interfaces: { ...m.interfaces, a2ui: { ...m.interfaces.a2ui, catalogs: [{ id: CATALOG_IDS.core, minVersion: "1.0" }] } } }));
     const r = await evaluateManifest("sales.quote", { manifestUrl: MANIFEST }, deps);
     expect(r.report.accepted).toBe(false);
-    expect(r.report.errors.join("\n")).toMatch(/StatRow is not in sales\/v1@1.0/);
+    expect(r.report.errors.join("\n")).toMatch(/sales\/v2\/catalog\.json is not one of the declared catalogs/);
   });
 
   it("refuses private addresses", async () => {
@@ -112,7 +112,7 @@ describe("resolve", () => {
     expect(r.ok).toBe(true);
     expect(r.packages["@everpure/a2ui-react"].tarball).toBe("https://almanac.test/packages/everpure-a2ui-react/2.0.0.tgz");
     expect(r.install).toContain("https://almanac.test/packages/everpure-tokens/2.0.0.tgz");
-    expect(r.catalogs).toEqual([{ id: CATALOG_IDS.core, version: "1.0" }, { id: CATALOG_IDS.sales, version: "1.2" }]);
+    expect(r.catalogs).toEqual([{ id: CATALOG_IDS.salesV2, version: "2.0" }]);
     expect(r.auth.tokenEndpoint).toBe(`${ISS}/oauth/token`);
     expect(r.rendererSetup).toContain(`theme: "pure1"`);
   });
@@ -150,7 +150,7 @@ describe("search", () => {
     expect(surf[0].matches?.some((m) => m.kind === "surface" || m.kind === "action")).toBe(true);
     expect(await listServices(reg, store, { q: "kubernetes" })).toEqual([]);
     expect((await listServices(reg, store, { interface: "api" })).length).toBe(1);
-    expect((await listServices(reg, store, { catalog: "sales/v1" })).length).toBe(1);
+    expect((await listServices(reg, store, { catalog: "sales/v2" })).length).toBe(1);
   });
 });
 
@@ -186,7 +186,7 @@ describe("sandbox apps and app checks", () => {
     await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
     const { checkApp } = await import("../src/index.js");
     const r = await checkApp({
-      packageJson: { dependencies: { "@everpure/a2ui-react": "https://almanac.test/packages/everpure-a2ui-react/1.1.0.tgz", "@everpure/tokens": "^1.1.0" } },
+      packageJson: { dependencies: { "@everpure/a2ui-react": "https://almanac.test/packages/everpure-a2ui-react/2.0.0.tgz", "@everpure/tokens": "^2.0.0" } },
       usedSurfaces: ["sales.quote/quote.builder", "sales.quote/quote.nope"],
       tokenOverrides: { "--ep-theme-accent": "var(--brand)", "--ep-color-text": "black" },
       styleRules: ".card { color: #333; }",

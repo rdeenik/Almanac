@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams, Link } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { createRenderer } from "@everpure/a2ui-react";
 import { usePortalConfig } from "../index.js";
 import { bff } from "../bff.js";
@@ -24,6 +24,7 @@ export function QuotePage() {
       try {
         return await routeAction(a, (name, ctx) => {
           if (name === "portal.openQuote") navRef.current(`/quote/${encodeURIComponent(String(ctx.quoteId))}?step=${Number(ctx.step ?? 1)}`);
+          else if (name === "portal.openOpportunities") navRef.current("/");
         });
       } catch (e) {
         setError((e as Error).message);
@@ -35,7 +36,7 @@ export function QuotePage() {
 
   useEffect(() => {
     setError(null);
-    // Step in the URL is 1-based (portal.openQuote step 2 = term and options).
+    // Step in the URL is 1-based (portal.openQuote step 3 = the Quote Builder).
     const context: Record<string, unknown> = { quoteId };
     if (step) context.step = Math.max(0, Number(step) - 1);
     bff.a2ui("sales.quote", { version: "1.0", action: { name: "quote.open", surfaceId: `quote-${quoteId}`, sourceComponentId: "portal", timestamp: new Date().toISOString(), context } })
@@ -44,7 +45,6 @@ export function QuotePage() {
 
   return (
     <section className="quote-page">
-      <p className="crumbs"><Link to="/">Opportunities</Link> / {quoteId}</p>
       {notice ? <div className="notice">{notice}</div> : null}
       {error ? <div className="notice notice-error" role="alert">{error}</div> : null}
       <renderer.Surface surfaceId={`quote-${quoteId}`} />

@@ -12,7 +12,7 @@ body { margin: 0; background: var(--ep-color-bg); color: var(--ep-color-text); f
 .chat-toggle { color: var(--ep-color-bar-text); border-color: currentColor; white-space: nowrap; }
 .chat-toggle .label-short { display: none; }
 .link-button { border: 0; color: var(--ep-color-accent); padding: 0; }
-.quote-page { max-width: 760px; }
+.quote-page { max-width: 1180px; }
 .quote-links { display: inline-flex; flex-wrap: wrap; gap: var(--ep-space-3); }
 .portal-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); }
 .portal-body.with-chat { grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); }

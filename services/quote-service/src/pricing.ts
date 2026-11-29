@@ -23,8 +23,10 @@ export interface Price {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export function price(capacityTb: number, termMonths: number): Price {
-  const rate = LIST_RATE_PER_TB_MONTH[termMonths];
+/** `rateFactor` comes from the product (products.ts); 1 is the reference product. */
+export function price(capacityTb: number, termMonths: number, rateFactor = 1): Price {
+  const base = LIST_RATE_PER_TB_MONTH[termMonths];
+  const rate = base === undefined ? undefined : base * rateFactor;
   if (rate === undefined) throw new Error(`Unsupported term ${termMonths}`);
   if (!Number.isFinite(capacityTb) || capacityTb <= 0 || capacityTb > 100_000) throw new Error("Capacity out of range");
   const volumeBreakPct = capacityTb >= VOLUME_BREAK_TB ? VOLUME_BREAK_PCT : 0;

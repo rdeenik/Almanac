@@ -7,6 +7,8 @@ export const QUOTE_ACTIONS = {
   "quote.setTerm": "quote:write",
   "quote.setWorkload": "quote:write",
   "quote.setOptions": "quote:write",
+  "quote.setProduct": "quote:write",
+  "quote.setConfig": "quote:write",
   // Moving between steps needs only read: for a caller without quote:write the step isn't saved.
   "quote.nextStep": "quote:read",
   "quote.prevStep": "quote:read",
@@ -24,7 +26,7 @@ export type QuoteAction = keyof typeof QUOTE_ACTIONS;
 export type AgentAction = keyof typeof AGENT_ACTIONS;
 
 /** Handled by the portal in the browser, never sent to a service. */
-export const PORTAL_ACTIONS = ["portal.openQuote"] as const;
+export const PORTAL_ACTIONS = ["portal.openQuote", "portal.openOpportunities"] as const;
 export type PortalOpenQuote = { quoteId: string; step: number };
 
 export const OUTCOMES = ["quote.created", "quote.submitted"] as const;
