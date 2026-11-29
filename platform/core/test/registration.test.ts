@@ -35,7 +35,7 @@ describe("registration", () => {
     expect(r.report.errors).toEqual([]);
     expect(r.status).toBe(201);
     // The quote service needs sales/v1 1.2 (Badge), which only @everpure/a2ui-react 1.1.0 renders.
-    expect(r.report.compatibleRenderers).toEqual(["2.0.0"]);
+    expect([...r.report.compatibleRenderers].sort()).toEqual(["2.0.0", "2.0.1"]);
     expect(r.report.compatibleRenderers).not.toContain("1.0.0");
     expect(r.report.interfaces.map((i) => `${i.type}:${i.level}:${i.ok}`)).toEqual(["a2ui:validated:true", "api:documented:true"]);
     expect(r.report.health?.ok).toBe(true);
@@ -110,7 +110,7 @@ describe("resolve", () => {
     await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
     const r: any = await resolve({ services: [{ id: "sales.quote" }], theme: "pure1" }, { store, frozen: deps.frozen, linkBase: "https://almanac.test" });
     expect(r.ok).toBe(true);
-    expect(r.packages["@everpure/a2ui-react"].tarball).toBe("https://almanac.test/packages/everpure-a2ui-react/2.0.0.tgz");
+    expect(r.packages["@everpure/a2ui-react"].tarball).toBe("https://almanac.test/packages/everpure-a2ui-react/2.0.1.tgz");
     expect(r.install).toContain("https://almanac.test/packages/everpure-tokens/2.0.0.tgz");
     expect(r.catalogs).toEqual([{ id: CATALOG_IDS.salesV2, version: "2.0" }]);
     expect(r.auth.tokenEndpoint).toBe(`${ISS}/oauth/token`);
@@ -123,7 +123,7 @@ describe("resolve", () => {
     for (const f of fixtures) await store.insertVersion({ service_id: f.id, version: f.version, manifest: JSON.stringify(f), manifest_sha256: f.version, status: "active", replacement: null, validation_report: "{}" });
     const r: any = await resolve({ services: [{ id: "sales.quote" }, { id: "sales.proposal" }] }, { store, frozen: deps.frozen, linkBase: "https://almanac.test" });
     expect(r.ok).toBe(true);
-    expect(r.packages["@everpure/a2ui-react"].version).toBe("2.0.0");
+    expect(r.packages["@everpure/a2ui-react"].version).toBe("2.0.1");
   });
 
   it("returns a readable conflict for two services needing different catalog majors", async () => {

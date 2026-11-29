@@ -1,6 +1,6 @@
 {
   "name": "@everpure/a2ui-react",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "type": "module",
   "description": "A2UI React renderer: createRenderer, catalog components (core/v1, sales/v1 and sales/v2), UnknownComponent fallback.",
   "files": [
@@ -24,7 +24,7 @@
     "@everpure/tokens": "^2.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76 || 4.6.7-compat.0"
   },
   "devDependencies": {
     "@a2ui/react": "0.16.1",
@@ -37,11 +37,9 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "esbuild": "^0.25.12",
-    "happy-dom": "^20.14.6",
     "jsdom": "^26.1.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "zod": "^3.25.76"
+    "react-dom": "^19.2.0"
   },
   "license": "UNLICENSED",
   "a2ui": {
@@ -56,6 +54,6 @@
     "@a2ui/markdown-it": "0.2.4"
   },
   "everpure": {
-    "changes": "2.0.0: renders sales/v2 2.0 (self-contained: A2UI basic components plus Stepper, ChoicePicker, OptionTable, PriceSummary, StatRow, StatGrid, DataTable, Grid, Panel, Breadcrumbs, ActionBar, Dialog, Badge, Field, Slider, CheckBox, ProductHeader, ProductGrid, SummaryCardList) and core/v1 1.1 (adds Image, Icon, Video, AudioPlayer, Tabs, Modal, ChoicePicker, Slider, DateTimeInput), next to core/v1 1.0 and sales/v1 1.0-1.2. Surfaces get the ep-a2ui ep-theme-<id> wrapper and Markdown rendering. Needs @everpure/tokens 2.x."
+    "changes": "2.0.1: no code change. The package no longer pins its own zod for development; Almanac serves the Zod 3 API from zod 4.6.7 (GHSA-mrhx-c7xc-m3w5). 2.0.0: renders sales/v2 2.0 (self-contained: A2UI basic components plus Stepper, ChoicePicker, OptionTable, PriceSummary, StatRow, StatGrid, DataTable, Grid, Panel, Breadcrumbs, ActionBar, Dialog, Badge, Field, Slider, CheckBox, ProductHeader, ProductGrid, SummaryCardList) and core/v1 1.1 (adds Image, Icon, Video, AudioPlayer, Tabs, Modal, ChoicePicker, Slider, DateTimeInput), next to core/v1 1.0 and sales/v1 1.0-1.2. Surfaces get the ep-a2ui ep-theme-<id> wrapper and Markdown rendering. Needs @everpure/tokens 2.x."
   }
 }
