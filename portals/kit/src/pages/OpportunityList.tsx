@@ -16,7 +16,7 @@ export function OpportunityList() {
   return (
     <section>
       <h1>Opportunities</h1>
-      <table className="portal-table">
+      <div className="portal-card"><table className="portal-table">
         <thead><tr><th>Opportunity</th><th>Account</th><th>ID</th><th>Quote</th></tr></thead>
         <tbody>
           {opps.map((o) => (
@@ -30,7 +30,7 @@ export function OpportunityList() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </section>
   );
 }
