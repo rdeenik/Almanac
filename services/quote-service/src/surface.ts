@@ -65,7 +65,7 @@ function priceLines(q: Quote, p: Price, persona: Persona) {
     case "seller":
       return [...base, { label: "List price", amount: p.listTotal },
         ...(p.volumeBreakPct ? [{ label: `Volume break (${p.volumeBreakPct}%)`, value: "included", tone: "muted" }] : []),
-        { label: `Discount (${p.discountPct}%)`, amount: -(p.listTotal - p.netTotal), kind: "discount" },
+        { label: `Discount (${p.discountPct}%)`, amount: p.listTotal - p.netTotal, kind: "discount" },
         { label: "Margin", value: `${p.marginPct}%`, tone: "muted" }];
     case "partner":
       return [...base, { label: "Partner price / month", amount: p.netMonthly }];

@@ -14,6 +14,8 @@
     "platform/admin",
     "services/quote-service",
     "services/agent-service",
+    "services/tco-service",
+    "services/proposal-service",
     "portals/kit",
     "portals/partner-portal",
     "portals/seller-portal"

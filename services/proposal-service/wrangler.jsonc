@@ -1,0 +1,37 @@
+// Secrets (wrangler secret put): SERVICE_CLIENT_ID, SERVICE_CLIENT_SECRET. The proposal page shows customer prices,
+// so the service reads quotes and TCO with its own client credentials (persona customer), never the caller's.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "sales-proposal",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "services": [
+    {
+      "binding": "ALMANAC",
+      "service": "almanac-registry"
+    },
+    {
+      "binding": "QUOTE_SERVICE",
+      "service": "sales-quote"
+    },
+    {
+      "binding": "TCO_SERVICE",
+      "service": "sales-tco"
+    }
+  ],
+  "vars": {
+    "SERVICE_ID": "sales.proposal",
+    "PUBLIC_URL": "https://sales-proposal.rdeenik.workers.dev",
+    "TOKEN_ISSUER": "https://almanac-registry.rdeenik.workers.dev",
+    "TOKEN_ENDPOINT": "https://almanac-registry.rdeenik.workers.dev/oauth/token",
+    "JWKS_URL": "https://almanac-registry.rdeenik.workers.dev/.well-known/jwks.json",
+    "PLATFORM_URL": "https://almanac-registry.rdeenik.workers.dev",
+    "ENVIRONMENT": "production"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

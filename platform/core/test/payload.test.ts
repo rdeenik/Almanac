@@ -78,3 +78,25 @@ describe("sales/v2 example payloads", () => {
     }
   });
 });
+
+describe("TCO and proposal service examples", () => {
+  it("validate against sales/v2 2.0", async () => {
+    const { catalogAt } = await import("@everpure/catalogs");
+    const { createApp: tcoApp } = await import("../../../services/tco-service/src/app.js");
+    const { createApp: proposalApp } = await import("../../../services/proposal-service/src/app.js");
+    const cfg = { publicUrl: "https://x.test", tokenIssuer: "https://almanac.test" };
+    const verify = async () => ({ ok: false }) as never;
+    const apps = [
+      tcoApp({ verify, quotes: { get: async () => { throw new Error("unused"); } }, config: { ...cfg, serviceId: "sales.tco" } }),
+      proposalApp({ verify, upstreams: {} as never, config: { ...cfg, serviceId: "sales.proposal" } }),
+    ];
+    const docs = new Map([[CATALOG_IDS.salesV2, catalogAt("sales", 2, "2.0")!]]);
+    for (const app of apps) {
+      const m = await (await app.request("/.well-known/service-manifest.json")).json() as any;
+      for (const url of m.interfaces.a2ui.surfaces[0].examples) {
+        const ex = await (await app.request(new URL(url).pathname)).json() as any;
+        expect(validatePayload(ex.messages, docs).errors, url).toEqual([]);
+      }
+    }
+  });
+});

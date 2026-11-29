@@ -26,6 +26,14 @@
     {
       "binding": "SALES_AGENT",
       "service": "sales-agent"
+    },
+    {
+      "binding": "SALES_TCO",
+      "service": "sales-tco"
+    },
+    {
+      "binding": "SALES_PROPOSAL",
+      "service": "sales-proposal"
     }
   ],
   // Behind Cloudflare Access on workers.dev; preview URLs off so there is no unprotected address.

@@ -45,3 +45,8 @@ body { margin: 0; background: var(--ep-color-bg); color: var(--ep-color-text); f
   .portal-main { padding: var(--ep-space-3); }
   .portal-table th:nth-child(3), .portal-table td:nth-child(3) { display: none; }
 }
+.tco-section { margin-top: var(--ep-space-5); }
+.proposal-page { max-width: 1000px; }
+.proposal-sheet { border-radius: var(--ep-radius-lg); overflow: hidden; box-shadow: 0 8px 32px color-mix(in srgb, var(--ep-color-text) 12%, transparent); }
+.proposal-sheet > .ep-surface { padding: var(--ep-space-6); }
+.proposal-sheet > .ep-surface + .ep-surface { padding-top: 0; }

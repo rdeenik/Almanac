@@ -22,19 +22,29 @@ export const AGENT_ACTIONS = {
   "agent.createQuote": "agent:chat",
 } as const satisfies Record<string, Scope>;
 
+export const TCO_ACTIONS = {
+  "tco.open": "tco:read",
+  "tco.setCompetitor": "tco:read",
+} as const satisfies Record<string, Scope>;
+
+export const PROPOSAL_ACTIONS = {
+  "proposal.create": "proposal:write",
+  "proposal.open": "proposal:read",
+} as const satisfies Record<string, Scope>;
+
 export type QuoteAction = keyof typeof QUOTE_ACTIONS;
 export type AgentAction = keyof typeof AGENT_ACTIONS;
 
 /** Handled by the portal in the browser, never sent to a service. */
-export const PORTAL_ACTIONS = ["portal.openQuote", "portal.openOpportunities"] as const;
+export const PORTAL_ACTIONS = ["portal.openQuote", "portal.openOpportunities", "portal.openProposal"] as const;
 export type PortalOpenQuote = { quoteId: string; step: number };
 
-export const OUTCOMES = ["quote.created", "quote.submitted"] as const;
+export const OUTCOMES = ["quote.created", "quote.submitted", "proposal.created"] as const;
 export type OutcomeType = (typeof OUTCOMES)[number];
 export type Outcome = { type: OutcomeType; quoteId: string; [k: string]: unknown };
 
 /** Action prefix -> service ID. Portals route with this; `portal.*` stays in the browser. */
-export const ACTION_PREFIX_TO_SERVICE: Record<string, string> = { quote: "sales.quote", agent: "sales.agent" };
+export const ACTION_PREFIX_TO_SERVICE: Record<string, string> = { quote: "sales.quote", agent: "sales.agent", tco: "sales.tco", proposal: "sales.proposal" };
 
 export function serviceForAction(name: string): string | "portal" | null {
   const prefix = name.split(".")[0];

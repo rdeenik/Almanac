@@ -226,5 +226,6 @@ export function createApp(deps: Deps) {
 }
 
 export function publicQuote(q: Quote, persona: Persona) {
-  return { id: q.id, opportunityId: q.opportunityId, name: q.name, productId: q.productId, capacityTb: q.capacityTb, termMonths: q.termMonths, workload: q.workload, options: q.options, status: q.status, step: q.step, price: priceForPersona(price(q.capacityTb, q.termMonths, productById(q.productId).rateFactor), persona) };
+  const product = productById(q.productId);
+  return { id: q.id, opportunityId: q.opportunityId, name: q.name, productId: q.productId, product: { title: product.title, tag: product.tag, rackUnits: product.rackUnits }, capacityTb: q.capacityTb, termMonths: q.termMonths, workload: q.workload, options: q.options, status: q.status, step: q.step, price: priceForPersona(price(q.capacityTb, q.termMonths, productById(q.productId).rateFactor), persona) };
 }

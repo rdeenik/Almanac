@@ -6,6 +6,7 @@ import { bff, type Session } from "./bff.js";
 import type { PortalConfig } from "./config.js";
 import { OpportunityList } from "./pages/OpportunityList.js";
 import { QuotePage } from "./pages/QuotePage.js";
+import { ProposalPage } from "./pages/ProposalPage.js";
 import { ChatPanel } from "./chat/ChatPanel.js";
 import "./portal.css";
 
@@ -38,6 +39,7 @@ function Shell({ config }: { config: PortalConfig }) {
             <Routes>
               <Route path="/" element={<OpportunityList />} />
               <Route path="/quote/:quoteId" element={<QuotePage />} />
+              <Route path="/proposal/:quoteId" element={<ProposalPage />} />
               <Route path="*" element={<p>Not found. <Link to="/">Back to opportunities</Link></p>} />
             </Routes>
           </main>

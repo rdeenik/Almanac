@@ -1,0 +1,17 @@
+{
+  "name": "@everpure/proposal-service",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8794",
+    "deploy": "wrangler deploy",
+    "register": "tsx ../../scripts/register.ts"
+  },
+  "dependencies": {
+    "hono": "^4.13.0",
+    "@everpure/contracts": "*",
+    "@everpure/auth": "*",
+    "zod": "^3.25.76"
+  }
+}

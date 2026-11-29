@@ -30,6 +30,14 @@
     {
       "binding": "SALES_AGENT",
       "service": "sales-agent"
+    },
+    {
+      "binding": "SALES_TCO",
+      "service": "sales-tco"
+    },
+    {
+      "binding": "SALES_PROPOSAL",
+      "service": "sales-proposal"
     }
   ],
   "ratelimits": [
@@ -61,7 +69,7 @@
   "vars": {
     "PLATFORM_URL": "https://almanac-registry.rdeenik.workers.dev",
     "ENVIRONMENT": "production",
-    "SERVICE_BINDINGS": "sales-quote.rdeenik.workers.dev=SALES_QUOTE,sales-agent.rdeenik.workers.dev=SALES_AGENT"
+    "SERVICE_BINDINGS": "sales-quote.rdeenik.workers.dev=SALES_QUOTE,sales-agent.rdeenik.workers.dev=SALES_AGENT,sales-tco.rdeenik.workers.dev=SALES_TCO,sales-proposal.rdeenik.workers.dev=SALES_PROPOSAL"
   },
   "observability": {
     "enabled": true

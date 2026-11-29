@@ -20,14 +20,19 @@ async function signingJwk() {
 }
 
 export const LOCAL_CLIENTS = [
-  { id: "portal.partner", type: "app", name: "Partner portal", persona: "partner", scopes: ["quote:read", "quote:write", "agent:chat"], audiences: ["sales.quote", "sales.agent"] },
-  { id: "portal.seller", type: "app", name: "Seller portal", persona: "seller", scopes: ["quote:read", "quote:write", "agent:chat", "demo:reset"], audiences: ["sales.quote", "sales.agent"] },
+  { id: "portal.partner", type: "app", name: "Partner portal", persona: "partner", scopes: ["quote:read", "quote:write", "agent:chat", "tco:read", "proposal:read", "proposal:write"], audiences: ["sales.quote", "sales.agent", "sales.tco", "sales.proposal"] },
+  { id: "portal.seller", type: "app", name: "Seller portal", persona: "seller", scopes: ["quote:read", "quote:write", "agent:chat", "demo:reset", "tco:read", "proposal:read", "proposal:write"], audiences: ["sales.quote", "sales.agent", "sales.tco", "sales.proposal"] },
   { id: "sales.quote", type: "service", name: "Quote builder", persona: "seller", scopes: [], audiences: [] },
   { id: "sales.agent", type: "service", name: "Sales agent", persona: "seller", scopes: ["quote:read"], audiences: ["sales.quote"] },
+  { id: "sales.tco", type: "service", name: "TCO comparison", persona: "seller", scopes: [], audiences: [] },
+  // The proposal page shows customer prices: its own client has the customer persona.
+  { id: "sales.proposal", type: "service", name: "Digital proposal", persona: "customer", scopes: ["quote:read", "tco:read"], audiences: ["sales.quote", "sales.tco"] },
 ];
 const LOCAL_SERVICES = [
   { id: "sales.quote", name: "Quote builder", owner_team: "CPQ", contact: "cpq-team@example.com", host: "localhost:8791" },
   { id: "sales.agent", name: "Sales agent", owner_team: "Sales AI", contact: "sales-ai@example.com", host: "localhost:8792" },
+  { id: "sales.tco", name: "TCO comparison", owner_team: "Value Engineering", contact: "value-eng@example.com", host: "localhost:8793" },
+  { id: "sales.proposal", name: "Digital proposal", owner_team: "Sales Experience", contact: "sales-experience@example.com", host: "localhost:8794" },
 ];
 
 export async function bootstrapLocal({ root, stateDir }) {
@@ -45,6 +50,11 @@ export async function bootstrapLocal({ root, stateDir }) {
     writeFileSync(file, JSON.stringify(s, null, 2), { mode: 0o600 });
     console.log("[bootstrap] generated local signing key and local credentials in .local/ (gitignored)");
   }
+  // Clients and services added since the secrets file was made get their own credentials.
+  let added = false;
+  for (const c of LOCAL_CLIENTS) if (!s.clients[c.id]) { s.clients[c.id] = secret("app"); added = true; }
+  for (const x of LOCAL_SERVICES) if (!s.registration[x.id]) { s.registration[x.id] = secret("svc"); added = true; }
+  if (added) writeFileSync(file, JSON.stringify(s, null, 2), { mode: 0o600 });
 
   // Seed local D1 (idempotent). Hashes only.
   const now = new Date().toISOString();
@@ -55,7 +65,7 @@ export async function bootstrapLocal({ root, stateDir }) {
     rows.push(`INSERT OR IGNORE INTO credentials (id,type,subject_id,prefix,hash,created_by,created_at,expires_at) VALUES (${sq("local-reg-" + x.id)},'service_registration',${sq(x.id)},${sq(s.registration[x.id].slice(0, 8))},${sq(sha256(s.registration[x.id]))},'local-bootstrap',${sq(now)},${sq(far)});`);
   }
   for (const c of LOCAL_CLIENTS) {
-    rows.push(`INSERT OR IGNORE INTO clients (id,type,name,persona,scopes,audiences,sandbox,status,created_by,created_at) VALUES (${sq(c.id)},${sq(c.type)},${sq(c.name)},${sq(c.persona)},${sq(JSON.stringify(c.scopes))},${sq(JSON.stringify(c.audiences))},0,'active','local-bootstrap',${sq(now)});`);
+    rows.push(`INSERT INTO clients (id,type,name,persona,scopes,audiences,sandbox,status,created_by,created_at) VALUES (${sq(c.id)},${sq(c.type)},${sq(c.name)},${sq(c.persona)},${sq(JSON.stringify(c.scopes))},${sq(JSON.stringify(c.audiences))},0,'active','local-bootstrap',${sq(now)}) ON CONFLICT(id) DO UPDATE SET persona = excluded.persona, scopes = excluded.scopes, audiences = excluded.audiences;`);
     rows.push(`INSERT OR IGNORE INTO credentials (id,type,subject_id,prefix,hash,created_by,created_at,expires_at) VALUES (${sq("local-client-" + c.id)},${sq(c.type === "service" ? "service" : "app")},${sq(c.id)},${sq(s.clients[c.id].slice(0, 8))},${sq(sha256(s.clients[c.id]))},'local-bootstrap',${sq(now)},${sq(far)});`);
   }
   rows.push(`INSERT OR IGNORE INTO builders (id,name,email,status,created_by,created_at) VALUES ('dev','Local developer','dev@localhost','active','local-bootstrap',${sq(now)});`);
@@ -70,10 +80,12 @@ export async function bootstrapLocal({ root, stateDir }) {
   const svc = (id, port) => ({ ...common, PUBLIC_URL: L(port), TOKEN_ISSUER: platform, JWKS_URL: `${platform}/.well-known/jwks.json`, SERVICE_CLIENT_ID: id, SERVICE_CLIENT_SECRET: s.clients[id] });
   const portal = (id) => ({ ...common, TOKEN_ENDPOINT: `${platform}/oauth/token`, APP_CLIENT_ID: id, APP_CLIENT_SECRET: s.clients[id] });
   const vars = {
-    "platform/api": { ...common, ALMANAC_SIGNING_KEY: JSON.stringify(s.signingKey), SERVICE_BINDINGS: "localhost:8791=SALES_QUOTE,localhost:8792=SALES_AGENT" },
+    "platform/api": { ...common, ALMANAC_SIGNING_KEY: JSON.stringify(s.signingKey), SERVICE_BINDINGS: "localhost:8791=SALES_QUOTE,localhost:8792=SALES_AGENT,localhost:8793=SALES_TCO,localhost:8794=SALES_PROPOSAL" },
     "platform/admin": { ...common, DEV_ADMIN_EMAIL: "dev@localhost", ADMIN_EMAILS: "dev@localhost" },
     "services/quote-service": svc("sales.quote", 8791),
     "services/agent-service": svc("sales.agent", 8792),
+    "services/tco-service": svc("sales.tco", 8793),
+    "services/proposal-service": { ...svc("sales.proposal", 8794), TOKEN_ENDPOINT: `${platform}/oauth/token` },
     "portals/partner-portal": portal("portal.partner"),
     "portals/seller-portal": { ...portal("portal.seller"), DEV_ACCESS_EMAIL: "dev@localhost", ALLOWED_EMAILS: "dev@localhost" },
   };

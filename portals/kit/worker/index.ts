@@ -42,7 +42,7 @@ export function bffWriteGuard(req: Request): string | null {
 }
 
 /** Service ID -> service binding name. In-account services are reached by binding, never by workers.dev URL. */
-export const SERVICE_BINDINGS: Record<string, string> = { "sales.quote": "SALES_QUOTE", "sales.agent": "SALES_AGENT" };
+export const SERVICE_BINDINGS: Record<string, string> = { "sales.quote": "SALES_QUOTE", "sales.agent": "SALES_AGENT", "sales.tco": "SALES_TCO", "sales.proposal": "SALES_PROPOSAL" };
 
 type Cached = { token: string; exp: number; claims: Record<string, unknown> };
 let cache: Cached | null = null;

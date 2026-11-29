@@ -3,6 +3,8 @@ export interface Env {
   DB: D1Database;
   SALES_QUOTE?: Fetcher;
   SALES_AGENT?: Fetcher;
+  SALES_TCO?: Fetcher;
+  SALES_PROPOSAL?: Fetcher;
   RL_PUBLIC?: RateLimit;
   RL_TOKEN?: RateLimit;
   RL_WRITE?: RateLimit;

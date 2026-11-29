@@ -26,6 +26,14 @@
     {
       "binding": "SALES_AGENT",
       "service": "sales-agent"
+    },
+    {
+      "binding": "SALES_TCO",
+      "service": "sales-tco"
+    },
+    {
+      "binding": "SALES_PROPOSAL",
+      "service": "sales-proposal"
     }
   ],
   "vars": {

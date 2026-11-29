@@ -19,6 +19,8 @@ export const WORKERS = [
   { name: "almanac-admin", dir: "platform/admin", port: 8788, state: "almanac" },
   { name: "sales-quote", dir: "services/quote-service", port: 8791, state: "sales-quote" },
   { name: "sales-agent", dir: "services/agent-service", port: 8792, state: "sales-agent" },
+  { name: "sales-tco", dir: "services/tco-service", port: 8793, state: "sales-tco" },
+  { name: "sales-proposal", dir: "services/proposal-service", port: 8794, state: "sales-proposal" },
   { name: "partner-portal", dir: "portals/partner-portal", port: 8801, state: "partner-portal" },
   { name: "seller-portal", dir: "portals/seller-portal", port: 8802, state: "seller-portal" },
 ];
