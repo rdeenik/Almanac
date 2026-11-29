@@ -14,7 +14,14 @@
       "integrity": "sha512-NrZM9dKHZHm2xupfTrq+0su1swUFG1/pC7rl6FxRX4GsLVnHu7DDhGqcjfn0qsShVCQXfMkeb7jcT2aBC6x3dw==",
       "peerDependencies": {},
       "releasedAt": "2026-11-29T01:59:20.110Z"
+    },
+    "2.0.0": {
+      "tarball": "{{PLATFORM_URL}}/packages/everpure-tokens/2.0.0.tgz",
+      "sha256": "8f56d4eee68dfb4e92537845940f6027375781ad91fa743c5c5370c281e52e7c",
+      "integrity": "sha512-GMsZWye1pny7GP9kwpEJ2Aj0i/3kdQslEyWqrkRHHfdagIgqyYT3N5yMnhZCi20Dwe2VcWbzrMRpTC3nL3KoFw==",
+      "peerDependencies": {},
+      "releasedAt": "2026-11-29T22:17:56.784Z"
     }
   },
-  "latest": "1.1.0"
+  "latest": "2.0.0"
 }

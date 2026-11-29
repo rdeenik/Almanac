@@ -10,6 +10,7 @@ export const catalogId = (name: string, major: number, base: string = PLATFORM_U
 export const CATALOG_IDS = {
   core: catalogId("core", 1),
   sales: catalogId("sales", 1),
+  salesV2: catalogId("sales", 2),
 } as const;
 
 /** Parse a catalog ID (or alias) into name and major, independent of host. */

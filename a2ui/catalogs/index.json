@@ -8,6 +8,13 @@
       "frozenAt": "2026-11-26T23:58:59.056Z"
     },
     {
+      "name": "core",
+      "major": 1,
+      "version": "1.1",
+      "sha256": "12c9c53bd58aff371b068dcc6eafa1bb713e5e9824816dfc8edb44587aaea2f9",
+      "frozenAt": "2026-11-29T22:17:56.784Z"
+    },
+    {
       "name": "sales",
       "major": 1,
       "version": "1.0",
@@ -27,6 +34,13 @@
       "version": "1.2",
       "sha256": "539d01b5e9ba148a46d22cbda2a371bc1fe074eab0cc7f3a3e514f364050dacf",
       "frozenAt": "2026-11-29T01:59:20.110Z"
+    },
+    {
+      "name": "sales",
+      "major": 2,
+      "version": "2.0",
+      "sha256": "57de9efb7eaa7d86d5ceb26beabba3824ca52dae836e25f97b4df9232708b6c7",
+      "frozenAt": "2026-11-29T22:17:56.784Z"
     }
   ]
 }

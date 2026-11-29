@@ -1,0 +1,425 @@
+[
+  {
+    "title": "Embedding the TCO elements (React host)",
+    "surface": "tco.elements",
+    "source": "services/tco-service/README.md",
+    "adapted": [
+      "PriceSummary needs a total in sales 1.2; bound to /total."
+    ],
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-tco-host",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "tco_picker",
+                "tco_view"
+              ]
+            },
+            {
+              "id": "tco_picker",
+              "component": "Column",
+              "children": [
+                "tco_ptitle",
+                "tco_vendor",
+                "tco_model"
+              ]
+            },
+            {
+              "id": "tco_ptitle",
+              "component": "Text",
+              "variant": "caption",
+              "text": "Compare against (what-if, illustrative assumptions):"
+            },
+            {
+              "id": "tco_vendor",
+              "component": "ChoicePicker",
+              "label": "Competitor vendor",
+              "display": "select",
+              "options": [
+                {
+                  "label": "Legacy baseline",
+                  "value": "Legacy baseline"
+                },
+                {
+                  "label": "NetApp",
+                  "value": "NetApp"
+                }
+              ],
+              "value": {
+                "@path": "/tco/vendor"
+              },
+              "action": {
+                "event": {
+                  "name": "quote.setCompetitor",
+                  "context": {
+                    "quoteId": "Q-1042",
+                    "vendor": {
+                      "@path": "/tco/vendor"
+                    },
+                    "model": {
+                      "@path": "/tco/model"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "tco_model",
+              "component": "ChoicePicker",
+              "label": "Competitor model",
+              "display": "select",
+              "options": [
+                {
+                  "label": "AFF A400",
+                  "value": "AFF A400"
+                },
+                {
+                  "label": "AFF A900",
+                  "value": "AFF A900"
+                }
+              ],
+              "value": {
+                "@path": "/tco/model"
+              },
+              "action": {
+                "event": {
+                  "name": "quote.setCompetitor",
+                  "context": {
+                    "quoteId": "Q-1042",
+                    "vendor": {
+                      "@path": "/tco/vendor"
+                    },
+                    "model": {
+                      "@path": "/tco/model"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "tco_view",
+              "component": "Column",
+              "children": [
+                "tco_table",
+                "tco_summary"
+              ]
+            },
+            {
+              "id": "tco_table",
+              "component": "OptionTable",
+              "rows": {
+                "@path": "/tco/rows"
+              },
+              "columns": [
+                {
+                  "key": "category",
+                  "label": "5-year TCO (illustrative)"
+                },
+                {
+                  "key": "everpure",
+                  "label": "Tessera",
+                  "align": "end"
+                },
+                {
+                  "key": "legacy",
+                  "label": "Legacy array",
+                  "align": "end"
+                }
+              ]
+            },
+            {
+              "id": "tco_summary",
+              "component": "PriceSummary",
+              "lines": {
+                "@path": "/tco/lines"
+              },
+              "emphasis": "last",
+              "note": {
+                "@path": "/tco/note"
+              },
+              "total": {
+                "@path": "/total"
+              }
+            }
+          ],
+          "dataModel": {
+            "tco": {
+              "vendor": "NetApp",
+              "model": "AFF A900",
+              "rows": [
+                {
+                  "id": "acquisition",
+                  "cells": {
+                    "category": "Acquisition",
+                    "everpure": "$205,800",
+                    "legacy": "$254,800"
+                  }
+                }
+              ],
+              "lines": [
+                {
+                  "label": "Tessera, 5 years",
+                  "value": "$275,180"
+                },
+                {
+                  "label": "Legacy array, 5 years",
+                  "value": "$560,000"
+                },
+                {
+                  "label": "Estimated saving",
+                  "value": "$284,820"
+                }
+              ],
+              "note": "Illustrative estimate."
+            },
+            "total": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "ChoicePicker",
+    "surface": "tco.elements",
+    "source": "services/tco-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-choicepicker",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "ChoicePicker",
+              "label": "Connectivity",
+              "options": [
+                {
+                  "label": "ETH",
+                  "value": "ETH"
+                },
+                {
+                  "label": "FC",
+                  "value": "FC"
+                }
+              ],
+              "value": {
+                "@path": "/form/connectivity"
+              },
+              "action": {
+                "event": {
+                  "name": "quote.setConfig",
+                  "context": {
+                    "quoteId": "Q-1042",
+                    "field": "connectivity",
+                    "value": {
+                      "@path": "/form/connectivity"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "dataModel": {
+            "form": {
+              "connectivity": "ETH"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "OptionTable",
+    "surface": "tco.elements",
+    "source": "services/tco-service/README.md",
+    "adapted": [
+      "OptionTable uses selected (prototype: current)."
+    ],
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-optiontable",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "OptionTable",
+              "rows": {
+                "@path": "/rows"
+              },
+              "columns": [
+                {
+                  "key": "capacity",
+                  "label": "Capacity"
+                },
+                {
+                  "key": "net",
+                  "label": "Per month",
+                  "align": "end"
+                }
+              ],
+              "selectable": true,
+              "selected": {
+                "@path": "/current"
+              }
+            }
+          ],
+          "dataModel": {
+            "rows": [
+              {
+                "id": "200",
+                "cells": {
+                  "capacity": "200 TB",
+                  "net": "$1,960"
+                }
+              },
+              {
+                "id": "350",
+                "cells": {
+                  "capacity": "350 TB",
+                  "net": "$3,430"
+                }
+              }
+            ],
+            "current": "350"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "PriceSummary",
+    "surface": "tco.elements",
+    "source": "services/tco-service/README.md",
+    "adapted": [
+      "PriceSummary needs a total in sales 1.2; bound to /total."
+    ],
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-pricesummary",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "PriceSummary",
+              "title": "Summary",
+              "lines": {
+                "@path": "/lines"
+              },
+              "emphasis": "last",
+              "note": "Illustrative.",
+              "total": {
+                "@path": "/total"
+              }
+            }
+          ],
+          "dataModel": {
+            "lines": [
+              {
+                "label": "Capacity",
+                "value": "350 TB"
+              },
+              {
+                "label": "Total",
+                "value": "$123,480"
+              }
+            ],
+            "total": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Image",
+    "surface": "tco.elements",
+    "source": "services/tco-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-image",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Image",
+              "url": "http://localhost:8790/tco/chart.svg?capacityTb=350&termMonths=36&workload=VMware",
+              "description": "Five-year TCO. Tessera $275,180 compared with Generic legacy array $533,033.",
+              "fit": "contain",
+              "variant": "header"
+            }
+          ],
+          "dataModel": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Column",
+    "surface": "tco.elements",
+    "source": "services/tco-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-column",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "First"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Second"
+            }
+          ],
+          "dataModel": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Text",
+    "surface": "tco.elements",
+    "source": "services/tco-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-text",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Text",
+              "text": "**Quote Q-1042** is a draft"
+            }
+          ],
+          "dataModel": {}
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,1032 @@
+[
+  {
+    "title": "Breadcrumbs",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-breadcrumbs",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Breadcrumbs",
+              "items": [
+                {
+                  "label": "Opportunities",
+                  "action": {
+                    "event": {
+                      "name": "portal.openOpportunities",
+                      "context": {}
+                    }
+                  }
+                },
+                {
+                  "label": {
+                    "@path": "/view/title"
+                  }
+                }
+              ]
+            }
+          ],
+          "dataModel": {
+            "view": {
+              "title": "Quote for Northwind"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Stepper",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "adapted": [
+      "Stepper steps are { id, label } objects in sales 1.2."
+    ],
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-stepper",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stepper",
+              "steps": [
+                {
+                  "id": "catalog",
+                  "label": "Catalog"
+                },
+                {
+                  "id": "configure",
+                  "label": "Configure"
+                },
+                {
+                  "id": "quote-builder",
+                  "label": "Quote Builder"
+                }
+              ],
+              "current": {
+                "@path": "/view/step"
+              }
+            }
+          ],
+          "dataModel": {
+            "view": {
+              "step": 2
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "ActionBar",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-actionbar",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "ActionBar",
+              "actions": [
+                {
+                  "id": "exit",
+                  "label": "Exit",
+                  "align": "start",
+                  "action": {
+                    "event": {
+                      "name": "portal.openOpportunity",
+                      "context": {
+                        "opportunityId": "006-8KX2"
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "export",
+                  "label": "Export",
+                  "align": "end",
+                  "menu": [
+                    {
+                      "label": "Create proposal",
+                      "action": {
+                        "event": {
+                          "name": "proposal.create",
+                          "context": {
+                            "quoteId": "Q-1042"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "next",
+                  "label": "Next",
+                  "variant": "primary",
+                  "align": "end",
+                  "action": {
+                    "event": {
+                      "name": "quote.nextStep",
+                      "context": {
+                        "quoteId": "Q-1042"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "dataModel": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Tabs",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-tabs",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Tabs",
+              "tabs": [
+                {
+                  "title": "Product Catalog",
+                  "child": "a"
+                },
+                {
+                  "title": "Import from Sizer",
+                  "child": "b"
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "Catalog tab"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Sizer tab"
+            }
+          ],
+          "dataModel": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Field",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-field",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Field",
+              "label": "Quote Name",
+              "value": {
+                "@path": "/form/name"
+              },
+              "action": {
+                "event": {
+                  "name": "quote.setConfig",
+                  "context": {
+                    "quoteId": "Q-1042",
+                    "field": "name",
+                    "value": {
+                      "@path": "/form/name"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "dataModel": {
+            "form": {
+              "name": "Northwind refresh"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "ChoicePicker",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-choicepicker",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "ChoicePicker",
+              "label": "Connectivity",
+              "options": [
+                {
+                  "label": "ETH",
+                  "value": "ETH"
+                },
+                {
+                  "label": "FC",
+                  "value": "FC"
+                }
+              ],
+              "value": {
+                "@path": "/form/connectivity"
+              },
+              "action": {
+                "event": {
+                  "name": "quote.setConfig",
+                  "context": {
+                    "quoteId": "Q-1042",
+                    "field": "connectivity",
+                    "value": {
+                      "@path": "/form/connectivity"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "dataModel": {
+            "form": {
+              "connectivity": "ETH"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Slider",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-slider",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Slider",
+              "label": "Capacity",
+              "min": 100,
+              "max": 4200,
+              "step": 25,
+              "value": {
+                "@path": "/form/capacity"
+              },
+              "unit": "TB",
+              "showInput": true,
+              "action": {
+                "event": {
+                  "name": "quote.setCapacity",
+                  "context": {
+                    "quoteId": "Q-1042",
+                    "value": {
+                      "@path": "/form/capacity"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "dataModel": {
+            "form": {
+              "capacity": 350
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "CheckBox",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-checkbox",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "CheckBox",
+              "label": "DC",
+              "value": {
+                "@path": "/form/dcPower"
+              },
+              "action": {
+                "event": {
+                  "name": "quote.setConfig",
+                  "context": {
+                    "quoteId": "Q-1042",
+                    "field": "dcPower",
+                    "value": {
+                      "@path": "/form/dcPower"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "dataModel": {
+            "form": {
+              "dcPower": false
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "ProductGrid",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-productgrid",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "ProductGrid",
+              "items": {
+                "@path": "/items"
+              },
+              "family": {
+                "@path": "/f/family"
+              },
+              "selected": {
+                "@path": "/sel"
+              },
+              "layout": "grid",
+              "action": {
+                "event": {
+                  "name": "quote.setProduct",
+                  "context": {
+                    "quoteId": "Q-1042",
+                    "productId": {
+                      "@path": "/sel"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "dataModel": {
+            "f": {
+              "family": [
+                "TessArray"
+              ]
+            },
+            "sel": "",
+            "items": [
+              {
+                "id": "fa-c70-r4",
+                "title": "TessArray",
+                "tag": "//C70-R4",
+                "stats": [
+                  {
+                    "label": "Rack Units",
+                    "value": "3"
+                  }
+                ],
+                "range": {
+                  "label": "Usable Capacity",
+                  "lo": 100,
+                  "hi": 1075,
+                  "min": 100,
+                  "max": 4200
+                },
+                "priceLabel": "Starting Hardware Price",
+                "price": "$9,830.00",
+                "facets": {
+                  "family": "TessArray"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "ProductHeader",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-productheader",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "ProductHeader",
+              "name": "TessArray",
+              "tag": "//C70-R4",
+              "specs": {
+                "@path": "/specs"
+              },
+              "meta": {
+                "@path": "/meta"
+              }
+            }
+          ],
+          "dataModel": {
+            "specs": [
+              {
+                "label": "Rack Units",
+                "value": "3"
+              }
+            ],
+            "meta": [
+              {
+                "label": "Term",
+                "value": "36 months"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Panel",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-panel",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Panel",
+              "title": "Subscription",
+              "collapsible": true,
+              "children": [
+                "a"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "Panel content"
+            }
+          ],
+          "dataModel": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Grid",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-grid",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Grid",
+              "columns": "1fr 1fr",
+              "children": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "Left"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Right"
+            }
+          ],
+          "dataModel": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "DataTable",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-datatable",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "DataTable",
+              "columns": [
+                {
+                  "key": "no",
+                  "label": ""
+                },
+                {
+                  "key": "sku",
+                  "label": "Product Name"
+                },
+                {
+                  "key": "total",
+                  "label": "Total",
+                  "align": "end"
+                }
+              ],
+              "rows": {
+                "@path": "/rows"
+              }
+            }
+          ],
+          "dataModel": {
+            "rows": [
+              {
+                "id": "g",
+                "kind": "group",
+                "cells": {
+                  "no": "1",
+                  "sku": "FA-C70R4-CTO"
+                }
+              },
+              {
+                "id": "s1",
+                "kind": "sub",
+                "cells": {
+                  "no": "1.1",
+                  "sku": "CHASS-G2-FA-3RU",
+                  "total": "$7,556.98"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "StatGrid",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-statgrid",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "StatGrid",
+              "items": {
+                "@path": "/stats"
+              }
+            }
+          ],
+          "dataModel": {
+            "stats": [
+              {
+                "label": "List Amount",
+                "value": "$176,400.00"
+              },
+              {
+                "label": "Net Amount",
+                "value": "$123,480.00",
+                "tag": "30.00%"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Badge",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-badge",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Badge",
+              "label": {
+                "@path": "/view/status"
+              },
+              "tone": "warning"
+            }
+          ],
+          "dataModel": {
+            "view": {
+              "status": "Draft"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Dialog",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-dialog",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Dialog",
+              "label": "Documents",
+              "title": "Documents",
+              "children": [
+                "a"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "Dialog content"
+            }
+          ],
+          "dataModel": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "SummaryCardList",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-summarycardlist",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "SummaryCardList",
+              "items": {
+                "@path": "/cards"
+              },
+              "selected": "a1"
+            }
+          ],
+          "dataModel": {
+            "cards": [
+              {
+                "id": "a1",
+                "subtitle": "Appliance 1",
+                "qty": 1,
+                "price": "$41,983.20",
+                "title": "TessArray",
+                "tag": "//C70-R4",
+                "groups": [
+                  {
+                    "lines": [
+                      {
+                        "sku": "CHASS-G2-FA-3RU",
+                        "qty": 1,
+                        "price": "$7,556.98"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "OptionTable",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "adapted": [
+      "OptionTable uses selected (prototype: current)."
+    ],
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-optiontable",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "OptionTable",
+              "rows": {
+                "@path": "/rows"
+              },
+              "columns": [
+                {
+                  "key": "capacity",
+                  "label": "Capacity"
+                },
+                {
+                  "key": "net",
+                  "label": "Per month",
+                  "align": "end"
+                }
+              ],
+              "selectable": true,
+              "selected": {
+                "@path": "/current"
+              }
+            }
+          ],
+          "dataModel": {
+            "rows": [
+              {
+                "id": "200",
+                "cells": {
+                  "capacity": "200 TB",
+                  "net": "$1,960"
+                }
+              },
+              {
+                "id": "350",
+                "cells": {
+                  "capacity": "350 TB",
+                  "net": "$3,430"
+                }
+              }
+            ],
+            "current": "350"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "PriceSummary",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "adapted": [
+      "PriceSummary needs a total in sales 1.2; bound to /total."
+    ],
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-pricesummary",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "PriceSummary",
+              "title": "Summary",
+              "lines": {
+                "@path": "/lines"
+              },
+              "emphasis": "last",
+              "note": "Illustrative.",
+              "total": {
+                "@path": "/total"
+              }
+            }
+          ],
+          "dataModel": {
+            "lines": [
+              {
+                "label": "Capacity",
+                "value": "350 TB"
+              },
+              {
+                "label": "Total",
+                "value": "$123,480"
+              }
+            ],
+            "total": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Image",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-image",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Image",
+              "url": "http://localhost:8790/tco/chart.svg?capacityTb=350&termMonths=36&workload=VMware",
+              "description": "Five-year TCO. Tessera $275,180 compared with Generic legacy array $533,033.",
+              "fit": "contain",
+              "variant": "header"
+            }
+          ],
+          "dataModel": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Button",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-button",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "go"
+              ]
+            },
+            {
+              "id": "go",
+              "component": "Button",
+              "child": "go_t",
+              "variant": "primary",
+              "action": {
+                "event": {
+                  "name": "quote.nextStep",
+                  "context": {
+                    "quoteId": "Q-1042",
+                    "step": {
+                      "@path": "/view/step"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "go_t",
+              "component": "Text",
+              "text": "Next"
+            }
+          ],
+          "dataModel": {
+            "view": {
+              "step": 1
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Column",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-column",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Column",
+              "children": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "First"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Second"
+            }
+          ],
+          "dataModel": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Row",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-row",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Row",
+              "children": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "a",
+              "component": "Text",
+              "text": "Left"
+            },
+            {
+              "id": "b",
+              "component": "Text",
+              "text": "Right"
+            }
+          ],
+          "dataModel": {}
+        }
+      }
+    ]
+  },
+  {
+    "title": "Text",
+    "surface": "quote.flow",
+    "source": "services/quote-service/README.md",
+    "messages": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "demo-text",
+          "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
+          "components": [
+            {
+              "id": "root",
+              "component": "Text",
+              "text": "**Quote Q-1042** is a draft"
+            }
+          ],
+          "dataModel": {}
+        }
+      }
+    ]
+  }
+]

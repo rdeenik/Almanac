@@ -42,7 +42,29 @@
         "protocolVersion": "1.0"
       },
       "releasedAt": "2026-11-29T01:59:20.110Z"
+    },
+    "2.0.0": {
+      "tarball": "{{PLATFORM_URL}}/packages/everpure-a2ui-react/2.0.0.tgz",
+      "sha256": "ebf698bee26275a0043387b5feaded0b5b65f6a795e3ecc84fa8557dd5c2c7fd",
+      "integrity": "sha512-ckUQl5Fij59bPRGrlB0p8j62JE6eZYHKxXlssmdKXJ/I3BS6MOidJol6mcRDTLFUpcD5K9qlktJulyNqtMmhpA==",
+      "peerDependencies": {
+        "@a2ui/react": "^0.16.1",
+        "@a2ui/web_core": "^0.16.1",
+        "@everpure/tokens": "^2.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0",
+        "zod": "^3.25.76"
+      },
+      "a2ui": {
+        "catalogs": {
+          "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/core/v1/catalog.json": "1.1",
+          "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/sales/v1/catalog.json": "1.2",
+          "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/sales/v2/catalog.json": "2.0"
+        },
+        "protocolVersion": "1.0"
+      },
+      "releasedAt": "2026-11-29T22:17:56.784Z"
     }
   },
-  "latest": "1.1.0"
+  "latest": "2.0.0"
 }

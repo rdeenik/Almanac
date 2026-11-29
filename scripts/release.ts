@@ -33,6 +33,8 @@ const CATALOG_SOURCES = [
   { name: "sales", major: 1, file: "packages/catalogs/catalogs/sales/v1/1.0.json" },
   { name: "sales", major: 1, file: "packages/catalogs/catalogs/sales/v1/1.1.json" },
   { name: "sales", major: 1, file: "packages/catalogs/catalogs/sales/v1/1.2.json" },
+  { name: "core", major: 1, file: "packages/catalogs/catalogs/core/v1/1.1.json" },
+  { name: "sales", major: 2, file: "packages/catalogs/catalogs/sales/v2/2.0.json" },
 ];
 
 type Write = { path: string; content: Buffer | string; why: string };

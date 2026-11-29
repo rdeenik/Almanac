@@ -1,8 +1,8 @@
 {
   "name": "@everpure/a2ui-react",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Everpure A2UI React renderer: createRenderer, catalog components, UnknownComponent fallback.",
+  "description": "A2UI React renderer: createRenderer, catalog components (core/v1, sales/v1 and sales/v2), UnknownComponent fallback.",
   "files": [
     "dist"
   ],
@@ -21,7 +21,7 @@
   "peerDependencies": {
     "@a2ui/react": "^0.16.1",
     "@a2ui/web_core": "^0.16.1",
-    "@everpure/tokens": "^1.0.0",
+    "@everpure/tokens": "^2.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
     "zod": "^3.25.76"
@@ -37,6 +37,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "esbuild": "^0.25.12",
+    "happy-dom": "^20.14.6",
     "jsdom": "^26.1.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -45,9 +46,16 @@
   "license": "UNLICENSED",
   "a2ui": {
     "catalogs": {
-      "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/core/v1/catalog.json": "1.0",
-      "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/sales/v1/catalog.json": "1.2"
+      "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/core/v1/catalog.json": "1.1",
+      "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/sales/v1/catalog.json": "1.2",
+      "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/sales/v2/catalog.json": "2.0"
     },
     "protocolVersion": "1.0"
+  },
+  "dependencies": {
+    "@a2ui/markdown-it": "0.2.4"
+  },
+  "everpure": {
+    "changes": "2.0.0: renders sales/v2 2.0 (self-contained: A2UI basic components plus Stepper, ChoicePicker, OptionTable, PriceSummary, StatRow, StatGrid, DataTable, Grid, Panel, Breadcrumbs, ActionBar, Dialog, Badge, Field, Slider, CheckBox, ProductHeader, ProductGrid, SummaryCardList) and core/v1 1.1 (adds Image, Icon, Video, AudioPlayer, Tabs, Modal, ChoicePicker, Slider, DateTimeInput), next to core/v1 1.0 and sales/v1 1.0-1.2. Surfaces get the ep-a2ui ep-theme-<id> wrapper and Markdown rendering. Needs @everpure/tokens 2.x."
   }
 }

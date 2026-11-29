@@ -60,3 +60,20 @@ describe("validate payload", () => {
     expect(errors.join("\n")).toMatch(/not an Almanac catalog/);
   });
 });
+
+describe("sales/v2 example payloads", () => {
+  it("every reference example validates against the sales/v2 2.0 contract", async () => {
+    const { catalogAt } = await import("@everpure/catalogs");
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const doc = catalogAt("sales", 2, "2.0")!;
+    const docs = new Map([[CATALOG_IDS.salesV2, doc]]);
+    for (const svc of ["quote", "quote-agent", "tco", "proposal"]) {
+      const sets = JSON.parse(readFileSync(resolve(process.cwd(), `packages/catalogs/examples/${svc}/examples.json`), "utf8").replaceAll("{{PLATFORM_URL}}", CATALOG_IDS.core.replace(/\/a2ui\/catalogs\/.*$/, "")));
+      for (const set of sets) {
+        const r = validatePayload(set.messages, docs);
+        expect(r.errors, `${svc} "${set.title}"`).toEqual([]);
+      }
+    }
+  });
+});

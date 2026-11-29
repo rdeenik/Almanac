@@ -1,11 +1,14 @@
 import { useEffect, useState, type FC } from "react";
 import { MessageProcessor, Catalog, type SurfaceModel, type ActionPayload } from "@a2ui/web_core";
-import { A2uiSurface, type ReactCatalogComponent } from "@a2ui/react";
+import { A2uiSurface, MarkdownContext, type ReactCatalogComponent } from "@a2ui/react";
+import { renderMarkdown } from "@a2ui/markdown-it";
 import type { A2uiServerMessage, A2uiComponent, A2uiResponse } from "@everpure/contracts";
-import { componentsFor, COVERAGE, IMPLEMENTED } from "./coverage.js";
+import { catalogFor, COVERAGE, IMPLEMENTED } from "./coverage.js";
+import { injectEverpureStyles } from "./v2/styles.js";
 import { UnknownComponent, INTERNAL_CATALOG_ID } from "./components/unknown.js";
 
-export type Theme = "helix" | "command-center" | "pure1" | (string & {});
+export type Theme = "helix" | "command-center" | "pure1" | "proposal" | (string & {});
+export const THEMES = ["helix", "command-center", "pure1", "proposal"] as const;
 export type ActionEvent = Pick<ActionPayload, "name" | "surfaceId" | "sourceComponentId" | "timestamp" | "context">;
 export type ActionResult = A2uiResponse | A2uiServerMessage[] | void;
 
@@ -65,11 +68,12 @@ export function createRenderer(opts: RendererOptions): EverpureRenderer {
   const wanted = opts.catalogs?.map((c) => ({ id: aliases[c.id] ?? c.id, version: c.version })) ?? Object.keys(IMPLEMENTED).map((id) => ({ id, version: undefined }));
   const catalogs: Catalog<ReactCatalogComponent>[] = [];
   const known = new Map<string, Set<string>>();
+  injectEverpureStyles();
   for (const w of wanted) {
-    const comps = componentsFor(w.id, w.version);
-    if (!comps) continue;
-    catalogs.push(new Catalog(w.id, "1.0", comps));
-    known.set(w.id, new Set(comps.map((c) => c.name)));
+    const catalog = catalogFor(w.id, w.version);
+    if (!catalog) continue;
+    catalogs.push(catalog);
+    known.set(w.id, new Set(catalog.components.keys()));
   }
   catalogs.push(new Catalog(INTERNAL_CATALOG_ID, "1.0", [UnknownComponent]));
   known.set(INTERNAL_CATALOG_ID, new Set(["UnknownComponent"]));
@@ -100,8 +104,8 @@ export function createRenderer(opts: RendererOptions): EverpureRenderer {
   const Surface: FC<{ surfaceId: string; className?: string }> = ({ surfaceId, className }) => {
     const surface = useSurface(processor, surfaceId);
     return (
-      <div className={["ep-surface", className].filter(Boolean).join(" ")} data-ep-theme={opts.theme} data-surface-id={surfaceId}>
-        {surface ? <A2uiSurface surface={surface} /> : null}
+      <div className={["ep-surface", "ep-a2ui", `ep-theme-${opts.theme}`, className].filter(Boolean).join(" ")} data-ep-theme={opts.theme} data-surface-id={surfaceId}>
+        <MarkdownContext.Provider value={renderMarkdown}>{surface ? <A2uiSurface surface={surface} /> : null}</MarkdownContext.Provider>
       </div>
     );
   };

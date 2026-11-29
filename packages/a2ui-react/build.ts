@@ -20,7 +20,7 @@ await build({
   platform: "browser",
   target: "es2022",
   jsx: "automatic",
-  external: ["react", "react-dom", "react/jsx-runtime", "@a2ui/react", "@a2ui/web_core", "@a2ui/web_core/*", "zod", "@everpure/tokens"],
+  external: ["react", "react-dom", "react/jsx-runtime", "@a2ui/react", "@a2ui/web_core", "@a2ui/web_core/*", "@a2ui/markdown-it", "zod", "@everpure/tokens"],
   define: { __RENDERER_VERSION__: JSON.stringify(pkg.version) },
   logLevel: "warning",
 });

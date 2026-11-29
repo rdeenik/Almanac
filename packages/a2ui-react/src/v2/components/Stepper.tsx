@@ -1,0 +1,33 @@
+import { createComponentImplementation } from "@a2ui/react";
+import { StepperApi } from "../apis";
+
+export const Stepper = createComponentImplementation(StepperApi, ({ props }) => {
+  const current = Number(props.current ?? 0);
+  const steps = props.steps ?? [];
+  return (
+    <ol className="ep2-stepper" aria-label="Progress" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      {steps.map((step, i) => {
+        const state = i < current ? "done" : i === current ? "current" : "upcoming";
+        const clickable = state === "done" && typeof props.action === "function";
+        return (
+          <li key={step.id} style={{ flex: 1, minWidth: 0 }}>
+            <button
+              type="button"
+              className="ep2-step"
+              data-state={state}
+              data-clickable={clickable}
+              disabled={!clickable}
+              aria-current={state === "current" ? "step" : undefined}
+              onClick={() => clickable && props.action?.()}
+            >
+              <span className="ep2-step-bar" />
+              <span className="ep2-step-num">Step {i + 1}</span>
+              <span className="ep2-step-label">{step.label}</span>
+              {step.description ? <span className="ep2-step-desc">{step.description}</span> : null}
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+});

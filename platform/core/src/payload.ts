@@ -55,9 +55,12 @@ export function validatePayload(messages: unknown, docs: Map<string, CatalogDoc>
     if (!v) {
       v = new Validator({ allOf: [{ $ref: `${COMMON_ID}#/$defs/ComponentCommon` }, { $ref: `${String(doc.$id)}#/components/${type}` }], unevaluatedProperties: false } as never, "2020-12", false);
       v.addSchema(commonTypes as never, COMMON_ID);
-      // common_types refers to catalog.json#/$defs/anyFunction for function calls. These catalogs define no
-      // functions, so the stub accepts none.
-      v.addSchema({ $id: "https://a2ui.org/specification/v1_0/catalog.json", $defs: { anyFunction: { not: {} }, anyComponent: {} } } as never);
+      // common_types refers to catalog.json#/$defs/anyFunction for function calls. Point it at this catalog's
+      // functions (sales/v2 defines formatString, formatCurrency, ...); catalogs without functions accept none.
+      // The function schemas are inlined: the validator only resolves pointers into the keywords it knows.
+      const fns = doc.functions && !Array.isArray(doc.functions) ? Object.values(doc.functions) : [];
+      const anyFunction = fns.length ? { oneOf: fns } : { not: {} };
+      v.addSchema({ $id: "https://a2ui.org/specification/v1_0/catalog.json", $defs: { anyFunction, anyComponent: {} } } as never);
       for (const d of docs.values()) v.addSchema(d as never, String(d.$id));
       validators.set(key, v);
     }

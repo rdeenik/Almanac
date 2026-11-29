@@ -2,6 +2,8 @@ import core10 from "../catalogs/core/v1/1.0.json" with { type: "json" };
 import sales10 from "../catalogs/sales/v1/1.0.json" with { type: "json" };
 import sales11 from "../catalogs/sales/v1/1.1.json" with { type: "json" };
 import sales12 from "../catalogs/sales/v1/1.2.json" with { type: "json" };
+import core11 from "../catalogs/core/v1/1.1.json" with { type: "json" };
+import salesV2_20 from "../catalogs/sales/v2/2.0.json" with { type: "json" };
 import { PLATFORM_URL, PLATFORM_URL_TOKEN } from "@everpure/contracts";
 
 export type CatalogDoc = {
@@ -30,6 +32,8 @@ export const CATALOG_SOURCES: { name: string; major: number; version: string; do
   { name: "sales", major: 1, version: "1.0", doc: sales10 as unknown as CatalogDoc },
   { name: "sales", major: 1, version: "1.1", doc: sales11 as unknown as CatalogDoc },
   { name: "sales", major: 1, version: "1.2", doc: sales12 as unknown as CatalogDoc },
+  { name: "core", major: 1, version: "1.1", doc: core11 as unknown as CatalogDoc },
+  { name: "sales", major: 2, version: "2.0", doc: salesV2_20 as unknown as CatalogDoc },
 ];
 
 /** Replace the `{{PLATFORM_URL}}` token. */
@@ -63,8 +67,9 @@ export function catalogAt(name: string, major: number, version: string, platform
 export function componentShape(doc: CatalogDoc) {
   return Object.fromEntries(
     Object.entries(doc.components).map(([name, def]) => {
-      const body = def.allOf?.[def.allOf.length - 1];
-      const props = Object.keys(body?.properties ?? {}).filter((p) => p !== "component").sort();
+      // A component is either { allOf: [common, ..., { properties }] } or a flat { properties } object.
+      const body = def.allOf ? [...def.allOf].reverse().find((x) => x.properties) : (def as { properties?: Record<string, unknown>; required?: string[] });
+      const props = Object.keys(body?.properties ?? {}).filter((p) => p !== "component" && p !== "@checks").sort();
       return [name, { props, required: (body?.required ?? []).filter((p) => p !== "component").sort(), allowedChildren: def.allowedChildren ?? null }];
     }),
   );

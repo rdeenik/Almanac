@@ -110,21 +110,32 @@ describe("resolve", () => {
     await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
     const r: any = await resolve({ services: [{ id: "sales.quote" }], theme: "pure1" }, { store, frozen: deps.frozen, linkBase: "https://almanac.test" });
     expect(r.ok).toBe(true);
-    expect(r.packages["@everpure/a2ui-react"].tarball).toBe("https://almanac.test/packages/everpure-a2ui-react/1.1.0.tgz");
-    expect(r.install).toContain("https://almanac.test/packages/everpure-tokens/1.1.0.tgz");
+    expect(r.packages["@everpure/a2ui-react"].tarball).toBe("https://almanac.test/packages/everpure-a2ui-react/2.0.0.tgz");
+    expect(r.install).toContain("https://almanac.test/packages/everpure-tokens/2.0.0.tgz");
     expect(r.catalogs).toEqual([{ id: CATALOG_IDS.core, version: "1.0" }, { id: CATALOG_IDS.sales, version: "1.2" }]);
     expect(r.auth.tokenEndpoint).toBe(`${ISS}/oauth/token`);
     expect(r.rendererSetup).toContain(`theme: "pure1"`);
   });
 
-  it("returns a readable conflict for two services needing different catalog majors", async () => {
+  it("resolves services on sales/v1 and sales/v2 to the one renderer that draws both majors", async () => {
     const fixtures = JSON.parse(readFileSync(resolvePath(__dirname, "fixtures/conflict.json"), "utf8").split("{{PLATFORM_URL}}").join(PLATFORM_URL));
+    await reg.createService({ id: "sales.proposal", name: "Proposal", domain: "sales", owner_team: "x", contact_email: "x@example.com", allowed_host: "sales-proposal.test" }, "admin");
+    for (const f of fixtures) await store.insertVersion({ service_id: f.id, version: f.version, manifest: JSON.stringify(f), manifest_sha256: f.version, status: "active", replacement: null, validation_report: "{}" });
+    const r: any = await resolve({ services: [{ id: "sales.quote" }, { id: "sales.proposal" }] }, { store, frozen: deps.frozen, linkBase: "https://almanac.test" });
+    expect(r.ok).toBe(true);
+    expect(r.packages["@everpure/a2ui-react"].version).toBe("2.0.0");
+  });
+
+  it("returns a readable conflict for two services needing different catalog majors", async () => {
+    // A major no published renderer implements (sales/v3) next to sales/v1.
+    const fixtures = JSON.parse(readFileSync(resolvePath(__dirname, "fixtures/conflict.json"), "utf8").split("{{PLATFORM_URL}}").join(PLATFORM_URL)
+      .replace('sales/v2/catalog.json", "minVersion": "2.0"', 'sales/v3/catalog.json", "minVersion": "3.0"').replace("on sales/v2", "on sales/v3"));
     await reg.createService({ id: "sales.proposal", name: "Proposal", domain: "sales", owner_team: "x", contact_email: "x@example.com", allowed_host: "sales-proposal.test" }, "admin");
     for (const f of fixtures) await store.insertVersion({ service_id: f.id, version: f.version, manifest: JSON.stringify(f), manifest_sha256: f.version, status: "active", replacement: null, validation_report: "{}" });
     const r: any = await resolve({ services: [{ id: "sales.quote" }, { id: "sales.proposal" }] }, { store, frozen: deps.frozen, linkBase: "https://almanac.test" });
     expect(r.ok).toBe(false);
     expect(r.error).toBe("conflict");
-    expect(r.message).toBe("sales.quote 3.0.0 needs sales/v2, but sales.proposal 1.4.0 only supports sales/v1. No @everpure/a2ui-react version renders both majors.");
+    expect(r.message).toMatch(/sales\.quote 3\.0\.0 needs sales\/v3/);
     expect(r.options).toContain("Pin sales.quote to 2.3.0, which uses sales/v1.");
   });
 });
