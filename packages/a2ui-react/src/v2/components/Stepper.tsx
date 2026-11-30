@@ -20,10 +20,12 @@ export const Stepper = createComponentImplementation(StepperApi, ({ props }) => 
               aria-current={state === "current" ? "step" : undefined}
               onClick={() => clickable && props.action?.()}
             >
-              <span className="ep2-step-bar" />
-              <span className="ep2-step-num">Step {i + 1}</span>
-              <span className="ep2-step-label">{step.label}</span>
-              {step.description ? <span className="ep2-step-desc">{step.description}</span> : null}
+              <span className="ep2-step-dot" aria-hidden="true">{state === "done" ? "✓" : i + 1}</span>
+              <span className="ep2-step-text">
+                <span className="ep2-step-num">Step {i + 1}</span>
+                <span className="ep2-step-label">{step.label}</span>
+                {step.description ? <span className="ep2-step-desc">{step.description}</span> : null}
+              </span>
             </button>
           </li>
         );

@@ -16,6 +16,8 @@ export function QuotePage({ backTo, backLabel }: { backTo?: string; backLabel?: 
   const step = params.get("step");
   const { config, onPortalAction, reloadKey, reload } = usePortal();
   const actionRef = useRef(onPortalAction);
+  const reloadRef = useRef(reload);
+  reloadRef.current = reload;
   actionRef.current = onPortalAction;
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<ReactNode>(null);
@@ -36,7 +38,12 @@ export function QuotePage({ backTo, backLabel }: { backTo?: string; backLabel?: 
       }
     },
     onOutcome: (o) => {
-      if (o.type === "quote.submitted") { setNotice(`Quote ${o.quoteId} submitted for approval.`); reload(); }
+      if (o.type === "quote.submitted") {
+        setNotice(`Quote ${o.quoteId} submitted for approval.`);
+        reload();
+        // The demo approves automatically after 2 seconds: reload the quote a little later to show it.
+        setTimeout(() => reloadRef.current(), 2500);
+      }
       if (o.type === "proposal.created") { setNotice(<>Proposal ready for {String(o.quoteId)}. <Link to={`/proposal/${encodeURIComponent(String(o.quoteId))}`}>Open proposal</Link></>); reload(); }
     },
     onError: (e) => console.warn("A2UI renderer reported a problem", e),
@@ -50,9 +57,9 @@ export function QuotePage({ backTo, backLabel }: { backTo?: string; backLabel?: 
 
   useEffect(() => {
     setError(null);
-    // Step in the URL is 1-based (portal.openQuote step 3 = the Quote Builder).
+    // Steps are 1-based in the URL and in the quote service (portal.openQuote step 3 = the Quote Builder).
     const context: Record<string, unknown> = { quoteId };
-    if (step) context.step = Math.max(0, Number(step) - 1);
+    if (step && /^[1-3]$/.test(step)) context.step = Number(step);
     bff.a2ui("sales.quote", action("quote.open", `quote-${quoteId}`, context))
       .then((r) => { renderer.process(r); refreshTco.current(); }, (e) => setError(e.message));
   }, [renderer, quoteId, step]);

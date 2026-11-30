@@ -4,13 +4,14 @@ import { bodyLimit } from "hono/body-limit";
 /** 64 KB. */
 export const MAX_BODY_BYTES = 64 * 1024;
 import { z } from "zod";
-import { A2uiRequest, QUOTE_ACTIONS, QuoteId, OpportunityId, CAPACITIES_TB, TERMS_MONTHS, WORKLOADS, DEMO_OPPORTUNITIES, type AccessTokenClaims, type QuoteAction, type Persona } from "@everpure/contracts";
+import { A2uiRequest, QUOTE_ACTIONS, QuoteId, OpportunityId, CAPACITIES_TB, TERMS_MONTHS, WORKLOADS, fieldByKey, fieldByQuoteKey, parseFieldValue, type AccessTokenClaims, type QuoteAction, type Persona } from "@everpure/contracts";
 import type { VerifyResult } from "@everpure/auth";
 import { wwwAuthenticate, scopesOf } from "@everpure/auth";
 import { price, priceForPersona } from "./pricing.js";
-import { seedQuote, quoteNameFor, type Quote, type QuoteStore } from "./store.js";
-import { openMessages, updateMessages, surfaceId } from "./surface.js";
-import { PRODUCTS, productById, validCapacity, DEFAULT_PRODUCT } from "./products.js";
+import { seedQuote, quoteNameFor, normalize, expiresFrom, type Quote, type QuoteStore } from "./store.js";
+import { openMessages, stepMessages, dataMessages, surfaceId, clampStep } from "./surface.js";
+import { breakdownOf, personaTotal, type ViewCtx } from "./views.js";
+import { PRODUCTS, productById, productFor, validCapacity, DEFAULT_PRODUCT } from "./products.js";
 import { manifest, EXAMPLE_NAMES, type ServiceConfig } from "./manifest.js";
 import { openapi } from "./openapi.js";
 import { serviceVersion } from "./version.js";
@@ -30,18 +31,18 @@ const AUTO_APPROVE_MS = 2000;
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v);
 const toInt = (v: unknown) => Number(one(v));
 const Capacity = z.preprocess(toInt, z.number().refine((n) => (CAPACITIES_TB as readonly number[]).includes(n), "capacity must be one of 100, 200, 350, 500, 750, 1000"));
-/** Any 25 TB step within the quote's product range (the Slider and the option table). */
-const capacityFor = (productId: string) => z.preprocess(toInt, z.number().refine((n) => validCapacity(productById(productId), n), () => { const p = productById(productId); return { message: `capacity must be a multiple of 25 TB between ${p.min} and ${p.max} for ${p.title} ${p.tag}` }; }));
 const ProductId = z.preprocess(one, z.enum(PRODUCTS.map((p) => p.id) as [string, ...string[]]));
-const Config = z.discriminatedUnion("field", [
-  z.object({ field: z.literal("name"), value: z.preprocess(one, z.string().trim().min(1).max(80)) }),
-  z.object({ field: z.literal("connectivity"), value: z.preprocess(one, z.enum(["ETH", "FC"])) }),
-  z.object({ field: z.literal("dcPower"), value: z.preprocess(one, z.boolean()) }),
-]);
 const Term = z.preprocess(toInt, z.number().refine((n) => (TERMS_MONTHS as readonly number[]).includes(n), "term must be 12, 36 or 60"));
 const Workload = z.preprocess(one, z.enum(WORKLOADS.map((w) => w.value) as [string, ...string[]]));
 const Options = z.array(z.preprocess(toInt, z.number().refine((n) => (CAPACITIES_TB as readonly number[]).includes(n)))).min(1).max(6);
-const Step = z.preprocess(toInt, z.number().int().min(0).max(2));
+/** 1-based (1 Catalog, 2 Configure, 3 Quote Builder). */
+const Step = z.preprocess(toInt, z.number().int().min(1).max(3));
+/** Before 2.2 surfaces sent a 0-based `fromStep`. */
+const LegacyStep = z.preprocess(toInt, z.number().int().min(0).max(2));
+const Name = z.preprocess(one, z.string().trim().min(1).max(80));
+const DateOnly = z.preprocess(one, z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "expected a date, YYYY-MM-DD").refine((d) => !Number.isNaN(Date.parse(d)), "not a date"));
+/** Fields quote.setConfig may change, beyond name and expiry: the shared registry's setConfig fields. */
+const CONFIG_FIELDS = new Set(["capacityUnit", "connectivity", "dcPower", "subscriptionLevel", "siteType", "supportTier", "provider", "supportMode", "deliveryOwner", "deliveryModel", "installService", "billingFrequency"]);
 
 export function createApp(deps: Deps) {
   const now = deps.now ?? Date.now;
@@ -80,7 +81,8 @@ export function createApp(deps: Deps) {
     return q;
   }
   const save = async (q: Quote) => { q.updatedAt = new Date(now()).toISOString(); await deps.store.put(q); };
-  const opts = (persona: Persona, viewStep?: number, canWrite = true) => ({ persona, powerSpace: deps.config.powerSpace, viewStep, canWrite });
+  const ctx = (q: Quote, persona: Persona, step: number, canWrite: boolean, notice = ""): ViewCtx =>
+    ({ q, persona, step: clampStep(step), powerSpace: deps.config.powerSpace, canWrite, notice });
 
   // ---------- public ----------
   app.get("/health", (c) => c.json({ ok: true, version: serviceVersion(deps.config.powerSpace) }));
@@ -90,14 +92,14 @@ export function createApp(deps: Deps) {
     const name = c.req.param("name").replace(/\.json$/, "");
     if (!EXAMPLE_NAMES.includes(name)) return c.json({ error: "not_found" }, 404);
     const [, step, persona] = /step(\d)-(\w+)$/.exec(name)!;
-    const q = { ...seedQuote("2026-01-01T00:00:00.000Z"), step: Number(step) - 1 };
+    const q = { ...seedQuote("2026-01-01T00:00:00.000Z"), step: Number(step) };
     const m = manifest(deps.config);
     return c.json({
       name,
-      description: `Quote flow, step ${step} (${["catalog", "configure", "quote builder"][Number(step) - 1]}), as the ${persona} persona sees it. Generated from the service's real rendering code.`,
+      description: `Quote flow, step ${step} (${["catalog", "configure", "quote builder"][Number(step) - 1]}), as the ${persona} persona sees it with quote:read and quote:write. Generated from the service's real rendering code.`,
       persona,
       catalogs: m.interfaces.a2ui.catalogs.map((x) => `${x.id}@${x.minVersion}`),
-      messages: openMessages(q, opts(persona as Persona)),
+      messages: openMessages(ctx(q, persona as Persona, Number(step), true)),
     });
   });
 
@@ -118,80 +120,104 @@ export function createApp(deps: Deps) {
     const quoteId = QuoteId.parse(context.quoteId);
     const q = await load(quoteId);
     const action = name as QuoteAction;
+    // The step the user is on: 1-based `step`, or a 0-based `fromStep` from a surface rendered before 2.2.
+    const here = context.step !== undefined ? Step.parse(context.step) : context.fromStep !== undefined ? LegacyStep.parse(context.fromStep) + 1 : q.step;
 
     if (action === "quote.open") {
-      const step = context.step === undefined ? undefined : Step.parse(context.step);
-      // A writer opening at a step (a link such as "Open quote" at step 2) moves the quote there, like Next and
-      // Back do, so the edits that follow re-render on the step they were made on. Readers change nothing.
-      if (step !== undefined && canWrite && q.status === "draft" && q.step !== step) {
-        q.step = step;
-        await save(q);
-      }
-      return c.json({ messages: openMessages(q, opts(persona, step, canWrite)) });
+      const step = context.step === undefined ? q.step : Step.parse(context.step);
+      // A writer opening at a step (a link such as "Open quote" at step 3) moves the quote there, like Next and
+      // Back do. Readers change nothing.
+      if (canWrite && q.status === "draft" && q.step !== step) { q.step = step; await save(q); }
+      return c.json({ messages: openMessages(ctx(q, persona, step, canWrite)) });
     }
     if (action === "quote.nextStep" || action === "quote.prevStep") {
-      const from = context.fromStep === undefined ? q.step : Step.parse(context.fromStep);
-      const to = Math.min(2, Math.max(0, from + (action === "quote.nextStep" ? 1 : -1)));
+      const to = clampStep(here + (action === "quote.nextStep" ? 1 : -1));
       // Readers move through the steps without changing the stored quote.
-      if (!canWrite) return c.json({ messages: updateMessages(q, opts(persona, to, false)) });
-      q.step = to;
-      await save(q);
-      return c.json({ messages: updateMessages(q, opts(persona)) });
+      if (canWrite && q.status === "draft" && q.step !== to) { q.step = to; await save(q); }
+      return c.json({ messages: stepMessages(ctx(q, persona, to, canWrite)) });
+    }
+    if (action === "quote.save") {
+      return c.json({ messages: dataMessages(ctx(q, persona, here, canWrite, q.status === "draft" ? `Saved ${q.id}.` : `${q.id} is ${q.status}; nothing to save.`)) });
     }
     if (q.status !== "draft") throw new HttpError(409, "quote_locked", `Quote ${q.id} is ${q.status === "pending" ? "submitted for approval" : "approved"}. Edits are closed.`);
     const outcomes: { type: string; [k: string]: unknown }[] = [];
+    let notice = "";
+    let resetForm = false;
     switch (action) {
       case "quote.setCapacity": {
-        q.capacityTb = capacityFor(q.productId).parse(context.capacityTb);
-        if (!q.options.includes(q.capacityTb)) q.options = [...q.options, q.capacityTb].sort((a, b) => a - b).slice(-6);
+        const n = parseFieldValue(fieldByKey("capacity"), context.capacityTb ?? context.value);
+        if (typeof n !== "number") throw new HttpError(400, "invalid_request", "capacity must be a multiple of 25 TB between 100 and 4200");
+        q.capacityTb = n;
+        // A capacity outside the product's range moves the quote to a product that fits.
+        if (!validCapacity(productById(q.productId), n)) {
+          const fit = productFor(n);
+          q.productId = fit.id;
+          notice = `Switched to ${fit.title} ${fit.tag} to fit ${n} TB.`;
+          resetForm = true;
+        }
+        if (!q.options.includes(n)) q.options = [...q.options, n].sort((a, b) => a - b).slice(-6);
         break;
       }
-      case "quote.setTerm": q.termMonths = Term.parse(context.termMonths); break;
-      case "quote.setWorkload": q.workload = Workload.parse(context.workload); break;
-      case "quote.setOptions": q.options = [...new Set(Options.parse(context.options))].sort((a, b) => a - b); break;
+      case "quote.setTerm": q.termMonths = Term.parse(context.termMonths ?? context.value) as number; break;
+      case "quote.setWorkload": q.workload = Workload.parse(context.workload ?? context.value); break;
+      case "quote.setOptions": q.options = [...new Set(Options.parse(context.options) as number[])].sort((a, b) => a - b); break;
       case "quote.setProduct": {
         q.productId = ProductId.parse(context.productId);
         // Keep the capacity inside the new product's range.
         const p = productById(q.productId);
-        if (!validCapacity(p, q.capacityTb)) q.capacityTb = Math.min(p.max, Math.max(p.min, Math.round(q.capacityTb / 25) * 25));
-        q.options = q.options.filter((o) => validCapacity(p, o));
-        if (!q.options.includes(q.capacityTb)) q.options = [...q.options, q.capacityTb].sort((a, b) => a - b);
+        if (!validCapacity(p, q.capacityTb)) {
+          q.capacityTb = Math.min(p.max, Math.max(p.min, Math.round(q.capacityTb / 25) * 25));
+          notice = `Capacity adjusted to ${q.capacityTb} TB to fit ${p.title} ${p.tag}.`;
+        }
+        resetForm = true;
         break;
       }
       case "quote.setConfig": {
-        const c = Config.parse({ field: context.field, value: context.value });
-        if (c.field === "name") q.name = c.value;
-        else if (c.field === "connectivity") q.connectivity = c.value;
-        else q.dcPower = c.value;
+        const fieldName = String(one(context.field) ?? "");
+        const stored = q as unknown as Record<string, unknown>;
+        if (fieldName === "name") q.name = Name.parse(context.value);
+        else if (fieldName === "expiresOn") q.expiresOn = DateOnly.parse(context.value);
+        else if (CONFIG_FIELDS.has(fieldName)) {
+          const f = fieldByQuoteKey(fieldName)!;
+          const v = parseFieldValue(f, context.value);
+          if (v === undefined) throw new HttpError(400, "invalid_request", `${f.label}: not an allowed value`);
+          stored[fieldName] = v;
+          if (fieldName === "billingFrequency") q.scheduleGenerated = false;
+        } else throw new HttpError(400, "invalid_request", `Unknown field ${fieldName}`);
         break;
       }
+      case "quote.generateSchedule":
+        q.scheduleGenerated = true;
+        break;
       case "quote.submit":
         q.status = "pending";
         q.submittedAt = new Date(now()).toISOString();
-        q.step = 2;
+        q.step = 3;
         outcomes.push({ type: "quote.submitted", quoteId: q.id });
+        notice = `Submitted ${q.id} for approval.`;
         break;
     }
     await save(q);
-    return c.json({ messages: updateMessages(q, opts(persona)), ...(outcomes.length ? { outcomes } : {}) });
+    return c.json({ messages: dataMessages(ctx(q, persona, here, canWrite, notice), { resetForm }), ...(outcomes.length ? { outcomes } : {}) });
   });
 
   // ---------- service-to-service ----------
   // From the agent: capacity and term are known, the quote opens on the Quote Builder. From a portal's "New quote":
-  // only the opportunity, the quote starts as an empty draft on the Catalog step.
+  // only the opportunity, the quote starts as a default draft on the Catalog step.
   const CreateQuote = z.object({ opportunityId: OpportunityId, capacityTb: Capacity.optional(), termMonths: Term.optional(), workload: Workload.default("vmware"), options: Options.optional() });
   app.post("/quotes", async (c) => {
     const claims = await auth(c, "quote:write");
     if (claims instanceof Response) return claims;
     const parsed = CreateQuote.parse(await c.req.json());
     const sized = parsed.capacityTb !== undefined && parsed.termMonths !== undefined;
-    const input = { ...parsed, capacityTb: (parsed.capacityTb ?? 350) as number, termMonths: (parsed.termMonths ?? 36) as number };
-    const options = input.options ?? CAPACITIES_TB.filter((tb) => Math.abs(CAPACITIES_TB.indexOf(tb) - CAPACITIES_TB.indexOf(input.capacityTb as never)) <= 1);
-    const q: Quote = {
-      id: await deps.store.nextId(), opportunityId: input.opportunityId, name: quoteNameFor(input.opportunityId),
-      productId: DEFAULT_PRODUCT, connectivity: "ETH", dcPower: false, capacityTb: input.capacityTb, workload: input.workload as string, termMonths: input.termMonths,
-      options: [...new Set([...options, input.capacityTb])].sort((a, b) => a - b), step: sized ? 2 : 0, status: "draft", submittedAt: null, updatedAt: "", createdBy: claims.sub,
-    };
+    const capacityTb = (parsed.capacityTb ?? 350) as number, termMonths = (parsed.termMonths ?? 36) as number;
+    const options = (parsed.options as number[] | undefined) ?? CAPACITIES_TB.filter((tb) => Math.abs(CAPACITIES_TB.indexOf(tb) - CAPACITIES_TB.indexOf(capacityTb as never)) <= 1);
+    const at = new Date(now()).toISOString();
+    const q = normalize({
+      v: 2, id: await deps.store.nextId(), opportunityId: parsed.opportunityId, name: quoteNameFor(parsed.opportunityId),
+      productId: sized ? productFor(capacityTb).id : DEFAULT_PRODUCT, capacityTb, workload: parsed.workload as string, termMonths,
+      options: [...new Set([...options, capacityTb])].sort((a, b) => a - b), step: sized ? 3 : 1, status: "draft", submittedAt: null, updatedAt: at, createdBy: claims.sub, expiresOn: expiresFrom(at),
+    });
     await save(q);
     return c.json({ quote: publicQuote(q, claims.persona), caller: { sub: claims.sub, persona: claims.persona }, surfaceId: surfaceId(q.id), outcomes: [{ type: "quote.created", quoteId: q.id }] }, 201);
   });
@@ -234,7 +260,11 @@ export function createApp(deps: Deps) {
 export function publicQuote(q: Quote, persona: Persona) {
   const product = productById(q.productId);
   const p = priceForPersona(price(q.capacityTb, q.termMonths, product.rateFactor), persona);
-  // The amount this persona works with: partner price for partners, net for sellers and customers.
-  const total = p.partnerTotal ?? p.netTotal;
-  return { id: q.id, opportunityId: q.opportunityId, name: q.name, productId: q.productId, product: { title: product.title, tag: product.tag, rackUnits: product.rackUnits }, capacityTb: q.capacityTb, termMonths: q.termMonths, workload: q.workload, options: q.options, status: q.status, step: q.step, updatedAt: q.updatedAt, total, price: p };
+  // The amount this persona works with: net for sellers, partner price for partners, customer price for customers.
+  const total = personaTotal(q, persona, breakdownOf(q, product));
+  return {
+    id: q.id, opportunityId: q.opportunityId, name: q.name, productId: q.productId, product: { title: product.title, tag: product.tag, rackUnits: product.rackUnits },
+    capacityTb: q.capacityTb, termMonths: q.termMonths, workload: q.workload, options: q.options, status: q.status, step: q.step, updatedAt: q.updatedAt,
+    subscriptionLevel: q.subscriptionLevel, billingFrequency: q.billingFrequency, expiresOn: q.expiresOn, total, price: p,
+  };
 }

@@ -57,7 +57,7 @@ export function App() {
           <span>Tessera Partner Program</span>
           <span className="pp-utility__right">
             <button type="button" className="pp-link-btn" onClick={resetDemo}>Reset demo</button>
-            <span>US / EN</span>
+            <span className="pp-locale">US / EN</span>
             <span className="pp-persona" title="Demo stand-in for sign-in">Persona: {session?.persona ?? "…"}</span>
           </span>
         </div>

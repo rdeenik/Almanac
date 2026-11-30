@@ -3,15 +3,18 @@ export const EVERPURE_CSS = `
 .ep-a2ui{font-family:var(--ep-font-family-sans,Inter,system-ui,sans-serif);color:var(--ep-theme-text);font-size:var(--ep-theme-font-size,14px)}
 .ep-a2ui *{box-sizing:border-box}
 .ep2-muted{color:var(--ep-theme-text-muted)}
-.ep2-stepper{display:flex;gap:calc(var(--ep-theme-density,8px)*1);align-items:flex-start;width:100%}
-.ep2-step{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit}
+.ep2-stepper{display:flex;gap:calc(var(--ep-theme-density,8px)*1);align-items:stretch;width:100%}
+.ep2-step{position:relative;width:100%;display:flex;align-items:center;gap:10px;min-width:0;background:none;border:0;border-bottom:3px solid var(--ep-theme-border);padding:8px 4px 10px;text-align:left;font:inherit;color:var(--ep-theme-text-muted)}
 .ep2-step[data-clickable="true"]{cursor:pointer}
-.ep2-step-bar{height:4px;border-radius:999px;background:var(--ep-theme-border);transition:background .2s}
-.ep2-step[data-state="done"] .ep2-step-bar{background:var(--ep-theme-accent)}
-.ep2-step[data-state="current"] .ep2-step-bar{background:var(--ep-theme-primary)}
-.ep2-step-label{font-weight:600;font-size:.92em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ep2-step[data-state="upcoming"] .ep2-step-label{color:var(--ep-theme-text-muted)}
-.ep2-step-num{font-size:.78em;color:var(--ep-theme-text-muted);font-variant-numeric:tabular-nums}
+.ep2-step[data-state="done"]{border-bottom-color:var(--ep-theme-text);color:var(--ep-theme-text)}
+.ep2-step[data-state="current"]{border-bottom-color:var(--ep-theme-primary);color:var(--ep-theme-text)}
+.ep2-step-dot{flex:none;width:22px;height:22px;display:inline-grid;place-items:center;border-radius:50%;border:2px solid var(--ep-theme-border);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.ep2-step[data-state="done"] .ep2-step-dot{background:var(--ep-theme-text);border-color:var(--ep-theme-text);color:var(--ep-theme-surface)}
+.ep2-step[data-state="current"] .ep2-step-dot{border-color:var(--ep-theme-primary);box-shadow:inset 0 0 0 3px var(--ep-theme-surface),inset 0 0 0 12px var(--ep-theme-primary);color:transparent}
+.ep2-step-text{display:flex;flex-direction:column;min-width:0}
+.ep2-step-label{font-size:1.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep2-step[data-state="current"] .ep2-step-label{font-weight:600}
+.ep2-step-num{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ep2-step-desc{font-size:.8em;color:var(--ep-theme-text-muted)}
 .ep2-choice{display:flex;flex-direction:column;gap:calc(var(--ep-theme-density,8px)*1)}
 .ep2-choice-label{font-weight:600}

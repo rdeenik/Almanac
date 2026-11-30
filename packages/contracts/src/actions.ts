@@ -13,6 +13,10 @@ export const QUOTE_ACTIONS = {
   "quote.nextStep": "quote:read",
   "quote.prevStep": "quote:read",
   "quote.submit": "quote:write",
+  /** Since 2.2: confirm the quote is stored (every edit is saved as it is made). */
+  "quote.save": "quote:write",
+  /** Since 2.2: compute the payment schedule for the billing frequency. */
+  "quote.generateSchedule": "quote:write",
 } as const satisfies Record<string, Scope>;
 
 export const AGENT_ACTIONS = {
@@ -36,7 +40,9 @@ export type QuoteAction = keyof typeof QUOTE_ACTIONS;
 export type AgentAction = keyof typeof AGENT_ACTIONS;
 
 /** Handled by the portal in the browser, never sent to a service. */
-export const PORTAL_ACTIONS = ["portal.openQuote", "portal.openOpportunities", "portal.openProposal"] as const;
+export const PORTAL_ACTIONS = ["portal.openQuote", "portal.openOpportunities", "portal.openOpportunity", "portal.openProposal", "portal.openUrl"] as const;
+/** portal.openOpportunity { opportunityId }; portal.openUrl { url } opens an http(s) URL in a new tab (anything else is refused). */
+export type PortalOpenUrl = { url: string };
 export type PortalOpenQuote = { quoteId: string; step: number };
 
 export const OUTCOMES = ["quote.created", "quote.submitted", "proposal.created"] as const;

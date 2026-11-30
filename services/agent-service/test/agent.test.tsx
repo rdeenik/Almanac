@@ -76,7 +76,7 @@ describe("agent /a2ui", () => {
     const open = r.messages[1].updateComponents.components.find((c: any) => c.id === "openQuote");
     expect(open.action.event).toEqual({ name: "portal.openQuote", context: { quoteId: "Q-1043", step: 3 } });
     const stored = await t.q.store.get("Q-1043");
-    expect(stored).toMatchObject({ capacityTb: 500, termMonths: 60, step: 2, createdBy: "app:portal.seller" });
+    expect(stored).toMatchObject({ capacityTb: 500, termMonths: 60, step: 3, createdBy: "app:portal.seller" });
   });
 
   it("chat tables use compact columns: margin for sellers only", async () => {

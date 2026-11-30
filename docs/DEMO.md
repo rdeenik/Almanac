@@ -14,18 +14,18 @@ Six moments, about 12 minutes. All data, products and prices are illustrative; t
 
 1. Open window **B** once and sign in through Cloudflare Access (an email code), so the login screen doesn't appear mid-demo. The login lasts 24 hours.
 2. In window **B**, click **Reset demo** in the footer. This reseeds quote Q-1042 (TessArray //C70-R4, 350 TB, VMware, 36 months, draft) and you land on the opportunity list.
-3. Check that power and space is **off**: https://sales-quote.rdeenik.workers.dev/health shows `"version":"2.0.0"`. If it shows `2.1.0`, run `npm run deploy:quote -- --power-space off`.
+3. Check that power and space is **off**: https://sales-quote.rdeenik.workers.dev/health shows `"version":"2.2.0"`. If it shows `2.3.0`, run `npm run deploy:quote -- --power-space off`.
 4. Optional: put the two portal windows side by side at about the same width.
 
 ## 1. Same quote, two portals
 
 **Point:** one service, one payload, two very different apps. The service decides what each persona may see.
 
-1. In **A** (partner) and **B** (seller), click **Open Q-1042** on "Northwind Health: VMware refresh". Both open on step 1, **Catalog**: a product grid with three products. TessArray //C70-R4 is selected.
-2. Show that both are on the same quote: the same title, **Draft** badge, stepper (Catalog, Configure, Quote Builder) and product.
+1. In **A** (partner) and **B** (seller), open quote Q-1042 on "Northwind Logistics" (Opportunities, or the Q-1042 chip). Both open on step 1, **Catalog**: a search box, a Grid/List toggle, filters (SKU type, family, capacity, line, generation) and the product grid. TessArray //C70-R4 is selected.
+2. Show that both are on the same quote: the same breadcrumbs (Opportunities / 006-8KX2 · VMware refresh, primary data center / Northwind refresh quote) and the same stepper. Drag the capacity filter or pick a family: the grid filters in the browser, nothing is sent.
 3. Show the difference in style: cream with orange and condensed display headings (helix) versus warm dark (command-center). Neither portal has its own quote UI code; both render the same A2UI surface from catalog `sales/v2`.
-4. Click **Next** in **B**. Step 2, **Configure**: product header, a Configuration panel (quote name, workload, connectivity, a capacity slider, DC power) and a Subscription panel with the term and the figures. Drag the slider to **500 TB**: the figures re-price at once (with the 10% volume break). Set it back to **350 TB**.
-5. Show the difference in data: **B** (seller) shows **List**, **Discount** and **Net Amount** with the margin; **A** (partner) shows the **Partner Amount** only. The persona badge in each header comes from the signed token, not from the browser.
+4. Click **Next** in **B**. Step 2, **Configure**: the product panel (spec tiles, capacity unit, workload, capacity slider, connectivity, DC power, adapters), the collapsible **Subscription** and **Professional Services** panels, and the **Sites** card on the right. Drag the slider to **500 TB**: the Sites card re-prices at once (with the 10% volume break) without the page jumping. Set it back to **350 TB**.
+5. Click **Next** in both. Step 3, **Quote Builder**: show the difference in data. **B** (seller) shows List, Net, Blended Discount, discount tags and Seller Margin, and the line table has contractual, additional and total discount, net and credits. **A** (partner) shows List and **Partner Amount**, and the table stops at Unit Partner Price and Partner Total. The persona comes from the signed token, not from the browser.
 6. Optional, for technical audiences: in **A**, open DevTools → Network, click **Next** and select the `/bff/a2ui/sales.quote` request. The response has no margin or discount anywhere, because the service removed them before sending.
 
 ## 2. Chat to quote
@@ -36,7 +36,7 @@ Six moments, about 12 minutes. All data, products and prices are illustrative; t
 2. In the **Deal assistant** panel, type `Size 350 TB for VMware, 3 years` and press **Send**.
 3. The assistant answers with one sentence and an **option table** of three capacity points: capacity, net per month, net total and margin. Below it are **Create quote** and **Compare terms**.
 4. Keep **350 TB** selected and click **Create quote**. The assistant confirms the new quote (for example Q-1043) in a new message and offers **Open quote**. The quote appears on "Contoso Retail: analytics tier" without a reload.
-5. Click **Open quote**. The portal opens step 3, **Quote Builder**: the bill of materials, the **Capacity options** table with "350 TB · on quote", the figures, the price summary and the appliance card. This is a real quote in the quote service.
+5. Click **Open quote**. The portal opens step 3, **Quote Builder**, with the stats, the payment schedule and the full line table. This is a real quote in the quote service.
 
 ## 3. Ship once
 
@@ -49,7 +49,7 @@ Six moments, about 12 minutes. All data, products and prices are illustrative; t
    npm run deploy:quote -- --power-space on
    ```
 
-   This deploys **only** the quote service, as version 2.1.0, with the power and space estimate (a `StatRow`). It waits until the live service reports 2.1.0.
+   This deploys **only** the quote service, as version 2.3.0, with the power and space estimate (a `StatRow`). It waits until the live service reports 2.3.0.
 3. Reload **A** and **B**. Both show a **Power and space** panel, each in its own theme. Neither portal was rebuilt or redeployed.
 4. Turn it off again: `npm run deploy:quote -- --power-space off`.
 
@@ -59,7 +59,7 @@ The flag set by `deploy:quote` lasts until the next Workers Build of `sales-quot
 
 **Point:** the agent and the quote flow are different services, but they use the same catalog component, so they look and behave the same.
 
-1. In **B**, compare the option table in the chat (moment 2) with the **Capacity options** table on step 3 of a quote. Same component (`OptionTable` from `sales/v2`), same row shape, same selection behaviour. Pick **500 TB** in the quote's table: the quote moves to 500 TB and the whole Quote Builder re-prices. Pick **350 TB** again.
+1. In **B**, compare the option table in the chat (moment 2) with the term and option tables elsewhere: same component (`OptionTable` from `sales/v2`), same row shape, same selection behaviour. On step 2 of a quote, the **Installation Services** table is the same component again, wired to the quote.
 2. In **C**, open **Components**. The `sales/v2` tab lists every component with its agent instructions ("Use for…, do not use for…"), its properties and a live preview in each of the four themes. Click the preview buttons: actions are logged on the page, never sent.
 3. Optional: the portal footer lists what the app renders, `@everpure/a2ui-react` 2.0.1 and catalogs `core/v1`, `sales/v1` and `sales/v2`.
 

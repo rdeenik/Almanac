@@ -15,7 +15,7 @@ export { ChatPanel } from "./chat/ChatPanel.js";
 export { bff, type Opportunity, type QuoteItem, type Session } from "./bff.js";
 export { safeOpenUrl, routeAction } from "./actions.js";
 
-/** "A2UI 1.0 · @everpure/a2ui-react 2.0.1 · sales/v2@2.0 …": the small meta line portals show in their footer. */
+/** "A2UI 1.0 · @everpure/a2ui-react 2.0.2 · sales/v2@2.0 …": the small meta line portals show in their footer. */
 export const metaLine = () => `A2UI 1.0 · renderer ${RENDERER_VERSION} · ${Object.entries(COVERAGE).map(([id, v]) => `${/catalogs\/([^/]+)\/(v\d+)/.exec(id)?.slice(1).join("/")}@${v}`).join(" · ")}`;
 
 export function mountPortal(config: PortalConfig, App: ComponentType) {

@@ -67,7 +67,9 @@ describe("proposal /a2ui", () => {
       const s = JSON.stringify(b).toLowerCase();
       for (const word of ["margin", "discount", "partner", "compare against"]) expect(s, `${who}: ${word}`).not.toContain(word);
       const data = b.messages.find((m: any) => m.updateDataModel?.surfaceId === "proposal-Q-1042").updateDataModel.value;
-      expect(data.total).toBe(123480);
+      // The customer price (partner price plus the partner margin), never the partner price 123,480.
+      expect(data.total).toBe(135831.33);
+      expect(JSON.stringify(b)).not.toContain("123480");
       expect(data.lines[0]).toEqual({ label: "List price", amount: 176400 });
     }
   });
