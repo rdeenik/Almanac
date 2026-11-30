@@ -12,6 +12,7 @@
     "hono": "^4.13.0",
     "@everpure/contracts": "*",
     "@everpure/auth": "*",
+    "@everpure/tokens": "*",
     "zod": "file:../../lib/zod3-compat"
   }
 }

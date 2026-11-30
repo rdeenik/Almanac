@@ -7,6 +7,9 @@ import { tcoMessages, DEFAULT_PICK, validPick, type Pick } from "./surface.js";
 import { COMPETITORS } from "./tco.js";
 import { UpstreamError, type QuoteReader, type QuoteView } from "./quote-client.js";
 import { manifest, EXAMPLE_NAMES, TCO_VERSION } from "./manifest.js";
+import { buildElements, type ElementsRequest } from "./elements.js";
+import { CHART_THEME_IDS } from "./chart.js";
+import { CATALOG_IDS } from "@everpure/contracts";
 
 /** 64 KB. */
 export const MAX_BODY_BYTES = 64 * 1024;
@@ -19,6 +22,8 @@ export interface Deps {
 
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v);
 const Text = z.preprocess(one, z.string().min(1).max(80));
+
+const EXAMPLE_ELEMENTS: ElementsRequest = { prefix: "tco", quoteId: "Q-1042", parts: ["picker", "chart"], actionName: "quote.setCompetitor", locked: false, theme: "helix", capacityTb: 350, termMonths: 36, ownTotal: 123480, pick: DEFAULT_PICK };
 
 export function createApp(deps: Deps) {
   const app = new Hono();
@@ -41,6 +46,19 @@ export function createApp(deps: Deps) {
   app.get("/examples/:name{[a-z0-9-]+\\.json}", (c) => {
     const name = c.req.param("name").replace(/\.json$/, "");
     if (!EXAMPLE_NAMES.includes(name)) return c.json({ error: "not_found" }, 404);
+    const m0 = manifest(deps.config);
+    if (name === "tco-elements-partner") {
+      const el = buildElements({ ...EXAMPLE_ELEMENTS, parts: ["picker", "chart"] }, "partner");
+      return c.json({
+        name, persona: "partner", catalogs: m0.interfaces.a2ui.catalogs.map((x) => `${x.id}@${x.minVersion}`),
+        description: "POST /elements for Q-1042 with parts picker and chart, as a host places them (here in a bare Column). Generated from the service's real rendering code.",
+        messages: [
+          { version: "1.0", createSurface: { surfaceId: "tco-elements-example", catalogId: CATALOG_IDS.salesV2 } },
+          { version: "1.0", updateComponents: { surfaceId: "tco-elements-example", components: [{ id: "root", component: "Column", children: [el.roots.picker!, el.roots.chart!, el.roots.note!] }, ...el.components] } },
+          { version: "1.0", updateDataModel: { surfaceId: "tco-elements-example", path: "/", value: el.dataModel } },
+        ],
+      });
+    }
     const persona = name.endsWith("customer") ? "customer" : "seller";
     const q: QuoteView = { id: "Q-1042", name: "Northwind refresh quote", productId: "tessarray-c70", capacityTb: 350, termMonths: 36, workload: "vmware", price: { netTotal: 123480 } };
     const m = manifest(deps.config);
@@ -70,6 +88,33 @@ export function createApp(deps: Deps) {
       pick = validPick({ vendor, model }) ? { vendor, model } : { vendor, model: known.models[0] };
     }
     return c.json({ messages: tcoMessages(q, claims.persona, pick, name === "tco.open") });
+  });
+
+  // Parts for a host surface (the quote service's TCO dialog). The host sends what the TCO needs, including the
+  // caller's own price; the caller's token (forwarded by the host) must carry tco:read. Nothing is stored.
+  const Elements = z.object({
+    prefix: z.string().regex(/^[a-z][a-zA-Z0-9]{0,15}$/),
+    quoteId: QuoteId,
+    parts: z.array(z.enum(["picker", "chart", "view"])).min(1).max(3),
+    actionName: z.string().regex(/^[a-z]+\.[a-zA-Z]+$/).max(40),
+    locked: z.boolean().default(false),
+    theme: z.enum(CHART_THEME_IDS as [string, ...string[]]),
+    capacityTb: z.number().int().positive().max(100_000),
+    termMonths: z.number().int().refine((n) => [12, 36, 60].includes(n), "term must be 12, 36 or 60"),
+    ownTotal: z.number().nonnegative().max(1e9),
+    vendor: z.string().max(80).optional(),
+    model: z.string().max(80).optional(),
+  });
+  app.post("/elements", async (c) => {
+    const claims = await auth(c, "tco:read");
+    if (claims instanceof Response) return claims;
+    const b = Elements.parse(await c.req.json());
+    const known = b.vendor ? COMPETITORS.find((x) => x.vendor === b.vendor) : undefined;
+    if (b.vendor && !known) return c.json({ error: "invalid_request", message: `Unknown competitor ${b.vendor}` }, 400);
+    // A model that doesn't belong to the vendor (the vendor just changed) falls back to the vendor's first model.
+    const pick = known ? (validPick({ vendor: known.vendor, model: b.model ?? "" }) ? { vendor: known.vendor, model: b.model! } : { vendor: known.vendor, model: known.models[0] }) : DEFAULT_PICK;
+    const req: ElementsRequest = { ...b, theme: b.theme as ElementsRequest["theme"], pick };
+    return c.json(buildElements(req, claims.persona));
   });
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));

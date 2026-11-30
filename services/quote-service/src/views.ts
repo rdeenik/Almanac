@@ -5,6 +5,7 @@ import { DEMO_OPPORTUNITIES, FIELDS, PRICING_DISCLAIMER, fieldLabel, installRows
 import { breakdown, customerLines, powerAndSpace, price, schedule, type Breakdown, type QuoteLine } from "./pricing.js";
 import { PRODUCTS, productById, type Product } from "./products.js";
 import type { Quote } from "./store.js";
+import type { TcoElements } from "./tco-client.js";
 
 export interface ViewCtx {
   q: Quote;
@@ -15,6 +16,8 @@ export interface ViewCtx {
   /** False for callers without quote:write (or once the quote is submitted): inputs are locked, no edit actions. */
   canWrite: boolean;
   notice?: string;
+  /** The TCO dialog's parts from sales.tco (Quote Builder only); null when unavailable. */
+  tcoEl?: TcoElements | null;
 }
 
 const usd2 = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });

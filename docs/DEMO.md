@@ -67,8 +67,8 @@ The flag set by `deploy:quote` lasts until the next Workers Build of `sales-quot
 
 **Point:** services compose. The app places other services' surfaces; each service still owns its numbers and its persona rules.
 
-1. In **B**, on step 3 of Q-1042, scroll to **5-year TCO (illustrative)** under the quote. It comes from a separate service, `sales.tco`, which read the quote with the portal's own token. Change **Compare against** to another vendor: the figures and the table re-compute.
-2. In **A** (partner), the same section uses the partner price.
+1. In **B**, on step 3 of Q-1042, click **TCO**. The dialog's parts come from a separate service, `sales.tco`, which the quote service calls with the portal's own token. The seller gets the competitor picker and the comparison table. Change **Compare against** to another vendor: the figures and the table re-compute.
+2. In **A** (partner), click **TCO**: the partner gets the picker and a chart instead, drawn in the partner's theme from the design tokens, costed on the partner price.
 3. In **B**, click **Export → Create proposal**. A notice says the proposal is ready; click **Open proposal**. The proposal page opens in the serif **proposal** theme: the customer's list and net price and the TCO comparison without the competitor picker. Nothing on it shows discount, margin or partner price, because `sales.proposal` reads the quote with its own customer-persona credentials.
 
 ## 6. An agent builds an app from the skill alone

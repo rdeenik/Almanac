@@ -18,6 +18,10 @@
     {
       "binding": "ALMANAC",
       "service": "almanac-registry"
+    },
+    {
+      "binding": "TCO_SERVICE",
+      "service": "sales-tco"
     }
   ],
   "vars": {

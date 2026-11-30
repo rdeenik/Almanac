@@ -17,6 +17,8 @@ export const QUOTE_ACTIONS = {
   "quote.save": "quote:write",
   /** Since 2.2: compute the payment schedule for the billing frequency. */
   "quote.generateSchedule": "quote:write",
+  /** Since 2.2: the TCO dialog's competitor (what-if, needs only read; saved on the quote for writers). */
+  "quote.setCompetitor": "quote:read",
 } as const satisfies Record<string, Scope>;
 
 export const AGENT_ACTIONS = {

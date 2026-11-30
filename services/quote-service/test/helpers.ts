@@ -1,10 +1,11 @@
 import { issueToken, loadSigningKey, generateSigningJwk, verifyToken, JwksCache, type SigningKey } from "@everpure/auth";
 import { createApp } from "../src/app.js";
 import { memoryQuoteStore } from "../src/store.js";
+import type { TcoClient } from "../src/tco-client.js";
 
 export const ISS = "https://almanac.test";
 let key: SigningKey;
-export async function setup(opts: { powerSpace?: boolean; now?: () => number } = {}) {
+export async function setup(opts: { powerSpace?: boolean; now?: () => number; tco?: TcoClient } = {}) {
   JwksCache.clear();
   key ??= await loadSigningKey(JSON.stringify(await generateSigningJwk()));
   const store = memoryQuoteStore();
@@ -13,6 +14,7 @@ export async function setup(opts: { powerSpace?: boolean; now?: () => number } =
     verify: (r, requiredScope) => verifyToken(r, { issuer: ISS, jwksUrl: `${ISS}/.well-known/jwks.json`, audience: "sales.quote", requiredScope, fetcher: async () => new Response(JSON.stringify({ keys: [key.publicJwk] })) }),
     config: { serviceId: "sales.quote", publicUrl: "https://sales-quote.test", tokenIssuer: ISS, jwksUrl: `${ISS}/.well-known/jwks.json`, powerSpace: !!opts.powerSpace },
     now: opts.now,
+    tco: opts.tco,
   });
   const tokenFor = async (persona: "partner" | "seller" | "customer", scopes = ["quote:read", "quote:write"], aud = ["sales.quote"]) =>
     (await issueToken(key, ISS, { sub: `app:portal.${persona}`, persona, audiences: aud }, scopes)).token;

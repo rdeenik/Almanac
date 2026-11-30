@@ -359,3 +359,57 @@ describe("request size", () => {
     expect(r.status).toBe(413);
   });
 });
+
+describe("TCO dialog on the Quote Builder", () => {
+  /** The quote app wired to the real TCO app, as the TCO_SERVICE binding would be. */
+  async function withTco() {
+    const { verifyToken } = await import("@everpure/auth");
+    const { createApp: tcoApp } = await import("../../tco-service/src/app.js");
+    const { ISS } = await import("./helpers.js");
+    let tcoApi: ReturnType<typeof tcoApp> | null = null;
+    const t = await setup({
+      tco: { async elements(token, body) { const r = await tcoApi!.request("/elements", { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(body) }); return r.ok ? r.json() : null; } },
+    });
+    tcoApi = tcoApp({
+      verify: (r, requiredScope) => verifyToken(r, { issuer: ISS, jwksUrl: `${ISS}/.well-known/jwks.json`, audience: "sales.tco", requiredScope, fetcher: async () => new Response(JSON.stringify({ keys: [t.key.publicJwk] })) }),
+      quotes: { get: async () => { throw new Error("not used"); } },
+      config: { serviceId: "sales.tco", publicUrl: "https://sales-tco.test", tokenIssuer: ISS },
+    });
+    const tok = (p: "partner" | "seller" | "customer", scopes = ["quote:read", "quote:write", "tco:read"]) => t.tokenFor(p, scopes, ["sales.quote", "sales.tco"]);
+    return { ...t, tok };
+  }
+
+  it("partners get picker and chart, sellers picker and table, customers chart and table; only on step 3", async () => {
+    const t = await withTco();
+    const roots = async (p: "partner" | "seller" | "customer", scopes?: string[]) => {
+      const b = await (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 3 }), await t.tok(p, scopes))).json();
+      return { dlg: comps(b).find((x) => x.id === "tcoDlg")!, b };
+    };
+    const p = await roots("partner");
+    expect(p.dlg).toMatchObject({ component: "Dialog", label: "TCO", children: ["tco_picker", "tco_chart", "tco_note"] });
+    expect(data(p.b).tco.chart).toMatch(/^data:image\/svg\+xml;base64,/);
+    expect((await roots("seller")).dlg.children).toEqual(["tco_picker", "tco_view", "tco_note"]);
+    const c = await roots("customer", ["quote:read", "tco:read"]);
+    expect(c.dlg.children).toEqual(["tco_chart", "tco_view", "tco_note"]);
+    expect(JSON.stringify(c.b)).not.toContain("123,480");
+    const s2 = await (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 2 }), await t.tok("partner"))).json();
+    expect(comps(s2).some((x) => x.id === "tcoDlg")).toBe(false);
+  });
+
+  it("a competitor change refetches the parts and keeps a writer's choice on the draft", async () => {
+    const t = await withTco();
+    const seller = await t.tok("seller");
+    const r = await (await t.post("/a2ui", t.action("quote.setCompetitor", { quoteId: "Q-1042", step: 3, vendor: ["Vendor C"], model: ["Generic legacy array"] }), seller)).json();
+    expect(data(r).tco).toMatchObject({ vendor: ["Vendor C"], model: ["Hybrid H20"] });
+    expect(comps(r).find((x) => x.id === "tco_model")!.options.map((o: { value: string }) => o.value)).toEqual(["Hybrid H20"]);
+    expect((await t.store.get("Q-1042"))!.competitorVendor).toBe("Vendor C");
+  });
+
+  it("without TCO access the dialog says so and the quote still works", async () => {
+    const t = await withTco();
+    const b = await (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 3 }), await t.tok("partner", ["quote:read", "quote:write"]))).json();
+    expect(comps(b).find((x) => x.id === "tcoDlg")!.children).toEqual(["tcoMissing"]);
+    expect(comps(b).find((x) => x.id === "tcoMissing")!.text).toBe("TCO estimate unavailable right now.");
+    expect(data(b).view.stats.length).toBe(5);
+  });
+});

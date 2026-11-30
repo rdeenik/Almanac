@@ -1,11 +1,14 @@
 import { verifyToken } from "@everpure/auth";
 import { createApp } from "./app.js";
 import { d1QuoteStore } from "./store.js";
+import { bindingTcoClient } from "./tco-client.js";
 
 export interface Env {
   QUOTES_DB: D1Database;
   /** Service binding to almanac-registry, used to fetch JWKS in-account (workers.dev to workers.dev fetches can fail). */
   ALMANAC?: Fetcher;
+  /** Service binding to sales-tco: the Quote Builder's TCO dialog. Optional. */
+  TCO_SERVICE?: Fetcher;
   SERVICE_ID: string;
   PUBLIC_URL: string;
   TOKEN_ISSUER: string;
@@ -24,6 +27,7 @@ export default {
         key,
         app: createApp({
           store: d1QuoteStore(env.QUOTES_DB),
+          tco: env.TCO_SERVICE ? bindingTcoClient(env.TCO_SERVICE) : undefined,
           verify: (r, requiredScope) => verifyToken(r, { issuer: env.TOKEN_ISSUER, jwksUrl: env.JWKS_URL, audience: env.SERVICE_ID, requiredScope, fetcher }),
           config: { serviceId: env.SERVICE_ID, publicUrl: env.PUBLIC_URL, tokenIssuer: env.TOKEN_ISSUER, jwksUrl: env.JWKS_URL, powerSpace: env.FEATURE_POWER_SPACE === "true" },
         }),

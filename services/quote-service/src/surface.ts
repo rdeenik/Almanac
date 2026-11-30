@@ -156,7 +156,10 @@ function builderStep(c: ViewCtx): C[] {
     { id: "bStatus", component: "Badge", label: path("/view/statusLabel"), tone },
     { id: "bApproval", component: "Badge", label: path("/view/approvalLabel"), tone: "warning" },
     { id: "bPrimary", component: "Badge", label: "Primary", tone: "info" },
-    { id: "bRight", component: "Row", justify: "end", align: "center", children: ["docsDlg"] },
+    { id: "bRight", component: "Row", justify: "end", align: "center", children: ["tcoDlg", "docsDlg"] },
+    // The TCO parts are built by sales.tco; which parts a persona gets is decided in app.ts (tcoPartsFor).
+    { id: "tcoDlg", component: "Dialog", label: "TCO", title: "5-year TCO (illustrative)", children: tcoChildren(c) },
+    ...(c.tcoEl ? c.tcoEl.components : [text("tcoMissing", "TCO estimate unavailable right now.")]),
     { id: "docsDlg", component: "Dialog", label: "Documents", title: "Documents", count: path("/view/documentsCount"), children: ["proposalBox"] },
     // The proposal service may extend this box (Phase 5): it is the shared place for customer documents.
     col("proposalBox", ["proposalText", "proposalBtn"]),
@@ -180,6 +183,11 @@ function builderStep(c: ViewCtx): C[] {
   ];
 }
 
+const tcoChildren = (c: ViewCtx) => {
+  const r = c.tcoEl?.roots;
+  return r ? [r.picker, r.chart, r.view, r.note].filter((x): x is string => !!x) : ["tcoMissing"];
+};
+
 export function stepComponents(c: ViewCtx): C[] {
   return c.step === 1 ? catalogStep(c) : c.step === 2 ? configureStep(c) : builderStep(c);
 }
@@ -190,7 +198,7 @@ export function openMessages(c: ViewCtx): A2uiServerMessage[] {
   return [
     { version: "1.0", createSurface: { surfaceId: sid, catalogId: CATALOG_IDS.salesV2 } },
     { version: "1.0", updateComponents: { surfaceId: sid, components: stepComponents(c) } },
-    { version: "1.0", updateDataModel: { surfaceId: sid, path: "/", value: { form: formModel(c.q), ui: uiModel(c.q), view: viewModel(c) } } },
+    { version: "1.0", updateDataModel: { surfaceId: sid, path: "/", value: { form: formModel(c.q), ui: uiModel(c.q), view: viewModel(c), ...(c.tcoEl?.dataModel ?? {}) } } },
   ];
 }
 
@@ -199,8 +207,21 @@ export function stepMessages(c: ViewCtx): A2uiServerMessage[] {
   const sid = surfaceId(c.q.id);
   return [
     { version: "1.0", updateComponents: { surfaceId: sid, components: stepComponents(c) } },
+    ...tcoData(c),
     { version: "1.0", updateDataModel: { surfaceId: sid, path: "/form", value: formModel(c.q) } },
     { version: "1.0", updateDataModel: { surfaceId: sid, path: "/view", value: viewModel(c) } },
+  ];
+}
+
+const tcoData = (c: ViewCtx): A2uiServerMessage[] =>
+  Object.entries(c.tcoEl?.dataModel ?? {}).map(([k, value]) => ({ version: "1.0", updateDataModel: { surfaceId: surfaceId(c.q.id), path: `/${k}`, value } }));
+
+/** A new competitor: the TCO parts again (the model list changes with the vendor) and their data. */
+export function tcoMessages(c: ViewCtx): A2uiServerMessage[] {
+  const sid = surfaceId(c.q.id);
+  return [
+    { version: "1.0", updateComponents: { surfaceId: sid, components: c.tcoEl ? c.tcoEl.components : [text("tcoMissing", "TCO estimate unavailable right now.")] } },
+    ...tcoData(c),
   ];
 }
 

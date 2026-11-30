@@ -6,10 +6,11 @@ export const MAX_BODY_BYTES = 64 * 1024;
 import { z } from "zod";
 import { A2uiRequest, QUOTE_ACTIONS, QuoteId, OpportunityId, CAPACITIES_TB, TERMS_MONTHS, WORKLOADS, fieldByKey, fieldByQuoteKey, parseFieldValue, type AccessTokenClaims, type QuoteAction, type Persona } from "@everpure/contracts";
 import type { VerifyResult } from "@everpure/auth";
-import { wwwAuthenticate, scopesOf } from "@everpure/auth";
+import { wwwAuthenticate, scopesOf, parseBearer } from "@everpure/auth";
 import { price, priceForPersona } from "./pricing.js";
 import { seedQuote, quoteNameFor, normalize, expiresFrom, type Quote, type QuoteStore } from "./store.js";
-import { openMessages, stepMessages, dataMessages, surfaceId, clampStep } from "./surface.js";
+import { openMessages, stepMessages, dataMessages, tcoMessages, surfaceId, clampStep } from "./surface.js";
+import type { TcoClient } from "./tco-client.js";
 import { breakdownOf, personaTotal, type ViewCtx } from "./views.js";
 import { PRODUCTS, productById, productFor, validCapacity, DEFAULT_PRODUCT } from "./products.js";
 import { manifest, EXAMPLE_NAMES, type ServiceConfig } from "./manifest.js";
@@ -21,7 +22,19 @@ export interface Deps {
   verify: (req: Request, requiredScope: string) => Promise<VerifyResult>;
   config: ServiceConfig;
   now?: () => number;
+  /** sales.tco, for the Quote Builder's TCO dialog. Optional: without it the dialog says the estimate is unavailable. */
+  tco?: TcoClient;
 }
+
+/**
+ * Which TCO parts each persona's Quote Builder shows, decided here (never in a portal): sellers get the picker and the
+ * table, partners the picker and the chart, customers the chart and the table (no picker).
+ */
+export function tcoPartsFor(persona: Persona): ("picker" | "chart" | "view")[] {
+  return persona === "seller" ? ["picker", "view"] : persona === "partner" ? ["picker", "chart"] : ["chart", "view"];
+}
+/** The chart's look follows the persona's portal: a theme id the TCO service checks against the token whitelist. */
+export const chartThemeFor = (persona: Persona) => (persona === "seller" ? "command-center" : persona === "partner" ? "helix" : "proposal");
 
 class HttpError extends Error {
   constructor(readonly status: 400 | 404 | 409, readonly code: string, message: string) { super(message); }
@@ -83,6 +96,16 @@ export function createApp(deps: Deps) {
   const save = async (q: Quote) => { q.updatedAt = new Date(now()).toISOString(); await deps.store.put(q); };
   const ctx = (q: Quote, persona: Persona, step: number, canWrite: boolean, notice = ""): ViewCtx =>
     ({ q, persona, step: clampStep(step), powerSpace: deps.config.powerSpace, canWrite, notice });
+  /** The view context, plus the TCO parts when the step is the Quote Builder. */
+  const ctxWithTco = async (token: string | undefined, q: Quote, persona: Persona, step: number, canWrite: boolean, notice = ""): Promise<ViewCtx> => {
+    const c = ctx(q, persona, step, canWrite, notice);
+    if (c.step !== 3 || !deps.tco || !token) return { ...c, tcoEl: null };
+    const tcoEl = await deps.tco.elements(token, {
+      prefix: "tco", quoteId: q.id, parts: tcoPartsFor(persona), actionName: "quote.setCompetitor", locked: q.status !== "draft", theme: chartThemeFor(persona),
+      capacityTb: q.capacityTb, termMonths: q.termMonths, ownTotal: personaTotal(q, persona), ...(q.competitorVendor ? { vendor: q.competitorVendor, model: q.competitorModel } : {}),
+    });
+    return { ...c, tcoEl };
+  };
 
   // ---------- public ----------
   app.get("/health", (c) => c.json({ ok: true, version: serviceVersion(deps.config.powerSpace) }));
@@ -120,6 +143,7 @@ export function createApp(deps: Deps) {
     const quoteId = QuoteId.parse(context.quoteId);
     const q = await load(quoteId);
     const action = name as QuoteAction;
+    const token = parseBearer(c.req.header("authorization")) ?? undefined;
     // The step the user is on: 1-based `step`, or a 0-based `fromStep` from a surface rendered before 2.2.
     const here = context.step !== undefined ? Step.parse(context.step) : context.fromStep !== undefined ? LegacyStep.parse(context.fromStep) + 1 : q.step;
 
@@ -128,13 +152,23 @@ export function createApp(deps: Deps) {
       // A writer opening at a step (a link such as "Open quote" at step 3) moves the quote there, like Next and
       // Back do. Readers change nothing.
       if (canWrite && q.status === "draft" && q.step !== step) { q.step = step; await save(q); }
-      return c.json({ messages: openMessages(ctx(q, persona, step, canWrite)) });
+      return c.json({ messages: openMessages(await ctxWithTco(token, q, persona, step, canWrite)) });
     }
     if (action === "quote.nextStep" || action === "quote.prevStep") {
       const to = clampStep(here + (action === "quote.nextStep" ? 1 : -1));
       // Readers move through the steps without changing the stored quote.
       if (canWrite && q.status === "draft" && q.step !== to) { q.step = to; await save(q); }
-      return c.json({ messages: stepMessages(ctx(q, persona, to, canWrite)) });
+      return c.json({ messages: stepMessages(await ctxWithTco(token, q, persona, to, canWrite)) });
+    }
+    if (action === "quote.setCompetitor") {
+      const vendor = String(one(context.vendor) ?? "").slice(0, 80), model = String(one(context.model) ?? "").slice(0, 80);
+      if (!vendor) throw new HttpError(400, "invalid_request", "vendor is required");
+      // The TCO service validates the pair (and falls back to the vendor's first model); a writer's choice is kept on a draft.
+      const what = { ...q, competitorVendor: vendor, competitorModel: model };
+      const c3 = await ctxWithTco(token, what, persona, 3, canWrite);
+      if (!c3.tcoEl) return c.json({ messages: tcoMessages(c3) });
+      if (canWrite && q.status === "draft") { q.competitorVendor = vendor; q.competitorModel = model; await save(q); }
+      return c.json({ messages: tcoMessages(c3) });
     }
     if (action === "quote.save") {
       return c.json({ messages: dataMessages(ctx(q, persona, here, canWrite, q.status === "draft" ? `Saved ${q.id}.` : `${q.id} is ${q.status}; nothing to save.`)) });

@@ -82,7 +82,48 @@ describe("tco /a2ui", () => {
   it("serves manifest, health and examples without a token", async () => {
     const t = await setup();
     const m = await (await t.app.request("/.well-known/service-manifest.json")).json();
-    expect(m).toMatchObject({ id: "sales.tco", version: "1.0.0" });
+    expect(m).toMatchObject({ id: "sales.tco", version: "1.1.0" });
     for (const url of m.interfaces.a2ui.surfaces[0].examples) expect((await t.app.request(new URL(url).pathname)).status).toBe(200);
+  });
+});
+
+describe("POST /elements (parts for a host surface)", () => {
+  const body = (over: Record<string, unknown> = {}) => ({ prefix: "tco", quoteId: "Q-1042", parts: ["picker", "chart", "view"], actionName: "quote.setCompetitor", theme: "helix", capacityTb: 350, termMonths: 36, ownTotal: 123480, ...over });
+  const call = async (t: Awaited<ReturnType<typeof setup>>, b: unknown, token?: string) =>
+    t.app.request("/elements", { method: "POST", headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(b) });
+
+  it("needs tco:read", async () => {
+    const t = await setup();
+    expect((await call(t, body())).status).toBe(401);
+    expect((await call(t, body(), await t.tok("partner", ["quote:read"]))).status).toBe(403);
+  });
+
+  it("returns prefixed parts: picker wired to the host's action, chart as a themed SVG data URI, figures and table", async () => {
+    const t = await setup();
+    const r = await (await call(t, body({ vendor: "Vendor B", model: "Midrange M900" }), await t.tok("partner"))).json();
+    expect(r.roots).toEqual({ picker: "tco_picker", chart: "tco_chart", view: "tco_view", note: "tco_note" });
+    const vendor = r.components.find((c: any) => c.id === "tco_vendor");
+    expect(vendor.action.event).toEqual({ name: "quote.setCompetitor", context: { quoteId: "Q-1042", vendor: { "@path": "/tco/vendor" }, model: { "@path": "/tco/model" } } });
+    expect(r.components.find((c: any) => c.id === "tco_chart")).toMatchObject({ component: "Image", url: { "@path": "/tco/chart" } });
+    expect(r.dataModel.tco.chart).toMatch(/^data:image\/svg\+xml;base64,/);
+    const svg = atob(r.dataModel.tco.chart.split(",")[1]);
+    expect(svg).toContain("Midrange M900");
+    expect(svg).not.toMatch(/<script|href=|url\(http/i);
+    expect(r.dataModel.tco).toMatchObject({ vendor: ["Vendor B"], model: ["Midrange M900"] });
+    // A model of another vendor falls back to the vendor's first model.
+    const fb = await (await call(t, body({ vendor: "Vendor B", model: "Hybrid H20" }), await t.tok("partner"))).json();
+    expect(fb.dataModel.tco.model).toEqual(["Midrange M400"]);
+  });
+
+  it("customers never get the picker; locked parts have no action; themes are whitelisted", async () => {
+    const t = await setup();
+    const c = await (await call(t, body(), await t.tok("customer"))).json();
+    expect(c.roots.picker).toBeUndefined();
+    expect(JSON.stringify(c)).not.toContain("quote.setCompetitor");
+    const locked = await (await call(t, body({ locked: true }), await t.tok("seller"))).json();
+    expect(locked.components.find((x: any) => x.id === "tco_vendor")).toMatchObject({ disabled: true });
+    expect(locked.components.find((x: any) => x.id === "tco_vendor").action).toBeUndefined();
+    expect((await call(t, body({ theme: "url(https://evil.example)" }), await t.tok("seller"))).status).toBe(400);
+    expect((await call(t, body({ vendor: "Nobody" }), await t.tok("seller"))).status).toBe(400);
   });
 });
