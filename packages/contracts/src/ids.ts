@@ -13,8 +13,10 @@ export const SERVICE_IDS = { quote: "sales.quote", agent: "sales.agent" } as con
 export const APP_IDS = { partner: "portal.partner", seller: "portal.seller", customer: "portal.customer" } as const;
 
 export const DEMO_QUOTE_ID = "Q-1042";
+/** Illustrative opportunities (the reference CRM data, with fictitious accounts). */
 export const DEMO_OPPORTUNITIES = [
-  { id: "006-8KX2", name: "Northwind Health: VMware refresh", account: "Northwind Health", quoteId: "Q-1042" },
-  { id: "006-3PL7", name: "Contoso Retail: analytics tier", account: "Contoso Retail", quoteId: null },
-  { id: "006-9TQ4", name: "Fabrikam Labs: AI training data", account: "Fabrikam Labs", quoteId: null },
+  { id: "006-8KX2", name: "VMware refresh, primary data center", account: "Northwind Logistics", stage: "Proposal", quoteId: "Q-1042" },
+  { id: "006-4MT9", name: "Analytics platform, new build", account: "Contoso Health", stage: "Qualification", quoteId: null },
+  { id: "006-2QA7", name: "Archive consolidation", account: "Fabrikam Media", stage: "Discovery", quoteId: null },
 ] as const;
+export type DemoOpportunity = (typeof DEMO_OPPORTUNITIES)[number];

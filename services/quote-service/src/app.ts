@@ -8,7 +8,7 @@ import { A2uiRequest, QUOTE_ACTIONS, QuoteId, OpportunityId, CAPACITIES_TB, TERM
 import type { VerifyResult } from "@everpure/auth";
 import { wwwAuthenticate, scopesOf } from "@everpure/auth";
 import { price, priceForPersona } from "./pricing.js";
-import { seedQuote, type Quote, type QuoteStore } from "./store.js";
+import { seedQuote, quoteNameFor, type Quote, type QuoteStore } from "./store.js";
 import { openMessages, updateMessages, surfaceId } from "./surface.js";
 import { PRODUCTS, productById, validCapacity, DEFAULT_PRODUCT } from "./products.js";
 import { manifest, EXAMPLE_NAMES, type ServiceConfig } from "./manifest.js";
@@ -177,16 +177,20 @@ export function createApp(deps: Deps) {
   });
 
   // ---------- service-to-service ----------
-  const CreateQuote = z.object({ opportunityId: OpportunityId, capacityTb: Capacity, termMonths: Term, workload: Workload.default("vmware"), options: Options.optional() });
+  // From the agent: capacity and term are known, the quote opens on the Quote Builder. From a portal's "New quote":
+  // only the opportunity, the quote starts as an empty draft on the Catalog step.
+  const CreateQuote = z.object({ opportunityId: OpportunityId, capacityTb: Capacity.optional(), termMonths: Term.optional(), workload: Workload.default("vmware"), options: Options.optional() });
   app.post("/quotes", async (c) => {
     const claims = await auth(c, "quote:write");
     if (claims instanceof Response) return claims;
-    const input = CreateQuote.parse(await c.req.json());
+    const parsed = CreateQuote.parse(await c.req.json());
+    const sized = parsed.capacityTb !== undefined && parsed.termMonths !== undefined;
+    const input = { ...parsed, capacityTb: (parsed.capacityTb ?? 350) as number, termMonths: (parsed.termMonths ?? 36) as number };
     const options = input.options ?? CAPACITIES_TB.filter((tb) => Math.abs(CAPACITIES_TB.indexOf(tb) - CAPACITIES_TB.indexOf(input.capacityTb as never)) <= 1);
     const q: Quote = {
-      id: await deps.store.nextId(), opportunityId: input.opportunityId, name: DEMO_OPPORTUNITIES.find((o) => o.id === input.opportunityId)?.name ?? input.opportunityId,
+      id: await deps.store.nextId(), opportunityId: input.opportunityId, name: quoteNameFor(input.opportunityId),
       productId: DEFAULT_PRODUCT, connectivity: "ETH", dcPower: false, capacityTb: input.capacityTb, workload: input.workload as string, termMonths: input.termMonths,
-      options: [...new Set([...options, input.capacityTb])].sort((a, b) => a - b), step: 2, status: "draft", submittedAt: null, updatedAt: "", createdBy: claims.sub,
+      options: [...new Set([...options, input.capacityTb])].sort((a, b) => a - b), step: sized ? 2 : 0, status: "draft", submittedAt: null, updatedAt: "", createdBy: claims.sub,
     };
     await save(q);
     return c.json({ quote: publicQuote(q, claims.persona), caller: { sub: claims.sub, persona: claims.persona }, surfaceId: surfaceId(q.id), outcomes: [{ type: "quote.created", quoteId: q.id }] }, 201);
@@ -194,6 +198,8 @@ export function createApp(deps: Deps) {
   app.get("/quotes", async (c) => {
     const claims = await auth(c, "quote:read");
     if (claims instanceof Response) return claims;
+    // Without an opportunity: every quote (the portals' Quotes pages), newest first.
+    if (c.req.query("opportunityId") === undefined) return c.json({ quotes: (await deps.store.listAll()).map((q) => publicQuote(q, claims.persona)) });
     const opportunityId = OpportunityId.parse(c.req.query("opportunityId"));
     // The demo quote is seeded on first read, so it shows on its opportunity even before anyone opened it.
     if (opportunityId === seedQuote().opportunityId) await load(seedQuote().id);
@@ -227,5 +233,8 @@ export function createApp(deps: Deps) {
 
 export function publicQuote(q: Quote, persona: Persona) {
   const product = productById(q.productId);
-  return { id: q.id, opportunityId: q.opportunityId, name: q.name, productId: q.productId, product: { title: product.title, tag: product.tag, rackUnits: product.rackUnits }, capacityTb: q.capacityTb, termMonths: q.termMonths, workload: q.workload, options: q.options, status: q.status, step: q.step, price: priceForPersona(price(q.capacityTb, q.termMonths, productById(q.productId).rateFactor), persona) };
+  const p = priceForPersona(price(q.capacityTb, q.termMonths, product.rateFactor), persona);
+  // The amount this persona works with: partner price for partners, net for sellers and customers.
+  const total = p.partnerTotal ?? p.netTotal;
+  return { id: q.id, opportunityId: q.opportunityId, name: q.name, productId: q.productId, product: { title: product.title, tag: product.tag, rackUnits: product.rackUnits }, capacityTb: q.capacityTb, termMonths: q.termMonths, workload: q.workload, options: q.options, status: q.status, step: q.step, updatedAt: q.updatedAt, total, price: p };
 }

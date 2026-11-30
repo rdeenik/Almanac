@@ -121,10 +121,10 @@ describe("POST /a2ui", () => {
 describe("service-to-service and public endpoints", () => {
   it("creates a quote at step 2 and records the calling app", async () => {
     const t = await setup();
-    const r = await t.post("/quotes", { opportunityId: "006-3PL7", capacityTb: 350, termMonths: 36 }, await t.tokenFor("seller"));
+    const r = await t.post("/quotes", { opportunityId: "006-4MT9", capacityTb: 350, termMonths: 36 }, await t.tokenFor("seller"));
     expect(r.status).toBe(201);
     const body = await r.json();
-    expect(body.quote).toMatchObject({ id: "Q-1043", step: 2, capacityTb: 350, termMonths: 36, productId: "tessarray-c70", name: "Contoso Retail: analytics tier" });
+    expect(body.quote).toMatchObject({ id: "Q-1043", step: 2, capacityTb: 350, termMonths: 36, productId: "tessarray-c70", name: "Contoso Health quote" });
     expect(body.outcomes).toEqual([{ type: "quote.created", quoteId: "Q-1043" }]);
     expect((await t.store.get("Q-1043"))!.createdBy).toBe("app:portal.seller");
   });
@@ -185,7 +185,7 @@ describe("quote flow on sales/v2 (2.0.0)", () => {
     expect(c.find((x) => x.id === "root")!.children).toEqual(["crumbs", "headRow", "stepper", "tabs", "bar"]);
     expect(c.find((x) => x.id === "status")).toMatchObject({ component: "Badge", tone: "neutral" });
     expect(c.find((x) => x.id === "stepper")!.steps.map((s: { label: string }) => s.label)).toEqual(["Catalog", "Configure", "Quote Builder"]);
-    expect(data(body).view).toMatchObject({ heading: "## Northwind Health: VMware refresh", subline: "Quote Q-1042 · Opp 006-8KX2 · Northwind Health", status: "Draft" });
+    expect(data(body).view).toMatchObject({ heading: "## Northwind refresh quote", subline: "Quote Q-1042 · Opp 006-8KX2 · Northwind Logistics", status: "Draft" });
     expect(c.find((x) => x.id === "crumbs")!.items[0].action.event.name).toBe("portal.openOpportunities");
   });
 
@@ -265,11 +265,11 @@ describe("quote flow on sales/v2 (2.0.0)", () => {
   it("GET /quotes lists an opportunity's quotes, persona-filtered, with quote:read", async () => {
     const t = await setup();
     const seller = await t.tokenFor("seller"), partner = await t.tokenFor("partner");
-    const created = await t.post("/quotes", { opportunityId: "006-3PL7", capacityTb: 350, termMonths: 36 }, seller);
+    const created = await t.post("/quotes", { opportunityId: "006-4MT9", capacityTb: 350, termMonths: 36 }, seller);
     const id = (await created.json()).quote.id;
     const list = async (opp: string, tok?: string) => t.app.request(`/quotes?opportunityId=${opp}`, { headers: tok ? { authorization: `Bearer ${tok}` } : {} });
-    expect((await list("006-3PL7")).status).toBe(401);
-    const body = await (await list("006-3PL7", partner)).json();
+    expect((await list("006-4MT9")).status).toBe(401);
+    const body = await (await list("006-4MT9", partner)).json();
     expect(body.quotes.map((q: { id: string }) => q.id)).toEqual([id]);
     expect(allKeys(body).has("marginPct")).toBe(false);
     const seeded = await (await list("006-8KX2", partner)).json();
@@ -284,7 +284,7 @@ describe("request size", () => {
     const big = t.action("quote.open", { quoteId: "Q-1042", pad: "x".repeat(70 * 1024) });
     expect((await t.post("/a2ui", big)).status).toBe(413);
     expect((await t.post("/a2ui", big, await t.tokenFor("seller"))).status).toBe(413);
-    expect((await t.post("/quotes", { opportunityId: "006-3PL7", capacityTb: 350, termMonths: 36, pad: "x".repeat(70 * 1024) }, await t.tokenFor("seller"))).status).toBe(413);
+    expect((await t.post("/quotes", { opportunityId: "006-4MT9", capacityTb: 350, termMonths: 36, pad: "x".repeat(70 * 1024) }, await t.tokenFor("seller"))).status).toBe(413);
     const stream = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(JSON.stringify(big))); c.close(); } });
     const r = await t.app.request("/a2ui", { method: "POST", body: stream, headers: { "content-type": "application/json", authorization: `Bearer ${await t.tokenFor("seller")}` }, duplex: "half" } as RequestInit);
     expect(r.status).toBe(413);

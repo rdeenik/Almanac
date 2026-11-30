@@ -13,10 +13,10 @@ export function ProposalPage() {
       .then((r) => renderer.process(r), (e) => setError(e.message));
   }, [renderer, quoteId]);
   return (
-    <section className="proposal-page">
-      <p className="crumbs"><Link to={`/quote/${encodeURIComponent(quoteId)}?step=3`}>Back to quote {quoteId}</Link> · This is the page your customer sees.</p>
-      {error ? <div className="notice notice-error" role="alert">{error}</div> : null}
-      <div className="proposal-sheet">
+    <section className="pk-proposal">
+      <p className="pk-muted"><Link to={`/quote/${encodeURIComponent(quoteId)}?step=3`}>Back to quote {quoteId}</Link> · This is the page your customer sees.</p>
+      {error ? <div className="pk-error" role="alert">{error}</div> : null}
+      <div className="pk-proposal__sheet">
         <renderer.Surface surfaceId={`proposal-${quoteId}`} />
         <renderer.Surface surfaceId={`tco-${quoteId}`} />
       </div>

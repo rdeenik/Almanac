@@ -37,7 +37,7 @@ export function createApp(deps: Deps) {
   app.get("/examples/:name{[a-z0-9-]+\\.json}", (c) => {
     const name = c.req.param("name").replace(/\.json$/, "");
     if (!EXAMPLE_NAMES.includes(name)) return c.json({ error: "not_found" }, 404);
-    const q: CustomerQuote = { id: "Q-1042", name: "Northwind Health: VMware refresh", opportunityId: "006-8KX2", capacityTb: 350, termMonths: 36, workload: "vmware", status: "draft", product: { title: "TessArray", tag: "//C70-R4", rackUnits: 3 }, price: { listMonthly: 4900, listTotal: 176400, netMonthly: 3430, netTotal: 123480 } };
+    const q: CustomerQuote = { id: "Q-1042", name: "Northwind refresh quote", opportunityId: "006-8KX2", capacityTb: 350, termMonths: 36, workload: "vmware", status: "draft", product: { title: "TessArray", tag: "//C70-R4", rackUnits: 3 }, price: { listMonthly: 4900, listTotal: 176400, netMonthly: 3430, netTotal: 123480 } };
     const m = manifest(deps.config);
     return c.json({ name, description: "The proposal page for Q-1042 (without the embedded TCO surface). Generated from the service's real rendering code.", persona: "customer", catalogs: m.interfaces.a2ui.catalogs.map((x) => `${x.id}@${x.minVersion}`), messages: proposalMessages(q, []) });
   });

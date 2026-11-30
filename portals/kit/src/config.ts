@@ -1,11 +1,12 @@
 export interface PortalConfig {
-  /** Shown in the header. */
+  /** Product name of the portal, e.g. "Partner Portal". */
   title: string;
-  /** @everpure/tokens theme. */
-  theme: "helix" | "command-center" | "pure1";
-  tagline: string;
-  /** Copy for the chat panel. */
-  assistantName: string;
-  /** Show the demo reset button (needs demo:reset on the app). */
+  /** @everpure/tokens theme of the surfaces. */
+  theme: "helix" | "command-center" | "pure1" | "proposal";
+  /** Copy and examples for the chat. */
+  chat: { title: string; placeholder: string; examples: string[] };
+  /** Where portal.openOpportunities / portal.openOpportunity go in this portal. */
+  routes: { opportunities: string; opportunity: (id: string) => string };
+  /** Show the demo reset (needs demo:reset on the app). */
   showReset?: boolean;
 }

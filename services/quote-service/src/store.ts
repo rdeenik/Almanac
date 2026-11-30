@@ -1,9 +1,12 @@
 import { DEMO_QUOTE_ID, DEMO_OPPORTUNITIES } from "@everpure/contracts";
 import { DEFAULT_PRODUCT } from "./products.js";
 
+/** Default quote name: "<account> quote" (the demo quote is "Northwind refresh quote"). */
+export const quoteNameFor = (opportunityId: string) => `${DEMO_OPPORTUNITIES.find((o) => o.id === opportunityId)?.account ?? opportunityId} quote`;
+
 /** Quotes stored before 2.0.0 have no product or configuration fields: fill in the defaults. */
 export function normalize(q: Omit<Quote, "name" | "productId" | "connectivity" | "dcPower"> & Partial<Quote>): Quote {
-  return { ...q, name: q.name ?? DEMO_OPPORTUNITIES.find((o) => o.id === q.opportunityId)?.name ?? q.opportunityId, productId: q.productId ?? DEFAULT_PRODUCT, connectivity: q.connectivity ?? "ETH", dcPower: q.dcPower ?? false } as Quote;
+  return { ...q, name: q.name ?? quoteNameFor(q.opportunityId), productId: q.productId ?? DEFAULT_PRODUCT, connectivity: q.connectivity ?? "ETH", dcPower: q.dcPower ?? false } as Quote;
 }
 
 export type QuoteStatus = "draft" | "pending" | "approved";
@@ -36,10 +39,12 @@ export interface QuoteStore {
   delete(id: string): Promise<void>;
   /** Quotes for one opportunity, oldest first. */
   listByOpportunity(opportunityId: string): Promise<Quote[]>;
+  /** Every quote, newest first (at most 200). */
+  listAll(): Promise<Quote[]>;
 }
 
 export const seedQuote = (now = new Date().toISOString()): Quote => ({
-  id: DEMO_QUOTE_ID, opportunityId: "006-8KX2", name: "Northwind Health: VMware refresh", productId: DEFAULT_PRODUCT, connectivity: "ETH", dcPower: false, capacityTb: 350, workload: "vmware", termMonths: 36,
+  id: DEMO_QUOTE_ID, opportunityId: "006-8KX2", name: "Northwind refresh quote", productId: DEFAULT_PRODUCT, connectivity: "ETH", dcPower: false, capacityTb: 350, workload: "vmware", termMonths: 36,
   options: [200, 350, 500], step: 0, status: "draft", submittedAt: null, updatedAt: now, createdBy: "seed",
 });
 
@@ -64,6 +69,10 @@ export function d1QuoteStore(db: D1Database): QuoteStore {
     async delete(id) {
       await db.prepare("DELETE FROM quotes WHERE id = ?").bind(id).run();
     },
+    async listAll() {
+      const { results } = await db.prepare("SELECT * FROM quotes ORDER BY CAST(SUBSTR(id, 3) AS INTEGER) DESC LIMIT 200").all<Row>();
+      return results.map((r) => normalize({ ...JSON.parse(r.data), id: r.id, opportunityId: r.opportunity_id, status: r.status, submittedAt: r.submitted_at, updatedAt: r.updated_at }));
+    },
     async listByOpportunity(opportunityId) {
       const { results } = await db.prepare("SELECT * FROM quotes WHERE opportunity_id = ? ORDER BY CAST(SUBSTR(id, 3) AS INTEGER) LIMIT 50").bind(opportunityId).all<Row>();
       return results.map((r) => normalize({ ...JSON.parse(r.data), id: r.id, opportunityId: r.opportunity_id, status: r.status, submittedAt: r.submitted_at, updatedAt: r.updated_at }));
@@ -78,6 +87,9 @@ export function memoryQuoteStore(): QuoteStore {
     async put(q) { m.set(q.id, structuredClone(q)); },
     async nextId() { return `Q-${Math.max(1042, ...[...m.keys()].map((k) => Number(k.slice(2)))) + 1}`; },
     async delete(id) { m.delete(id); },
+    async listAll() {
+      return [...m.values()].sort((a, b) => Number(b.id.slice(2)) - Number(a.id.slice(2))).map((q) => structuredClone(q));
+    },
     async listByOpportunity(opportunityId) {
       return [...m.values()].filter((q) => q.opportunityId === opportunityId).sort((a, b) => Number(a.id.slice(2)) - Number(b.id.slice(2))).map((q) => structuredClone(q));
     },

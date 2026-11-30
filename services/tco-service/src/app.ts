@@ -42,7 +42,7 @@ export function createApp(deps: Deps) {
     const name = c.req.param("name").replace(/\.json$/, "");
     if (!EXAMPLE_NAMES.includes(name)) return c.json({ error: "not_found" }, 404);
     const persona = name.endsWith("customer") ? "customer" : "seller";
-    const q: QuoteView = { id: "Q-1042", name: "Northwind Health: VMware refresh", productId: "tessarray-c70", capacityTb: 350, termMonths: 36, workload: "vmware", price: { netTotal: 123480 } };
+    const q: QuoteView = { id: "Q-1042", name: "Northwind refresh quote", productId: "tessarray-c70", capacityTb: 350, termMonths: 36, workload: "vmware", price: { netTotal: 123480 } };
     const m = manifest(deps.config);
     return c.json({ name, description: `TCO comparison for Q-1042 as the ${persona} sees it. Generated from the service's real rendering code.`, persona, catalogs: m.interfaces.a2ui.catalogs.map((x) => `${x.id}@${x.minVersion}`), messages: tcoMessages(q, persona as Persona, DEFAULT_PICK, true) });
   });

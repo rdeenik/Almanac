@@ -12,3 +12,12 @@ export async function routeAction(a: ActionEvent, onPortalAction: (name: string,
   if (!target) throw new Error(`No service handles ${a.name}`);
   return bff.a2ui(target, { version: "1.0", action: a });
 }
+
+/** portal.openUrl: only absolute http(s) URLs, opened in a new tab without access to this page. Returns whether it opened. */
+export function safeOpenUrl(url: unknown, open: (u: string) => unknown = (u) => window.open(u, "_blank", "noopener,noreferrer")): boolean {
+  let parsed: URL;
+  try { parsed = new URL(String(url ?? "")); } catch { return false; }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
+  open(parsed.href);
+  return true;
+}

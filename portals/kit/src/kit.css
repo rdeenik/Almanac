@@ -1,0 +1,89 @@
+/* Shared by every portal: short aliases for the @everpure/tokens 2.x theme variables (so portal CSS stays readable),
+   plus the hosted surfaces and chat. Theme variables only: no colors here. */
+[data-ep-theme] {
+  --k-bg: var(--ep-theme-background);
+  --k-surface: var(--ep-theme-surface);
+  --k-surface-alt: var(--ep-theme-color-surface-alt);
+  --k-surface-muted: var(--ep-theme-surface-muted);
+  --k-text: var(--ep-theme-text);
+  --k-muted: var(--ep-theme-text-muted);
+  --k-border: var(--ep-theme-border);
+  --k-border-strong: var(--ep-theme-color-border-strong);
+  --k-accent: var(--ep-theme-primary);
+  --k-accent-strong: var(--ep-theme-action-bg);
+  --k-accent-hover: var(--ep-theme-action-bg-hover);
+  --k-on-accent: var(--ep-theme-action-fg);
+  --k-highlight: var(--ep-theme-status-highlight);
+  --k-positive: var(--ep-theme-status-positive);
+  --k-warning: var(--ep-theme-status-warning);
+  --k-danger: var(--ep-theme-danger);
+  --k-header-bg: var(--ep-theme-header-bg);
+  --k-header-text: var(--ep-theme-header-text);
+  --k-nav-bg: var(--ep-theme-nav-bg);
+  --k-nav-text: var(--ep-theme-nav-text);
+  --k-focus: var(--ep-theme-focus-ring);
+  --k-font: var(--ep-theme-type-family-body);
+  --k-display: var(--ep-theme-type-family-display);
+  --k-mono: var(--ep-theme-type-family-mono);
+  --k-display-weight: var(--ep-theme-type-display-weight);
+  --k-display-transform: var(--ep-theme-type-display-transform);
+  --k-display-tracking: var(--ep-theme-type-display-tracking);
+  --k-fs: var(--ep-theme-font-size);
+  --k-fs-small: var(--ep-theme-type-size-small);
+  --k-fs-title: var(--ep-theme-type-size-title);
+  --k-fs-display: var(--ep-theme-type-size-display);
+  --k-r: var(--ep-theme-radius);
+  --k-r-card: var(--ep-theme-corner-card);
+  --k-r-chip: var(--ep-theme-corner-chip);
+  --k-r-button: var(--ep-theme-corner-button);
+  --k-shadow-card: var(--ep-theme-shadow-card);
+  --k-shadow-pop: var(--ep-theme-shadow-pop);
+  --k-nav-h: var(--ep-theme-layout-nav-height);
+  --k-content-max: var(--ep-theme-layout-content-max);
+  --k-chat-w: var(--ep-theme-layout-chat-width);
+  --k-control-h: var(--ep-theme-sizing-control-height);
+  --k-row-h: var(--ep-theme-sizing-row-height);
+  --k-xs: calc(var(--ep-theme-density) * 0.5);
+  --k-sm: var(--ep-theme-density);
+  --k-md: calc(var(--ep-theme-density) * 2);
+  --k-lg: calc(var(--ep-theme-density) * 3);
+  --k-xl: calc(var(--ep-theme-density) * 6);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+
+.pk-muted { color: var(--k-muted); font-size: var(--k-fs-small); margin: 0; }
+.pk-link { color: var(--k-accent-strong); font-weight: 600; text-decoration: none; align-self: flex-start; }
+.pk-link:hover { text-decoration: underline; }
+.pk-error { padding: var(--k-sm) var(--k-md); border: 1px solid var(--k-danger); color: var(--k-danger); background: var(--k-surface); border-radius: var(--k-r); font-size: var(--k-fs-small); }
+.pk-notice { padding: var(--k-sm) var(--k-md); background: var(--k-highlight); color: var(--k-text); border-radius: var(--k-r); }
+.pk-icon-btn { background: none; border: 1px solid var(--k-border); color: var(--k-text); width: var(--k-control-h); height: var(--k-control-h); border-radius: var(--k-r); cursor: pointer; font: inherit; font-size: 18px; flex: none; }
+.pk-unknown, .ep-unknown { border: 1px dashed var(--k-border-strong); border-radius: var(--k-r); padding: var(--k-sm); color: var(--k-muted); font-size: var(--k-fs-small); }
+
+/* Quote host */
+.pk-quote { display: flex; flex-direction: column; gap: var(--k-md); min-width: 0; }
+.pk-quote > .ep-surface { background: transparent; }
+
+/* Chat */
+.pk-chat { background: var(--k-surface); color: var(--k-text); border: 1px solid var(--k-border); border-radius: var(--k-r-card); display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
+.pk-chat__head { display: flex; justify-content: space-between; align-items: center; gap: var(--k-sm); padding: var(--k-sm) var(--k-md); border-bottom: 1px solid var(--k-border); }
+.pk-chat__title { margin: 0; font-family: var(--k-mono); font-size: var(--k-fs-small); text-transform: uppercase; letter-spacing: 0.08em; }
+.pk-chat__log { flex: 1; overflow: auto; padding: var(--k-md); display: flex; flex-direction: column; gap: var(--k-md); }
+.pk-chat__empty { display: flex; flex-direction: column; gap: var(--k-sm); }
+.pk-bubble { padding: var(--k-sm) var(--k-md); border-radius: var(--k-r); max-width: 100%; }
+.pk-bubble--user { align-self: flex-end; background: var(--k-accent-strong); color: var(--k-on-accent); }
+.pk-bubble--agent { background: var(--k-bg); border: 1px solid var(--k-border); overflow-x: auto; padding: var(--k-sm); }
+.pk-bubble--agent > .ep-surface { background: transparent; }
+.pk-example { display: block; width: 100%; text-align: left; padding: var(--k-sm); background: var(--k-bg); color: var(--k-text); border: 1px dashed var(--k-border-strong); border-radius: var(--k-r); cursor: pointer; font: inherit; }
+.pk-example:hover { border-color: var(--k-accent-strong); }
+.pk-chat__form { display: flex; gap: var(--k-sm); padding: var(--k-md); border-top: 1px solid var(--k-border); }
+.pk-chat__form input { flex: 1; min-width: 0; height: var(--k-control-h); padding: 0 var(--k-sm); border: 1px solid var(--ep-theme-control-border); border-radius: var(--k-r); background: var(--ep-theme-control-bg); color: var(--k-text); font: inherit; }
+.pk-chat__form button { height: var(--k-control-h); padding: 0 var(--k-md); background: var(--k-accent-strong); color: var(--k-on-accent); border: 0; border-radius: var(--k-r-button); font: inherit; font-weight: 600; cursor: pointer; }
+.pk-chat__form button:hover { background: var(--k-accent-hover); }
+.pk-chat__form button:disabled { opacity: 0.5; cursor: default; }
+
+/* In-portal proposal page (until the standalone proposal portal) */
+.pk-proposal { max-width: 1000px; display: flex; flex-direction: column; gap: var(--k-md); }
+.pk-proposal__sheet { border-radius: var(--k-r-card); overflow: hidden; box-shadow: var(--k-shadow-pop); }
+.pk-proposal__sheet > .ep-surface { padding: var(--k-xl); }
+.pk-proposal__sheet > .ep-surface + .ep-surface { padding-top: 0; }

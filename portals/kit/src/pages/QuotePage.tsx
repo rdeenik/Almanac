@@ -1,38 +1,34 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useNavigate, useParams, useSearchParams, Link } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { createRenderer } from "@everpure/a2ui-react";
-import { usePortalConfig } from "../index.js";
+import { usePortal } from "../context.js";
 import { bff } from "../bff.js";
 import { routeAction } from "../actions.js";
 
 const action = (name: string, surfaceId: string, context: Record<string, unknown>) =>
   ({ version: "1.0", action: { name, surfaceId, sourceComponentId: "portal", timestamp: new Date().toISOString(), context } });
 
-export function QuotePage() {
+/** Hosts the quote service's surface. The portal knows nothing about quote rules or prices; the shell passes the
+ * back link and owns everything around it. */
+export function QuotePage({ backTo, backLabel }: { backTo?: string; backLabel?: string }) {
   const { quoteId = "" } = useParams();
   const [params] = useSearchParams();
   const step = params.get("step");
-  const config = usePortalConfig();
-  const navigate = useNavigate();
-  // navigate changes identity on every route change; keep the renderer (and its surfaces) stable.
-  const navRef = useRef(navigate);
-  navRef.current = navigate;
+  const { config, onPortalAction, reloadKey, reload } = usePortal();
+  const actionRef = useRef(onPortalAction);
+  actionRef.current = onPortalAction;
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<ReactNode>(null);
   const [tco, setTco] = useState(false);
 
-  // The TCO comparison is a separate service's surface. This app places it under the quote and refreshes it after
-  // every quote change, because the comparison uses the quote's capacity and price.
+  // The TCO comparison is a separate service's surface, placed under the quote and refreshed after quote changes.
   const refreshTco = useRef<() => void>(() => undefined);
   const renderer = useMemo(() => createRenderer({
     theme: config.theme,
     onAction: async (a) => {
       setError(null);
       try {
-        const r = await routeAction(a, (name, ctx) => {
-          if (name === "portal.openQuote") navRef.current(`/quote/${encodeURIComponent(String(ctx.quoteId))}?step=${Number(ctx.step ?? 1)}`);
-          else if (name === "portal.openOpportunities") navRef.current("/");
-        });
+        const r = await routeAction(a, (name, ctx) => actionRef.current(name, ctx));
         if (a.name.startsWith("quote.")) setTimeout(() => refreshTco.current(), 0);
         return r;
       } catch (e) {
@@ -40,11 +36,12 @@ export function QuotePage() {
       }
     },
     onOutcome: (o) => {
-      if (o.type === "quote.submitted") setNotice(`Quote ${o.quoteId} submitted for approval.`);
-      if (o.type === "proposal.created") setNotice(<>Proposal ready for {String(o.quoteId)}. <Link to={`/proposal/${encodeURIComponent(String(o.quoteId))}`}>Open proposal</Link></>);
+      if (o.type === "quote.submitted") { setNotice(`Quote ${o.quoteId} submitted for approval.`); reload(); }
+      if (o.type === "proposal.created") { setNotice(<>Proposal ready for {String(o.quoteId)}. <Link to={`/proposal/${encodeURIComponent(String(o.quoteId))}`}>Open proposal</Link></>); reload(); }
     },
     onError: (e) => console.warn("A2UI renderer reported a problem", e),
-  }), [quoteId, config.theme]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [quoteId, config.theme, reloadKey]);
 
   refreshTco.current = useCallback(() => {
     bff.a2ui("sales.tco", action("tco.open", `tco-${quoteId}`, { quoteId }))
@@ -61,11 +58,12 @@ export function QuotePage() {
   }, [renderer, quoteId, step]);
 
   return (
-    <section className="quote-page">
-      {notice ? <div className="notice">{notice}</div> : null}
-      {error ? <div className="notice notice-error" role="alert">{error}</div> : null}
+    <section className="pk-quote">
+      {backTo ? <Link className="pk-link" to={backTo}>{backLabel ?? "← Back"}</Link> : null}
+      {notice ? <div className="pk-notice">{notice}</div> : null}
+      {error ? <div className="pk-error" role="alert">{error}</div> : null}
       <renderer.Surface surfaceId={`quote-${quoteId}`} />
-      {tco ? <div className="tco-section"><renderer.Surface surfaceId={`tco-${quoteId}`} /></div> : null}
+      {tco ? <div className="pk-tco"><renderer.Surface surfaceId={`tco-${quoteId}`} /></div> : null}
     </section>
   );
 }

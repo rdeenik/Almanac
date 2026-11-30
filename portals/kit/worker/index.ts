@@ -152,17 +152,39 @@ export function createPortalWorker() {
     // Identity as the token states it. The browser never configures its persona.
     return c.json({ appId: String(claims.sub).replace(/^app:/, ""), persona: claims.persona, scopes: String(claims.scope).split(" "), audiences: claims.aud, expiresAt: claims.exp });
   });
-  // Demo opportunities, with the quotes the quote service holds for each (so chat-created quotes show up).
-  app.get("/bff/opportunities", async (c) => c.json(await Promise.all(DEMO_OPPORTUNITIES.map(async (o) => {
-    let quotes: { id: string; status: string }[] = o.quoteId ? [{ id: o.quoteId, status: "draft" }] : [];
+  // Demo opportunities (illustrative CRM data) with the quotes the quote service holds for each. Statuses and amounts
+  // come from the quote service, persona-filtered there; the portal never computes them.
+  type QuoteRow = { id: string; opportunityId: string; status: string; total: number; updatedAt: string; name: string };
+  const toItem = (q: QuoteRow) => ({ quoteId: q.id, opportunityId: q.opportunityId, name: q.name, status: q.status, total: q.total, updatedAt: q.updatedAt, proposalUrl: null as string | null });
+  const allQuotes = async (env: PortalEnv): Promise<QuoteRow[] | null> => {
     try {
-      const res = await callService(c.env, "sales.quote", `/quotes?opportunityId=${encodeURIComponent(o.id)}`, { method: "GET" });
-      if (res.ok) quotes = ((await res.json()) as { quotes: { id: string; status: string }[] }).quotes.map((q) => ({ id: q.id, status: q.status }));
+      const res = await callService(env, "sales.quote", "/quotes", { method: "GET" });
+      return res.ok ? ((await res.json()) as { quotes: QuoteRow[] }).quotes : null;
     } catch {
-      // Quote service unreachable: show the static demo data rather than nothing.
+      return null; // quote service unreachable
     }
-    return { id: o.id, name: o.name, account: o.account, quoteId: quotes[0]?.id ?? null, quotes };
-  }))));
+  };
+  app.get("/bff/opportunities", async (c) => {
+    const quotes = await allQuotes(c.env);
+    return c.json(DEMO_OPPORTUNITIES.map((o) => ({
+      id: o.id, name: o.name, account: o.account, stage: o.stage,
+      quotes: quotes ? quotes.filter((q) => q.opportunityId === o.id).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })).map(toItem)
+        : o.quoteId ? [{ quoteId: o.quoteId, opportunityId: o.id, name: "", status: "draft", total: 0, updatedAt: "", proposalUrl: null }] : [],
+    })));
+  });
+  app.get("/bff/quotes", async (c) => {
+    const quotes = await allQuotes(c.env);
+    if (!quotes) throw new BffError(502, "quote_service", "The quote service is unavailable.");
+    return c.json(quotes.map((q) => ({ ...toItem(q), account: DEMO_OPPORTUNITIES.find((o) => o.id === q.opportunityId)?.account ?? q.opportunityId })));
+  });
+  // "New quote" on an opportunity: an empty draft that opens on the Catalog step.
+  app.post("/bff/quotes", async (c) => {
+    let body: { opportunityId?: unknown };
+    try { body = (await c.req.json()) as { opportunityId?: unknown }; } catch { throw new BffError(400, "invalid_request", "Not valid JSON."); }
+    const opportunityId = String(body.opportunityId ?? "");
+    if (!DEMO_OPPORTUNITIES.some((o) => o.id === opportunityId)) throw new BffError(404, "not_found", "Unknown opportunity.");
+    return relay(await callService(c.env, "sales.quote", "/quotes", { method: "POST", body: JSON.stringify({ opportunityId }) }));
+  });
 
   app.post("/bff/a2ui/:serviceId", async (c) => {
     const serviceId = c.req.param("serviceId");
