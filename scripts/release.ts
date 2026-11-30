@@ -1,8 +1,8 @@
 #!/usr/bin/env tsx
-// Freezes catalog versions into a2ui/catalogs/ and packs @everpure/tokens and @everpure/a2ui-react into published/.
+// Freezes catalog versions into a2ui/catalogs/ and packs @purplestar/tokens and @purplestar/a2ui-react into published/.
 //
 //   npm run release                              release the versions in the sources as they are
-//   npm run release -- --bump everpure-a2ui-react=minor   bump a package version first (patch | minor | major)
+//   npm run release -- --bump purplestar-a2ui-react=minor   bump a package version first (patch | minor | major)
 //   npm run release -- --dry-run                 show what would be written
 //
 // Rules (the catalog is a contract):
@@ -25,8 +25,8 @@ const readJson = <T = any>(p: string): T => JSON.parse(readFileSync(p, "utf8"));
 const TOKEN = "{{PLATFORM_URL}}";
 
 export const PACKAGES = [
-  { short: "everpure-tokens", dir: "packages/tokens" },
-  { short: "everpure-a2ui-react", dir: "packages/a2ui-react" },
+  { short: "purplestar-tokens", dir: "packages/tokens" },
+  { short: "purplestar-a2ui-react", dir: "packages/a2ui-react" },
 ] as const;
 const CATALOG_SOURCES = [
   { name: "core", major: 1, file: "packages/catalogs/catalogs/core/v1/1.0.json" },
@@ -161,7 +161,7 @@ const cmpSemver = cmp;
 
 export function main(argv: string[]) {
   const bumps: Record<string, string> = {};
-  for (let i = 0; i < argv.length; i++) if (argv[i] === "--bump") { const [k, v] = (argv[++i] ?? "").split("="); bumps[k.startsWith("everpure-") ? k : `everpure-${k}`] = v; }
+  for (let i = 0; i < argv.length; i++) if (argv[i] === "--bump") { const [k, v] = (argv[++i] ?? "").split("="); bumps[k.startsWith("purplestar-") ? k : `purplestar-${k}`] = v; }
   for (const k of Object.keys(bumps)) if (!PACKAGES.some((p) => p.short === k)) throw new ReleaseError(`Unknown package "${k}". Use one of: ${PACKAGES.map((p) => p.short).join(", ")}`);
   const dry = argv.includes("--dry-run");
 

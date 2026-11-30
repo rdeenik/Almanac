@@ -4,7 +4,7 @@ import { RegistryError, SANDBOX_TTL_DAYS } from "./registry.js";
 import type { ServiceStore } from "./service-store.js";
 import type { Manifest } from "./resolve.js";
 import { cmpVersion, satisfies } from "./files.js";
-import { THEME_NAMES } from "@everpure/contracts";
+import { THEME_NAMES } from "@purplestar/contracts";
 
 export const MAX_SANDBOX_APPS_PER_BUILDER = 10;
 export const builderActor = (builderId: string) => `builder:${builderId}`;

@@ -1,6 +1,6 @@
 import { jwtVerify, createLocalJWKSet, decodeProtectedHeader, errors, type JSONWebKeySet } from "jose";
-import type { AccessTokenClaims } from "@everpure/contracts";
-import { PERSONAS } from "@everpure/contracts";
+import type { AccessTokenClaims } from "@purplestar/contracts";
+import { PERSONAS } from "@purplestar/contracts";
 import { parseBearer } from "./secrets.js";
 
 export type VerifyResult =

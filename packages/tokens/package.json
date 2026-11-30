@@ -1,6 +1,6 @@
 {
-  "name": "@everpure/tokens",
-  "version": "2.0.0",
+  "name": "@purplestar/tokens",
+  "version": "3.0.0",
   "type": "module",
   "description": "Design tokens (W3C DTCG): a palette and four semantic themes (helix, command-center, pure1, proposal) built to CSS variables, upstream --a2ui-* mappings, chart themes, self-hosted fonts and a 1.x compatibility layer.",
   "files": [
@@ -35,7 +35,7 @@
     "@fontsource/inter": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0"
   },
-  "everpure": {
-    "changes": "2.0.0: new token architecture. A palette plus four semantic themes (helix, command-center, pure1, proposal) as --ep-theme-* variables scoped to .ep-theme-<id>, mapped onto the upstream --a2ui-* variables, with --chart-* variables and typed chart themes. A WCAG AA contrast gate runs at build time. Fonts: Antonio, Inter, JetBrains Mono and IBM Plex Sans Condensed, self-hosted. css/compat-v1.css keeps the 1.x variable names working."
+  "purplestar": {
+    "changes": "3.0.0: renamed from @everpure/tokens 2.0.0 for the PurpleStar brand. Same tokens and themes; every CSS name moves from the ep prefix to ps (--ps-theme-*, .ps-theme-<id>, [data-ps-theme]). 2.0.0: new token architecture. A palette plus four semantic themes (helix, command-center, pure1, proposal) as --ps-theme-* variables scoped to .ps-theme-<id>, mapped onto the upstream --a2ui-* variables, with --chart-* variables and typed chart themes. A WCAG AA contrast gate runs at build time. Fonts: Antonio, Inter, JetBrains Mono and IBM Plex Sans Condensed, self-hosted. css/compat-v1.css keeps the 1.x variable names working."
   }
 }

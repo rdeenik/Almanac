@@ -412,15 +412,15 @@
           "dataModel": {
             "f": {
               "family": [
-                "TessArray"
+                "PurpleBlock"
               ]
             },
             "sel": "",
             "items": [
               {
                 "id": "fa-c70-r4",
-                "title": "TessArray",
-                "tag": "//C70-R4",
+                "title": "PurpleBlock",
+                "tag": "//Stor65",
                 "stats": [
                   {
                     "label": "Rack Units",
@@ -437,7 +437,7 @@
                 "priceLabel": "Starting Hardware Price",
                 "price": "$9,830.00",
                 "facets": {
-                  "family": "TessArray"
+                  "family": "PurpleBlock"
                 }
               }
             ]
@@ -460,8 +460,8 @@
             {
               "id": "root",
               "component": "ProductHeader",
-              "name": "TessArray",
-              "tag": "//C70-R4",
+              "name": "PurpleBlock",
+              "tag": "//Stor65",
               "specs": {
                 "@path": "/specs"
               },
@@ -737,8 +737,8 @@
                 "subtitle": "Appliance 1",
                 "qty": 1,
                 "price": "$41,983.20",
-                "title": "TessArray",
-                "tag": "//C70-R4",
+                "title": "PurpleBlock",
+                "tag": "//Stor65",
                 "groups": [
                   {
                     "lines": [
@@ -877,7 +877,7 @@
               "id": "root",
               "component": "Image",
               "url": "http://localhost:8790/tco/chart.svg?capacityTb=350&termMonths=36&workload=VMware",
-              "description": "Five-year TCO. Tessera $275,180 compared with Generic legacy array $533,033.",
+              "description": "Five-year TCO. PurpleStar $275,180 compared with Generic legacy array $533,033.",
               "fit": "contain",
               "variant": "header"
             }

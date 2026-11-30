@@ -1,8 +1,8 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import { A2uiRequest, AGENT_ACTIONS, DEMO_OPPORTUNITIES, CAPACITIES_TB, TERMS_MONTHS, cfgToQuoteFields, completeCfg, type AccessTokenClaims, type DemoOpportunity } from "@everpure/contracts";
-import { parseBearer, wwwAuthenticate, type VerifyResult } from "@everpure/auth";
+import { A2uiRequest, AGENT_ACTIONS, DEMO_OPPORTUNITIES, CAPACITIES_TB, TERMS_MONTHS, cfgToQuoteFields, completeCfg, type AccessTokenClaims, type DemoOpportunity } from "@purplestar/contracts";
+import { parseBearer, wwwAuthenticate, type VerifyResult } from "@purplestar/auth";
 import { fromLlm, matchOpportunity, parseIntent, sliderCapacity, type Intent, type LlmIntent } from "./intent.js";
 import { HELP, STEP_IDS, compareReply, createdReply, fieldsStep, opportunityStep, summaryStep, textReply, type StepId } from "./replies.js";
 import { QuoteServiceError, type QuoteClient } from "./quote-client.js";

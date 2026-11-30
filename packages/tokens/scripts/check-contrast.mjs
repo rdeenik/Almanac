@@ -61,7 +61,7 @@ export function checkThemes(themes) {
     };
     for (const [fg, bg, min] of PAIRS) check(fg, bg, min);
 
-    // Chart: Everpure series are the highlighted family and must stay distinguishable; the comparison target's
+    // Chart: PurpleStar series are the highlighted family and must stay distinguishable; the comparison target's
     // series are muted tones that step in lightness. Values are printed on segments, so labels need 4.5:1.
     for (const k of ["chart.text", "chart.text-muted", "chart.emphasis"]) check(k, "chart.surface", 4.5);
     for (const [fam, minGap] of [["series", 45], ["competitor-series", 0]]) {
@@ -81,7 +81,7 @@ export function checkThemes(themes) {
         }
       }
     }
-    // The comparison target must read as muted next to Everpure: less color on average.
+    // The comparison target must read as muted next to PurpleStar: less color on average.
     const sat = (h) => { const [r, g, b] = hex(h); return Math.max(r, g, b) - Math.min(r, g, b); };
     const avg = (fam) => [1, 2, 3, 4, 5].reduce((a, i) => a + sat(v(`chart.${fam}-${i}`)), 0) / 5;
     if (avg("competitor-series") >= avg("series")) failures.push(`${th.id}: chart competitor series are not more muted than the brand series`);

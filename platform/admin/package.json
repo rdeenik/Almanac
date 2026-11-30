@@ -10,9 +10,9 @@
   },
   "dependencies": {
     "@almanac/core": "*",
-    "@everpure/auth": "*",
-    "@everpure/contracts": "*",
-    "@everpure/tokens": "*",
+    "@purplestar/auth": "*",
+    "@purplestar/contracts": "*",
+    "@purplestar/tokens": "*",
     "hono": "^4.13.0",
     "jose": "^6.2.0"
   },

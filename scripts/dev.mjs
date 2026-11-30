@@ -37,8 +37,8 @@ function run(cmd, args, cwd) {
 const once = process.argv.includes("--setup-only");
 
 // 1. Build shared packages and web assets once (watchers keep them fresh afterwards).
-run("npm", ["run", "build", "-w", "@everpure/tokens", "-w", "@everpure/a2ui-react", "--if-present"]);
-run("npm", ["run", "build", "-w", "@almanac/web", "-w", "@everpure/partner-portal", "-w", "@everpure/seller-portal", "--if-present"]);
+run("npm", ["run", "build", "-w", "@purplestar/tokens", "-w", "@purplestar/a2ui-react", "--if-present"]);
+run("npm", ["run", "build", "-w", "@almanac/web", "-w", "@purplestar/partner-portal", "-w", "@purplestar/seller-portal", "--if-present"]);
 run("node", ["scripts/stage-api-assets.mjs"]);
 
 // 2. Local D1 migrations (shared state dir, so registry and admin see the same database).
@@ -70,7 +70,7 @@ for (const [i, w] of WORKERS.entries()) {
   p.stderr.on("data", out);
   procs.push(p);
 }
-for (const ws of ["@almanac/web", "@everpure/partner-portal", "@everpure/seller-portal"]) {
+for (const ws of ["@almanac/web", "@purplestar/partner-portal", "@purplestar/seller-portal"]) {
   procs.push(spawn("npm", ["run", "dev", "-w", ws], { cwd: root, stdio: ["ignore", "ignore", "inherit"] }));
 }
 

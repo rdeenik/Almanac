@@ -18,14 +18,14 @@ function render({ props, buildChild }: { props: Props; buildChild: (id: string) 
   const currency = props.currency ?? "USD";
   const lines = asArray<Line>(props.lines);
   return (
-    <section className="ep2-price" aria-label={props.title ?? "Price summary"}>
-      {props.title ? <div className="ep2-price-title">{props.title}</div> : null}
+    <section className="ps2-price" aria-label={props.title ?? "Price summary"}>
+      {props.title ? <div className="ps2-price-title">{props.title}</div> : null}
       {lines.map((l, i) => {
         const strong = l.tone === "strong" || (props.emphasis === "last" && i === lines.length - 1);
         return (
-          <div className="ep2-price-line" data-kind={l.kind ?? "charge"} data-tone={strong ? "strong" : (l.tone ?? "normal")} key={i}>
-            <span className="ep2-muted">{l.label}</span>
-            <span className="ep2-amt">
+          <div className="ps2-price-line" data-kind={l.kind ?? "charge"} data-tone={strong ? "strong" : (l.tone ?? "normal")} key={i}>
+            <span className="ps2-muted">{l.label}</span>
+            <span className="ps2-amt">
               {l.amount === undefined && l.value !== undefined ? (
                 String(l.value)
               ) : (
@@ -38,14 +38,14 @@ function render({ props, buildChild }: { props: Props; buildChild: (id: string) 
           </div>
         );
       })}
-      <div className="ep2-price-total">
+      <div className="ps2-price-total">
         <span>Total</span>
         <span>
           <strong>{formatMoney(props.total, currency)}</strong>
-          {props.period ? <span className="ep2-muted"> {props.period}</span> : null}
+          {props.period ? <span className="ps2-muted"> {props.period}</span> : null}
         </span>
       </div>
-      {props.note ? <div className="ep2-muted" style={{ fontSize: ".8em" }}>{props.note}</div> : null}
+      {props.note ? <div className="ps2-muted" style={{ fontSize: ".8em" }}>{props.note}</div> : null}
       {props.child ? <div>{buildChild(props.child) as never}</div> : null}
     </section>
   );

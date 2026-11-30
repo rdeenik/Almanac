@@ -1,4 +1,4 @@
-import { verifyToken } from "@everpure/auth";
+import { verifyToken } from "@purplestar/auth";
 import { createApp } from "./app.js";
 import { bindingUpstreams, type BindingEnv } from "./clients.js";
 

@@ -4,9 +4,9 @@ import { GridApi, PanelApi, BreadcrumbsApi, ActionBarApi, DialogApi } from "../a
 import { arr, refBase, refId } from "./shared";
 
 export const Grid = createComponentImplementation(GridApi, ({ props, buildChild }) => (
-  <div className="ep2-grid" data-gap={props.gap ?? "md"} style={{ "--ep-grid-cols": props.columns } as CSSProperties}>
+  <div className="ps2-grid" data-gap={props.gap ?? "md"} style={{ "--ps-grid-cols": props.columns } as CSSProperties}>
     {arr(props.children).map((c, i) => (
-      <div className="ep2-grid-cell" key={refId(c) || i}>
+      <div className="ps2-grid-cell" key={refId(c) || i}>
         {buildChild(refId(c), refBase(c))}
       </div>
     ))}
@@ -17,25 +17,25 @@ export const Panel = createComponentImplementation(PanelApi, ({ props, buildChil
   const [open, setOpen] = useState(true);
   const collapsible = !!props.collapsible && !!props.title;
   return (
-    <section className="ep2-panel" data-tone={props.tone ?? "plain"} aria-label={props.title ?? undefined}>
+    <section className="ps2-panel" data-tone={props.tone ?? "plain"} aria-label={props.title ?? undefined}>
       {props.title ? (
-        <header className="ep2-panel-head">
+        <header className="ps2-panel-head">
           <h3>{props.title}</h3>
           {collapsible ? (
             <button
               type="button"
-              className="ep2-iconbtn"
+              className="ps2-iconbtn"
               aria-expanded={open}
               aria-label={open ? `Collapse ${props.title}` : `Expand ${props.title}`}
               onClick={() => setOpen(!open)}
             >
-              <span aria-hidden="true" className="ep2-chev" data-open={open} />
+              <span aria-hidden="true" className="ps2-chev" data-open={open} />
             </button>
           ) : null}
         </header>
       ) : null}
       {open ? (
-        <div className="ep2-panel-body">
+        <div className="ps2-panel-body">
           {arr(props.children).map((c, i) => (
             <div key={refId(c) || i}>{buildChild(refId(c), refBase(c))}</div>
           ))}
@@ -48,7 +48,7 @@ export const Panel = createComponentImplementation(PanelApi, ({ props, buildChil
 export const Breadcrumbs = createComponentImplementation(BreadcrumbsApi, ({ props }) => {
   const items = arr(props.items);
   return (
-    <nav className="ep2-crumbs" aria-label="Breadcrumb">
+    <nav className="ps2-crumbs" aria-label="Breadcrumb">
       <ol>
         {items.map((it, i) => {
           const last = i === items.length - 1;
@@ -73,10 +73,10 @@ export const ActionBar = createComponentImplementation(ActionBarApi, ({ props })
   const [menu, setMenu] = useState<string | null>(null);
   const actions = arr(props.actions);
   const render = (a: any) => (
-    <span className="ep2-bar-item" key={a.id}>
+    <span className="ps2-bar-item" key={a.id}>
       <button
         type="button"
-        className="ep2-btn"
+        className="ps2-btn"
         data-variant={a.variant ?? "secondary"}
         disabled={!!a.disabled}
         aria-haspopup={a.menu ? "menu" : undefined}
@@ -84,10 +84,10 @@ export const ActionBar = createComponentImplementation(ActionBarApi, ({ props })
         onClick={() => (a.menu ? setMenu(menu === a.id ? null : a.id) : a.action?.())}
       >
         {a.label}
-        {a.menu ? <span aria-hidden="true" className="ep2-chev" data-open={menu === a.id} /> : null}
+        {a.menu ? <span aria-hidden="true" className="ps2-chev" data-open={menu === a.id} /> : null}
       </button>
       {a.menu && menu === a.id ? (
-        <ul className="ep2-menu" role="menu">
+        <ul className="ps2-menu" role="menu">
           {arr(a.menu).map((m, i) => (
             <li key={i} role="none">
               <button
@@ -107,9 +107,9 @@ export const ActionBar = createComponentImplementation(ActionBarApi, ({ props })
     </span>
   );
   return (
-    <div className="ep2-bar" role="toolbar">
-      <div className="ep2-bar-side">{actions.filter((a) => a.align !== "end").map(render)}</div>
-      <div className="ep2-bar-side">{actions.filter((a) => a.align === "end").map(render)}</div>
+    <div className="ps2-bar" role="toolbar">
+      <div className="ps2-bar-side">{actions.filter((a) => a.align !== "end").map(render)}</div>
+      <div className="ps2-bar-side">{actions.filter((a) => a.align === "end").map(render)}</div>
     </div>
   );
 });
@@ -127,17 +127,17 @@ export const Dialog = createComponentImplementation(DialogApi, ({ props, buildCh
   const count = Number(props.count ?? 0);
   return (
     <>
-      <button type="button" className="ep2-btn" data-variant="secondary" onClick={() => setOpen(true)}>
+      <button type="button" className="ps2-btn" data-variant="secondary" onClick={() => setOpen(true)}>
         {props.label}
         {count ? (
-          <span className="ep2-count" aria-label={`${count} items`}>
+          <span className="ps2-count" aria-label={`${count} items`}>
             {count}
           </span>
         ) : null}
       </button>
       <dialog
         ref={ref}
-        className="ep2-dialog"
+        className="ps2-dialog"
         aria-label={title ?? undefined}
         onClose={() => setOpen(false)}
         onClick={(e) => {
@@ -146,11 +146,11 @@ export const Dialog = createComponentImplementation(DialogApi, ({ props, buildCh
       >
         <header>
           <h3>{title}</h3>
-          <button type="button" className="ep2-iconbtn" aria-label="Close" onClick={() => setOpen(false)}>
+          <button type="button" className="ps2-iconbtn" aria-label="Close" onClick={() => setOpen(false)}>
             <span aria-hidden="true">×</span>
           </button>
         </header>
-        <div className="ep2-dialog-body">
+        <div className="ps2-dialog-body">
           {open ? arr(props.children).map((c, i) => <div key={refId(c) || i}>{buildChild(refId(c), refBase(c))}</div>) : null}
         </div>
       </dialog>

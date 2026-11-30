@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { verifyToken } from "@everpure/auth";
+import { verifyToken } from "@purplestar/auth";
 import { createApp } from "../src/app.js";
 import { tco } from "../src/tco.js";
 import { setup as quoteSetup, ISS } from "../../quote-service/test/helpers.js";

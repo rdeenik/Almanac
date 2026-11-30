@@ -1,5 +1,5 @@
 // The only place pricing rules live. ILLUSTRATIVE pricing for the prototype.
-import type { Persona } from "@everpure/contracts";
+import type { Persona } from "@purplestar/contracts";
 
 /** List rate per TB per month by term. */
 export const LIST_RATE_PER_TB_MONTH: Record<number, number> = { 12: 16, 36: 14, 60: 12.5 };
@@ -80,7 +80,7 @@ export interface BreakdownInput {
   capacityTb: number;
   termMonths: number;
   rateFactor?: number;
-  prefix?: "TA" | "TB";
+  prefix?: "PB" | "PF";
   model?: string;
   generation?: string;
   rackUnits?: number;
@@ -123,7 +123,7 @@ export function breakdown(i: BreakdownInput): Breakdown {
   const rate = LIST_RATE_PER_TB_MONTH[i.termMonths] * (i.rateFactor ?? 1);
   const totalList = round2(i.capacityTb * rate * i.termMonths);
   const totalNet = p.netTotal;
-  const pre = i.prefix ?? "TA", model = i.model ?? "C70-R4", gen = i.generation ?? "R4", ru = i.rackUnits ?? 3;
+  const pre = i.prefix ?? "PB", model = (i.model ?? "Stor65").toUpperCase(), gen = i.generation ?? "R4", ru = i.rackUnits ?? 3;
   const m = model.replace("-", "");
   const io = i.connectivity === "FC" ? "FC" : "ETH";
   type Item = { no: string; kind: QuoteLine["kind"]; sku: string; qty: number; term?: number; cat: Cat; w: number };

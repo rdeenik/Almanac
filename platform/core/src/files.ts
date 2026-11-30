@@ -1,7 +1,7 @@
 // Frozen files (catalogs, packages, skills, schemas) are repo files, not rows. The Worker reads them through the
 // ASSETS binding; Node tests read them from disk. Both go through this interface.
-import { PLATFORM_URL, PLATFORM_URL_TOKEN } from "@everpure/contracts";
-import type { CatalogDoc } from "@everpure/catalogs";
+import { PLATFORM_URL, PLATFORM_URL_TOKEN } from "@purplestar/contracts";
+import type { CatalogDoc } from "@purplestar/catalogs";
 
 export interface FileSource {
   /** Path relative to the repo root, for example "a2ui/catalogs/index.json". */

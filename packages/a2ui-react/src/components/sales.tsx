@@ -12,11 +12,11 @@ export const Stepper = createComponentImplementation(StepperApi, ({ props }) => 
   const steps = (props.steps ?? []) as string[];
   const current = Number(props.current ?? 0);
   return (
-    <ol className="ep-stepper" style={flex(props.weight)}>
+    <ol className="ps-stepper" style={flex(props.weight)}>
       {steps.map((s, i) => (
-        <li key={i} className={cls("ep-step", i < current && "ep-step-done", i === current && "ep-step-current")} aria-current={i === current ? "step" : undefined}>
-          <span className="ep-step-index">{i + 1}</span>
-          <span className="ep-step-label">{s}</span>
+        <li key={i} className={cls("ps-step", i < current && "ps-step-done", i === current && "ps-step-current")} aria-current={i === current ? "step" : undefined}>
+          <span className="ps-step-index">{i + 1}</span>
+          <span className="ps-step-label">{s}</span>
         </li>
       ))}
     </ol>
@@ -44,19 +44,19 @@ export const ChoicePicker = createComponentImplementation(ChoicePickerApi, ({ pr
     void props.action?.();
   };
   return (
-    <fieldset className="ep-choices" style={flex(props.weight)}>
-      {props.label ? <legend className="ep-field-label">{props.label}</legend> : null}
-      <div className="ep-chips" role={props.multiple ? "group" : "radiogroup"}>
+    <fieldset className="ps-choices" style={flex(props.weight)}>
+      {props.label ? <legend className="ps-field-label">{props.label}</legend> : null}
+      <div className="ps-chips" role={props.multiple ? "group" : "radiogroup"}>
         {props.options.map((o) => (
           <button
             key={o.value}
             type="button"
             role={props.multiple ? "checkbox" : "radio"}
             aria-checked={selected.has(o.value)}
-            className={cls("ep-chip", selected.has(o.value) && "ep-chip-on")}
+            className={cls("ps-chip", selected.has(o.value) && "ps-chip-on")}
             onClick={() => toggle(o.value)}
           >
-            {props.multiple && selected.has(o.value) ? <span className="ep-chip-check" aria-hidden="true">✓</span> : null}
+            {props.multiple && selected.has(o.value) ? <span className="ps-chip-check" aria-hidden="true">✓</span> : null}
             {String(o.label)}
           </button>
         ))}
@@ -96,12 +96,12 @@ function OptionTableView({ props }: { props: OptionTableProps }) {
   const isNum = (f?: string) => f && f !== "text";
   const tag = props.currentLabel ? String(props.currentLabel) : "";
   return (
-    <div className="ep-table-wrap" style={flex(props.weight)}>
-      <table className={cls("ep-table", props.selectable && "ep-table-selectable")}>
+    <div className="ps-table-wrap" style={flex(props.weight)}>
+      <table className={cls("ps-table", props.selectable && "ps-table-selectable")}>
         <thead>
           <tr>
             {props.selectable ? <th aria-label="Selected" /> : null}
-            {props.columns.map((c) => <th key={c.key} className={(c.align ?? (isNum(c.format) ? "end" : "start")) === "end" ? "ep-num" : undefined}>{c.label}</th>)}
+            {props.columns.map((c) => <th key={c.key} className={(c.align ?? (isNum(c.format) ? "end" : "start")) === "end" ? "ps-num" : undefined}>{c.label}</th>)}
           </tr>
         </thead>
         <tbody>
@@ -109,12 +109,12 @@ function OptionTableView({ props }: { props: OptionTableProps }) {
             const k = String(r[key] ?? i);
             const on = current === k;
             return (
-              <tr key={k} className={cls(on && "ep-row-on")} onClick={() => select(k)} aria-selected={props.selectable ? on : undefined}>
-                {props.selectable ? <td><span className={cls("ep-radio", on && "ep-radio-on")} /></td> : null}
+              <tr key={k} className={cls(on && "ps-row-on")} onClick={() => select(k)} aria-selected={props.selectable ? on : undefined}>
+                {props.selectable ? <td><span className={cls("ps-radio", on && "ps-radio-on")} /></td> : null}
                 {props.columns.map((c, ci) => (
-                  <td key={c.key} className={(c.align ?? (isNum(c.format) ? "end" : "start")) === "end" ? "ep-num" : undefined}>
+                  <td key={c.key} className={(c.align ?? (isNum(c.format) ? "end" : "start")) === "end" ? "ps-num" : undefined}>
                     {formatValue(r[c.key], c.format)}
-                    {ci === 0 && on && tag ? <span className="ep-tag">{tag}</span> : null}
+                    {ci === 0 && on && tag ? <span className="ps-tag">{tag}</span> : null}
                   </td>
                 ))}
               </tr>
@@ -132,31 +132,31 @@ export const PriceSummaryApi = { name: "PriceSummary", schema: z.object({ lines:
 export const PriceSummary = createComponentImplementation(PriceSummaryApi, ({ props }) => {
   const lines = (Array.isArray(props.lines) ? props.lines : []) as { key?: string; label: string; value: unknown; format?: string }[];
   return (
-    <div className="ep-price" style={flex(props.weight)}>
+    <div className="ps-price" style={flex(props.weight)}>
       <dl>
         {lines.map((l, i) => (
-          <div key={l.key ?? i} className={cls("ep-price-line", props.emphasis && l.key === props.emphasis && "ep-price-em")}>
+          <div key={l.key ?? i} className={cls("ps-price-line", props.emphasis && l.key === props.emphasis && "ps-price-em")}>
             <dt>{l.label}</dt>
-            <dd className="ep-num">{formatValue(l.value, l.format ?? "currency")}</dd>
+            <dd className="ps-num">{formatValue(l.value, l.format ?? "currency")}</dd>
           </div>
         ))}
       </dl>
-      {props.note ? <p className="ep-text ep-text-caption">{props.note}</p> : null}
+      {props.note ? <p className="ps-text ps-text-caption">{props.note}</p> : null}
     </div>
   );
 });
 
 export const StatRowApi = { name: "StatRow", schema: z.object({ label: CommonSchemas.DynamicString, value: CommonSchemas.DynamicString, unit: CommonSchemas.DynamicString.optional(), weight: Weight }) };
 export const StatRow = createComponentImplementation(StatRowApi, ({ props }) => (
-  <div className="ep-stat" style={flex(props.weight)}>
-    <span className="ep-stat-label">{props.label}</span>
-    <span className="ep-stat-value ep-num">{String(props.value ?? "")}{props.unit ? <span className="ep-stat-unit"> {props.unit}</span> : null}</span>
+  <div className="ps-stat" style={flex(props.weight)}>
+    <span className="ps-stat-label">{props.label}</span>
+    <span className="ps-stat-value ps-num">{String(props.value ?? "")}{props.unit ? <span className="ps-stat-unit"> {props.unit}</span> : null}</span>
   </div>
 ));
 
 export const BadgeApi = { name: "Badge", schema: z.object({ label: CommonSchemas.DynamicString, tone: z.enum(["neutral", "info", "success", "warning"]).optional(), weight: Weight }) };
 export const Badge = createComponentImplementation(BadgeApi, ({ props }) => (
-  <span className={cls("ep-badge", `ep-badge-${props.tone ?? "neutral"}`)} style={flex(props.weight)}>{String(props.label ?? "")}</span>
+  <span className={cls("ps-badge", `ps-badge-${props.tone ?? "neutral"}`)} style={flex(props.weight)}>{String(props.label ?? "")}</span>
 ));
 
 export const SALES_COMPONENTS_1_0 = [Stepper, ChoicePicker, OptionTable, PriceSummary];

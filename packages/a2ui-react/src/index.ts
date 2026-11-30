@@ -1,4 +1,4 @@
-export { createRenderer, adaptMessages, THEMES, type RendererOptions, type EverpureRenderer, type ActionEvent, type ActionResult, type Theme } from "./renderer.js";
+export { createRenderer, adaptMessages, THEMES, type RendererOptions, type PurpleStarRenderer, type ActionEvent, type ActionResult, type Theme } from "./renderer.js";
 export { COVERAGE, IMPLEMENTED, componentsFor, catalogFor, CORE_1_1_ADDED } from "./coverage.js";
 export * as v2 from "./v2/index.js";
 export { UnknownComponent, INTERNAL_CATALOG_ID } from "./components/unknown.js";

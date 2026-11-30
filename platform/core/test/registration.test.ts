@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { resolve as resolvePath } from "node:path";
 import { readFileSync } from "node:fs";
-import { CATALOG_IDS, PLATFORM_URL, THEME_NAMES } from "@everpure/contracts";
+import { CATALOG_IDS, PLATFORM_URL, THEME_NAMES } from "@purplestar/contracts";
 import { THEMES } from "../../../packages/tokens/src/core.js";
 import { Registry, ServiceStore, Frozen, createSafeFetch, evaluateManifest, registerVersion, resolve, listServices, substitute, isPrivateAddress, type RegistrationDeps } from "../src/index.js";
 import { memorySql } from "../src/memory-sql.js";
@@ -34,8 +34,8 @@ describe("registration", () => {
     const r = await registerVersion(await svc("sales.quote"), MANIFEST, deps, "svc_test");
     expect(r.report.errors).toEqual([]);
     expect(r.status).toBe(201);
-    // The quote service needs sales/v1 1.2 (Badge), which only @everpure/a2ui-react 1.1.0 renders.
-    expect([...r.report.compatibleRenderers].sort()).toEqual(["2.0.0", "2.0.1", "2.0.2"]);
+    // The quote service needs sales/v1 1.2 (Badge), which only @purplestar/a2ui-react 1.1.0 renders.
+    expect([...r.report.compatibleRenderers].sort()).toEqual(["3.0.0"]);
     expect(r.report.compatibleRenderers).not.toContain("1.0.0");
     expect(r.report.interfaces.map((i) => `${i.type}:${i.level}:${i.ok}`)).toEqual(["a2ui:validated:true", "api:documented:true"]);
     expect(r.report.health?.ok).toBe(true);
@@ -110,8 +110,8 @@ describe("resolve", () => {
     await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
     const r: any = await resolve({ services: [{ id: "sales.quote" }], theme: "pure1" }, { store, frozen: deps.frozen, linkBase: "https://almanac.test" });
     expect(r.ok).toBe(true);
-    expect(r.packages["@everpure/a2ui-react"].tarball).toBe("https://almanac.test/packages/everpure-a2ui-react/2.0.2.tgz");
-    expect(r.install).toContain("https://almanac.test/packages/everpure-tokens/2.0.0.tgz");
+    expect(r.packages["@purplestar/a2ui-react"].tarball).toBe("https://almanac.test/packages/purplestar-a2ui-react/3.0.0.tgz");
+    expect(r.install).toContain("https://almanac.test/packages/purplestar-tokens/3.0.0.tgz");
     expect(r.catalogs).toEqual([{ id: CATALOG_IDS.salesV2, version: "2.0" }]);
     expect(r.auth.tokenEndpoint).toBe(`${ISS}/oauth/token`);
     expect(r.rendererSetup).toContain(`theme: "pure1"`);
@@ -123,7 +123,7 @@ describe("resolve", () => {
     for (const f of fixtures) await store.insertVersion({ service_id: f.id, version: f.version, manifest: JSON.stringify(f), manifest_sha256: f.version, status: "active", replacement: null, validation_report: "{}" });
     const r: any = await resolve({ services: [{ id: "sales.quote" }, { id: "sales.proposal" }] }, { store, frozen: deps.frozen, linkBase: "https://almanac.test" });
     expect(r.ok).toBe(true);
-    expect(r.packages["@everpure/a2ui-react"].version).toBe("2.0.2");
+    expect(r.packages["@purplestar/a2ui-react"].version).toBe("3.0.0");
   });
 
   it("returns a readable conflict for two services needing different catalog majors", async () => {
@@ -199,9 +199,9 @@ describe("sandbox apps and app checks", () => {
     await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
     const { checkApp } = await import("../src/index.js");
     const r = await checkApp({
-      packageJson: { dependencies: { "@everpure/a2ui-react": "https://almanac.test/packages/everpure-a2ui-react/2.0.0.tgz", "@everpure/tokens": "^2.0.0" } },
+      packageJson: { dependencies: { "@purplestar/a2ui-react": "https://almanac.test/packages/purplestar-a2ui-react/3.0.0.tgz", "@purplestar/tokens": "^3.0.0" } },
       usedSurfaces: ["sales.quote/quote.builder", "sales.quote/quote.nope"],
-      tokenOverrides: { "--ep-theme-accent": "var(--brand)", "--ep-color-text": "black" },
+      tokenOverrides: { "--ps-theme-accent": "var(--brand)", "--ps-color-text": "black" },
       styleRules: ".card { color: #333; }",
       browserSource: "function OptionTable() {}\nfetch('https://sales-quote.test/a2ui', { headers: { authorization: 'Bearer x' } })",
       bffConfig: { vars: { APP_CLIENT_SECRET: "x" } },

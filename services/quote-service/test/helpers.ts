@@ -1,4 +1,4 @@
-import { issueToken, loadSigningKey, generateSigningJwk, verifyToken, JwksCache, type SigningKey } from "@everpure/auth";
+import { issueToken, loadSigningKey, generateSigningJwk, verifyToken, JwksCache, type SigningKey } from "@purplestar/auth";
 import { createApp } from "../src/app.js";
 import { memoryQuoteStore } from "../src/store.js";
 import type { TcoClient } from "../src/tco-client.js";

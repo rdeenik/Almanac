@@ -1,4 +1,4 @@
-import { CATALOG_IDS } from "@everpure/contracts";
+import { CATALOG_IDS } from "@purplestar/contracts";
 
 /** Illustrative sample usage for every catalog component (gallery and docs). */
 export interface ComponentSample {

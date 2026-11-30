@@ -1,6 +1,6 @@
 // REST API /api/v1. Reads need no credential (illustrative data only; reads go behind SSO before real data).
 import { Hono, type Context } from "hono";
-import { parseBearer } from "@everpure/auth";
+import { parseBearer } from "@purplestar/auth";
 import {
   Registry, ServiceStore, d1Sql, assetsFileSource, substitute, createSafeFetch, parseBindingMap,
   evaluateManifest, registerVersion, resolve, validateApp, listServices, capabilitiesOf, loadDeclaredCatalogs, validatePayload, parseCatalogRef,

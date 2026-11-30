@@ -1,6 +1,6 @@
 ---
-name: publish-an-everpure-service
-description: Use when building or changing a service that should be discoverable in Almanac, the Everpure service registry, or when asked to expose UI through A2UI, document an API, MCP server or A2A agent, secure a service with Almanac tokens, or register, version or deprecate a service. Covers the manifest, interfaces, token verification, scopes, validation and registration with an admin-issued key.
+name: publish-a-purplestar-service
+description: Use when building or changing a service that should be discoverable in Almanac, the PurpleStar service registry, or when asked to expose UI through A2UI, document an API, MCP server or A2A agent, secure a service with Almanac tokens, or register, version or deprecate a service. Covers the manifest, interfaces, token verification, scopes, validation and registration with an admin-issued key.
 metadata:
   version: "2.0.0"
   platform: "{{PLATFORM_URL}}"
@@ -8,7 +8,7 @@ metadata:
 
 # Publishing a service in Almanac
 
-Almanac at `{{PLATFORM_URL}}` is where apps and agents discover Everpure services and read their documentation, for every protocol a service offers. A service lists its interfaces in one manifest: **A2UI** (UI surfaces), **API** (OpenAPI), **MCP** and **A2A**. List only what you have. One is enough to start.
+Almanac at `{{PLATFORM_URL}}` is where apps and agents discover PurpleStar services and read their documentation, for every protocol a service offers. A service lists its interfaces in one manifest: **A2UI** (UI surfaces), **API** (OpenAPI), **MCP** and **A2A**. List only what you have. One is enough to start.
 
 For A2UI, your service describes its screens as JSON built only from Almanac catalog components. Apps render them in their own theme. Your service owns logic, rules, prices and permissions. It never sends HTML, code or styling.
 

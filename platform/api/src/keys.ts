@@ -1,4 +1,4 @@
-import { loadSigningKey, type SigningKey } from "@everpure/auth";
+import { loadSigningKey, type SigningKey } from "@purplestar/auth";
 import type { JWK } from "jose";
 import type { Env } from "./env.js";
 

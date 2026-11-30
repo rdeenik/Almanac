@@ -4,7 +4,7 @@ import sales11 from "../catalogs/sales/v1/1.1.json" with { type: "json" };
 import sales12 from "../catalogs/sales/v1/1.2.json" with { type: "json" };
 import core11 from "../catalogs/core/v1/1.1.json" with { type: "json" };
 import salesV2_20 from "../catalogs/sales/v2/2.0.json" with { type: "json" };
-import { PLATFORM_URL, PLATFORM_URL_TOKEN } from "@everpure/contracts";
+import { PLATFORM_URL, PLATFORM_URL_TOKEN } from "@purplestar/contracts";
 
 export type CatalogDoc = {
   catalogId: string;

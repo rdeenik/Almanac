@@ -162,7 +162,7 @@ export async function evaluateManifest(serviceId: string, input: { manifestUrl?:
     report.errors.push(...ifaceErrors);
     const rIndex = await d.frozen.packageIndex(RENDERER);
     report.compatibleRenderers = compatibleRenderers(rIndex, catalogNeeds(m, d.aliases));
-    if (!catErrors.length && !report.compatibleRenderers.length) report.warnings.push("No published @everpure/a2ui-react version covers these catalogs yet. Apps can't render this service until one is released.");
+    if (!catErrors.length && !report.compatibleRenderers.length) report.warnings.push("No published @purplestar/a2ui-react version covers these catalogs yet. Apps can't render this service until one is released.");
     const examples = a.surfaces.reduce((n, s) => n + s.examples.length, 0);
     rows.push({ type: "a2ui", descriptor_url: a.endpoint, level: "validated", ok: ifaceErrors.length ? 0 : 1,
       descriptor: JSON.stringify({ catalogs: a.catalogs, surfaces: a.surfaces.map((s) => ({ id: s.id, summary: s.summary, scopes: s.scopes, outcomes: s.outcomes ?? [] })), actions: a.actions }) });

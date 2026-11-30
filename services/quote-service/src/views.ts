@@ -1,7 +1,7 @@
 // Persona-filtered view data for the quote flow. PERSONA RULES LIVE HERE: fields a persona can't see are never
 // computed into its payload. Sellers see list, discounts, net and margin; partners see list and the partner price;
 // customers see list and the customer price (partner price plus the partner margin, see pricing.ts).
-import { DEMO_OPPORTUNITIES, FIELDS, PRICING_DISCLAIMER, fieldLabel, installRows, toFormValue, type Persona } from "@everpure/contracts";
+import { DEMO_OPPORTUNITIES, FIELDS, PRICING_DISCLAIMER, fieldLabel, installRows, toFormValue, type Persona } from "@purplestar/contracts";
 import { breakdown, customerLines, powerAndSpace, price, schedule, type Breakdown, type QuoteLine } from "./pricing.js";
 import { PRODUCTS, productById, type Product } from "./products.js";
 import type { Quote } from "./store.js";

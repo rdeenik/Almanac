@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { createRenderer } from "@everpure/a2ui-react";
-import { catalogAt, type CatalogDoc } from "@everpure/catalogs";
-import { PLATFORM_URL } from "@everpure/contracts";
-import quoteExamples from "@everpure/catalogs/examples/quote/examples.json";
-import agentExamples from "@everpure/catalogs/examples/quote-agent/examples.json";
+import { createRenderer } from "@purplestar/a2ui-react";
+import { catalogAt, type CatalogDoc } from "@purplestar/catalogs";
+import { PLATFORM_URL } from "@purplestar/contracts";
+import quoteExamples from "@purplestar/catalogs/examples/quote/examples.json";
+import agentExamples from "@purplestar/catalogs/examples/quote-agent/examples.json";
 
 type Example = { title: string; messages: Record<string, unknown>[] };
 const THEMES = ["helix", "command-center", "pure1", "proposal"] as const;

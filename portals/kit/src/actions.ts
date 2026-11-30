@@ -1,5 +1,5 @@
-import { serviceForAction, type A2uiResponse } from "@everpure/contracts";
-import type { ActionEvent } from "@everpure/a2ui-react";
+import { serviceForAction, type A2uiResponse } from "@purplestar/contracts";
+import type { ActionEvent } from "@purplestar/a2ui-react";
 import { bff } from "./bff.js";
 
 /** Route an A2UI action: portal.* stays in the browser, everything else goes through the BFF to its service. */

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { createRenderer } from "@everpure/a2ui-react";
-import { COMPONENT_SAMPLES, sampleMessages, type ComponentSample } from "@everpure/catalogs";
-import { CATALOG_IDS } from "@everpure/contracts";
+import { createRenderer } from "@purplestar/a2ui-react";
+import { COMPONENT_SAMPLES, sampleMessages, type ComponentSample } from "@purplestar/catalogs";
+import { CATALOG_IDS } from "@purplestar/contracts";
 import { PageHeader } from "../ui.js";
 import { GalleryV2 } from "./GalleryV2.js";
 
@@ -19,7 +19,7 @@ function SampleCell({ sample, theme, renderer }: { sample: ComponentSample; them
     return r;
   }, [sample, theme, renderer, id]);
   return (
-    <div className="gallery-cell rounded-xl p-4 ring-1 ring-slate-200" data-ep-theme={theme} style={{ background: "var(--ep-color-bg)" }}>
+    <div className="gallery-cell rounded-xl p-4 ring-1 ring-slate-200" data-ps-theme={theme} style={{ background: "var(--ps-color-bg)" }}>
       <r.Surface surfaceId={id} />
     </div>
   );

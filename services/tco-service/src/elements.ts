@@ -6,7 +6,7 @@
 //  - "chart":  the stacked-bar chart, an A2UI Image whose url is an SVG data: URI themed from tokens (see chart.ts).
 //  - "view":   headline figures (StatRow) and the cost breakdown (DataTable) with the saving.
 // Which consumer gets which parts is the host's decision; customers never get the picker (enforced here too).
-import type { A2uiComponent, Persona } from "@everpure/contracts";
+import type { A2uiComponent, Persona } from "@purplestar/contracts";
 import { COMPETITORS, tco, type Tco } from "./tco.js";
 import { chartAlt, chartDataUri, renderTcoChartSvg, type ChartThemeId } from "./chart.js";
 
@@ -66,10 +66,10 @@ export function buildElements(req: ElementsRequest, persona: Persona): Elements 
     components.push(
       { id: `${p}_view`, component: "Column", children: [`${p}_figures`, `${p}_table`] },
       { id: `${p}_figures`, component: "StatRow", stats: path("figures") },
-      { id: `${p}_table`, component: "DataTable", dense: true, columns: [{ key: "item", label: "Cost" }, { key: "ours", label: "Tessera", align: "end" }, { key: "theirs", label: req.pick.model, align: "end" }], rows: path("rows") },
+      { id: `${p}_table`, component: "DataTable", dense: true, columns: [{ key: "item", label: "Cost" }, { key: "ours", label: "PurpleStar", align: "end" }, { key: "theirs", label: req.pick.model, align: "end" }], rows: path("rows") },
     );
     Object.assign(data, {
-      figures: [{ label: "Tessera, 5 years", value: usd(t.ours) }, { label: `${req.pick.model}, 5 years`, value: usd(t.theirs) }, { label: "Estimated saving", value: usd(t.saving), trend: t.saving >= 0 ? "up" : "down" }],
+      figures: [{ label: "PurpleStar, 5 years", value: usd(t.ours) }, { label: `${req.pick.model}, 5 years`, value: usd(t.theirs) }, { label: "Estimated saving", value: usd(t.saving), trend: t.saving >= 0 ? "up" : "down" }],
       rows: [...t.rows.map((r, i) => ({ id: `r${i}`, cells: { item: r.item, ours: usd(r.ours), theirs: usd(r.theirs) } })), { id: "total", cells: { item: "Total, 5 years", ours: usd(t.ours), theirs: usd(t.theirs) } }],
     });
   }

@@ -19,7 +19,7 @@ const action = (name, context, surfaceId = "quote-Q-1042") => JSON.stringify({ v
 for (const [name, url] of [["registry", `${U.almanac}/health`], ["quote", `${U.quote}/health`], ["agent", `${U.agent}/health`], ["partner portal", `${U.partner}/`]]) {
   check(`${name} is up`, (await get(url)).status === 200, url);
 }
-for (const p of ["/", "/services", "/components", "/design", "/packages", "/skills", "/schemas/service/v1.json", "/.well-known/jwks.json", "/.well-known/oauth-authorization-server", "/a2ui/catalogs/sales/v1/catalog.json", "/packages/everpure-a2ui-react/index.json", "/skills/build-with-everpure-services/SKILL.md"]) {
+for (const p of ["/", "/services", "/components", "/design", "/packages", "/skills", "/schemas/service/v1.json", "/.well-known/jwks.json", "/.well-known/oauth-authorization-server", "/a2ui/catalogs/sales/v1/catalog.json", "/packages/purplestar-a2ui-react/index.json", "/skills/build-with-purplestar-services/SKILL.md"]) {
   check(`registry ${p}`, (await get(U.almanac + p)).status === 200);
 }
 const jwks = (await json(`${U.almanac}/.well-known/jwks.json`)).body;

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useOpportunities } from "@everpure/portal-kit";
+import { useOpportunities } from "@purplestar/portal-kit";
 import { NewQuoteButton, ProposalBadge, QuoteLine } from "./parts.js";
 import { CardArt, HeroArt } from "../art.js";
 import { Arrow, Cap, Deal, Help, Quote, Tag, Toolbox } from "../icons.js";

@@ -63,7 +63,7 @@ const PLATFORM_PAGES = [
   ["almanac-home", "/", "document.querySelector('dl dd')"],
   ["almanac-services", "/services", "document.querySelector('main a[href^=\"/services/\"]')"],
   ["almanac-service", "/services/sales.quote", "document.querySelector('main h1')"],
-  ["almanac-components", "/components", "document.querySelector('main .ep-surface')"],
+  ["almanac-components", "/components", "document.querySelector('main .ps-surface')"],
   ["almanac-design", "/design", "document.querySelector('main table')"],
   ["almanac-packages", "/packages", "document.querySelector('main pre')"],
   ["almanac-skills", "/skills", "document.querySelector('main a[download]')"],
@@ -77,7 +77,7 @@ for (const width of [1440, 400]) {
   }
   for (const portal of ["partner", "seller"]) {
     for (const step of [1, 2, 3]) {
-      await open(`${U[portal]}/quote/Q-1042?step=${step}`, width, "document.querySelector('.ep-stepper, .ep2-stepper')");
+      await open(`${U[portal]}/quote/Q-1042?step=${step}`, width, "document.querySelector('.ps-stepper, .ps2-stepper')");
       await shot(`${portal}-step${step}`, width);
     }
   }
@@ -85,12 +85,12 @@ for (const width of [1440, 400]) {
   await open(`${U.seller}/`, width, "document.querySelector('.chat-form input')");
   await evaluate(`(() => { const i = document.querySelector('.chat-form input'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Size 350 TB for VMware, 3 years'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
   await click("document.querySelector('.chat-form button')");
-  await waitFor("document.querySelector('.chat-agent .ep-table, .chat-agent .ep2-table')");
+  await waitFor("document.querySelector('.chat-agent .ps-table, .chat-agent .ps2-table')");
   await shot("seller-chat", width);
   await click("[...document.querySelectorAll('.chat-agent button')].find((b) => b.textContent.includes('Create quote'))");
   await waitFor("[...document.querySelectorAll('.chat-agent button')].some((b) => b.textContent.includes('Open quote'))");
   await shot("seller-chat-created", width);
-  await open(`${U.almanac}/components`, width, "document.querySelector('main .ep-surface')");
+  await open(`${U.almanac}/components`, width, "document.querySelector('main .ps-surface')");
   await shot("almanac-components", width);
 }
 ws.close();

@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { QuotePage, useOpportunities, useQuotes } from "@everpure/portal-kit";
+import { QuotePage, useOpportunities, useQuotes } from "@purplestar/portal-kit";
 import { NewQuoteButton, ProposalBadge, QuoteLine, usd } from "./parts.js";
 
 export function OpportunitiesPage() {

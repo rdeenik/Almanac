@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "{{PLATFORM_URL}}/schemas/service/v1.json",
-  "title": "Everpure service manifest, schema version 1",
+  "title": "PurpleStar service manifest, schema version 1",
   "description": "Served by each service at /.well-known/service-manifest.json and registered with Almanac. A service lists only the interfaces it has. Every URL must be on the service's allowed host.",
   "type": "object",
   "required": ["schemaVersion", "id", "name", "version", "description", "owner", "channel", "health", "personas", "auth", "dataClassification", "deprecated", "interfaces"],

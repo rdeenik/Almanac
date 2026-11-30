@@ -19,7 +19,7 @@ function config() {
   const local = process.argv.includes("--local");
   if (local) {
     const pkg = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8"));
-    const id = process.env.ALMANAC_SERVICE_ID ?? ({ "@everpure/quote-service": "sales.quote", "@everpure/agent-service": "sales.agent" } as Record<string, string>)[pkg.name];
+    const id = process.env.ALMANAC_SERVICE_ID ?? ({ "@purplestar/quote-service": "sales.quote", "@purplestar/agent-service": "sales.agent" } as Record<string, string>)[pkg.name];
     if (!id || !LOCAL[id]) throw new Error("Set ALMANAC_SERVICE_ID for --local");
     const secrets = JSON.parse(readFileSync(resolve(root, ".local/secrets.json"), "utf8"));
     return { almanac: process.env.ALMANAC_URL ?? "http://localhost:8787", id, key: secrets.registration[id] as string, publicUrl: process.env.PUBLIC_URL ?? LOCAL[id].url };
@@ -59,7 +59,7 @@ async function main() {
   const report = (await res.json().catch(() => ({}))) as { accepted?: boolean; errors?: string[]; warnings?: string[]; compatibleRenderers?: string[]; interfaces?: { type: string; level: string; ok: boolean; summary: string }[]; message?: string };
   console.log(`[register] HTTP ${res.status}${res.status === 200 ? " (already registered, unchanged)" : res.status === 201 ? " (registered)" : ""}`);
   for (const i of report.interfaces ?? []) console.log(`[register]   ${i.type} (${i.level}) ${i.ok ? "ok" : "PROBLEM"}: ${i.summary}`);
-  if (report.compatibleRenderers?.length) console.log(`[register]   renders with @everpure/a2ui-react ${report.compatibleRenderers.join(", ")}`);
+  if (report.compatibleRenderers?.length) console.log(`[register]   renders with @purplestar/a2ui-react ${report.compatibleRenderers.join(", ")}`);
   for (const w of report.warnings ?? []) console.log(`[register]   warning: ${w}`);
   for (const e of report.errors ?? []) console.error(`[register]   ERROR: ${e}`);
   if (report.message) console.error(`[register]   ${report.message}`);

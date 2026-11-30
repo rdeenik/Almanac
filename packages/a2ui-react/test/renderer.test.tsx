@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent, act, cleanup } from "@testing-library/react";
 afterEach(cleanup);
 import { createRenderer } from "../src/index.js";
-import { CATALOG_IDS } from "@everpure/contracts";
+import { CATALOG_IDS } from "@purplestar/contracts";
 
 const S = "test-surface";
 const surface = (components: object[], dataModel: object = {}) => [
@@ -29,9 +29,9 @@ describe("createRenderer", () => {
     expect(screen.getByText("Term").closest("li")?.getAttribute("aria-current")).toBe("step");
     expect(screen.getByText("350 TB")).toBeTruthy();
     expect(screen.getByText("$2,000")).toBeTruthy();
-    expect(screen.getByText("$3,500").closest(".ep-price-line")?.className).toContain("ep-price-em");
+    expect(screen.getByText("$3,500").closest(".ps-price-line")?.className).toContain("ps-price-em");
     expect(screen.getByText("Power")).toBeTruthy();
-    expect(document.querySelector("[data-ep-theme='helix']")).toBeTruthy();
+    expect(document.querySelector("[data-ps-theme='helix']")).toBeTruthy();
   });
 
   it("renders the placeholder for a component the renderer doesn't cover", async () => {
@@ -50,7 +50,7 @@ describe("createRenderer", () => {
   });
 
   it("maps catalog aliases to canonical IDs", async () => {
-    const alias = "https://almanac.everpure.example/a2ui/catalogs/core/v1/catalog.json";
+    const alias = "https://almanac.purplestar.example/a2ui/catalogs/core/v1/catalog.json";
     const r = createRenderer({ theme: "helix", catalogAliases: { [alias]: CATALOG_IDS.core } });
     r.process([
       { version: "1.0", createSurface: { surfaceId: S, catalogId: alias } },
@@ -84,9 +84,9 @@ describe("createRenderer", () => {
       { id: "table", component: "OptionTable", ...sales, rows: [{ tb: 200 }, { tb: 350 }], columns: [{ key: "tb", label: "Capacity", format: "tb" }], rowKey: "tb", current: "350", currentLabel: "On quote" },
     ]));
     const { container } = render(<r.Surface surfaceId={S} />);
-    await waitFor(() => expect(screen.getByText("Draft").className).toContain("ep-badge"));
+    await waitFor(() => expect(screen.getByText("Draft").className).toContain("ps-badge"));
     expect(screen.getByText("On quote").closest("tr")!.textContent).toContain("350 TB");
-    expect(container.querySelectorAll(".ep-tag")).toHaveLength(1);
+    expect(container.querySelectorAll(".ps-tag")).toHaveLength(1);
   });
 
   it("a renderer that only covers sales/v1 1.1 shows the placeholder for Badge", async () => {
@@ -98,8 +98,8 @@ describe("createRenderer", () => {
     ]));
     const { container } = render(<r.Surface surfaceId={S} />);
     await waitFor(() => expect(screen.getByText("Power")).toBeTruthy());
-    expect(container.querySelector(".ep-unknown")!.textContent).toContain("Badge");
-    expect(container.querySelector(".ep-badge")).toBeNull();
+    expect(container.querySelector(".ps-unknown")!.textContent).toContain("Badge");
+    expect(container.querySelector(".ps-badge")).toBeNull();
   });
 
   it("multi-select chips show a check mark when selected", async () => {
@@ -107,7 +107,7 @@ describe("createRenderer", () => {
     r.process(surface([{ id: "root", component: "ChoicePicker", ...sales, multiple: true, options: [{ label: "200 TB", value: "200" }, { label: "350 TB", value: "350" }], value: { "@path": "/o" } }], { o: ["350"] }));
     const { container } = render(<r.Surface surfaceId={S} />);
     await waitFor(() => expect(screen.getByText("350 TB")).toBeTruthy());
-    expect(container.querySelectorAll(".ep-chip-check")).toHaveLength(1);
-    expect(container.querySelector(".ep-chip-on")!.textContent).toContain("350 TB");
+    expect(container.querySelectorAll(".ps-chip-check")).toHaveLength(1);
+    expect(container.querySelector(".ps-chip-on")!.textContent).toContain("350 TB");
   });
 });

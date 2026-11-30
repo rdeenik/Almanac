@@ -1,6 +1,6 @@
 // The customer-facing proposal page on catalog sales/v2. Built from the customer view of the quote only: list and
 // net, never partner price, discount or margin.
-import { CATALOG_IDS, DEMO_OPPORTUNITIES, WORKLOADS, type A2uiServerMessage, type A2uiComponent } from "@everpure/contracts";
+import { CATALOG_IDS, DEMO_OPPORTUNITIES, WORKLOADS, type A2uiServerMessage, type A2uiComponent } from "@purplestar/contracts";
 import type { CustomerQuote } from "./clients.js";
 
 export const surfaceId = (quoteId: string) => `proposal-${quoteId}`;

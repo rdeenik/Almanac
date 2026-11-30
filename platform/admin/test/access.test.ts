@@ -3,7 +3,7 @@ import { SignJWT, generateKeyPair, exportJWK, createLocalJWKSet } from "jose";
 import { readFileSync } from "node:fs";
 import { adminIdentity, devBypassActive } from "../src/access.js";
 
-const TEAM = "https://everpure-test.cloudflareaccess.com";
+const TEAM = "https://purplestar-test.cloudflareaccess.com";
 const AUD = "aud-123";
 const deployed = { ENVIRONMENT: "production", ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, ADMIN_EMAILS: " Admin@Example.com , other@example.com", DEV_ADMIN_EMAIL: "dev@localhost" };
 const url = "https://almanac-admin.example.workers.dev/services";

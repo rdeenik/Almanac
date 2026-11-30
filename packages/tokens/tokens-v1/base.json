@@ -1,5 +1,5 @@
 {
-  "$description": "Everpure base tokens. Locked unless marked $extensions.everpure.customizable.",
+  "$description": "PurpleStar base tokens. Locked unless marked $extensions.purplestar.customizable.",
   "color": {
     "bg": {
       "$type": "color",
@@ -29,7 +29,7 @@
       "$type": "color",
       "$value": "#fe5000",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -38,7 +38,7 @@
       "$type": "color",
       "$value": "#ffffff",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -47,7 +47,7 @@
       "$type": "color",
       "$value": "#ffe7db",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -81,7 +81,7 @@
       "$value": "#1b1f24",
       "$description": "Portal header band background.",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -91,7 +91,7 @@
       "$value": "#ffffff",
       "$description": "Text and links on the header band.",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -108,7 +108,7 @@
         "sans-serif"
       ],
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -152,7 +152,7 @@
       "$type": "dimension",
       "$value": "4px",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -161,7 +161,7 @@
       "$type": "dimension",
       "$value": "6px",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -170,7 +170,7 @@
       "$type": "dimension",
       "$value": "10px",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }

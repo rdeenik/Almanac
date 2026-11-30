@@ -3,7 +3,7 @@ import { CommonSchemas, spec } from "@a2ui/web_core/v1_0";
 import { SliderApi as CoreSliderApi, CheckBoxApi as CoreCheckBoxApi } from "@a2ui/web_core/catalogs/basic/v1";
 
 /**
- * Component APIs (schemas) for the Everpure sales catalog. The catalog JSON in
+ * Component APIs (schemas) for the PurpleStar sales catalog. The catalog JSON in
  * packages/catalogs must match these; the parity test enforces it.
  *
  * Sales 1.2 adds optional props to ChoicePicker, OptionTable and PriceSummary.

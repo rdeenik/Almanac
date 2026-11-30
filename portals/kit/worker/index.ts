@@ -2,8 +2,8 @@
 // and forwards A2UI requests to services over service bindings. The browser only calls /bff/* on this origin.
 import { Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { accessIdentity } from "@everpure/auth";
-import { A2uiRequest, serviceForAction, DEMO_OPPORTUNITIES, TOKEN_REFRESH_MARGIN_SECONDS } from "@everpure/contracts";
+import { accessIdentity } from "@purplestar/auth";
+import { A2uiRequest, serviceForAction, DEMO_OPPORTUNITIES, TOKEN_REFRESH_MARGIN_SECONDS } from "@purplestar/contracts";
 
 export interface PortalEnv {
   ASSETS: Fetcher;

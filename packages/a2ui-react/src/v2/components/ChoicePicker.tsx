@@ -31,10 +31,10 @@ function render({ props }: { props: Props }) {
 
   if (display === "select" && mode === "single") {
     return (
-      <label className="ep2-choice">
-        {props.label ? <span className="ep2-choice-label">{props.label}</span> : null}
+      <label className="ps2-choice">
+        {props.label ? <span className="ps2-choice-label">{props.label}</span> : null}
         <select
-          className="ep2-select"
+          className="ps2-select"
           disabled={allDisabled}
           value={selected[0] ?? ""}
           onChange={(e) => toggle(e.target.value)}
@@ -52,16 +52,16 @@ function render({ props }: { props: Props }) {
 
   if (display === "chips") {
     return (
-      <div className="ep2-choice" role={mode === "single" ? "radiogroup" : "group"} aria-label={props.label ?? undefined}>
-        {props.label ? <div className="ep2-choice-label">{props.label}</div> : null}
-        <div className="ep2-chips">
+      <div className="ps2-choice" role={mode === "single" ? "radiogroup" : "group"} aria-label={props.label ?? undefined}>
+        {props.label ? <div className="ps2-choice-label">{props.label}</div> : null}
+        <div className="ps2-chips">
           {options.map((o) => {
             const on = selected.includes(o.value);
             return (
               <button
                 key={o.value}
                 type="button"
-                className="ep2-chip"
+                className="ps2-chip"
                 role={mode === "single" ? "radio" : "checkbox"}
                 aria-checked={on}
                 disabled={allDisabled || o.disabled}
@@ -77,9 +77,9 @@ function render({ props }: { props: Props }) {
   }
 
   return (
-    <div className="ep2-choice" role={mode === "single" ? "radiogroup" : "group"} aria-label={props.label ?? undefined}>
-      {props.label ? <div className="ep2-choice-label">{props.label}</div> : null}
-      <div className="ep2-choice-grid">
+    <div className="ps2-choice" role={mode === "single" ? "radiogroup" : "group"} aria-label={props.label ?? undefined}>
+      {props.label ? <div className="ps2-choice-label">{props.label}</div> : null}
+      <div className="ps2-choice-grid">
         {options.map((opt) => {
           const checked = selected.includes(opt.value);
           return (
@@ -89,17 +89,17 @@ function render({ props }: { props: Props }) {
               role={mode === "single" ? "radio" : "checkbox"}
               aria-checked={checked}
               disabled={allDisabled || opt.disabled}
-              className="ep2-choice-opt"
+              className="ps2-choice-opt"
               onClick={() => toggle(opt.value)}
             >
-              <span className="ep2-choice-title">
+              <span className="ps2-choice-title">
                 <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <span className="ep2-check" data-mode={mode} />
+                  <span className="ps2-check" data-mode={mode} />
                   {opt.label}
                 </span>
-                {opt.badge ? <span className="ep2-badge">{opt.badge}</span> : null}
+                {opt.badge ? <span className="ps2-badge">{opt.badge}</span> : null}
               </span>
-              {opt.description ? <span className="ep2-muted" style={{ fontSize: ".86em" }}>{opt.description}</span> : null}
+              {opt.description ? <span className="ps2-muted" style={{ fontSize: ".86em" }}>{opt.description}</span> : null}
             </button>
           );
         })}

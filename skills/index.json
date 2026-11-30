@@ -1,8 +1,8 @@
 {
   "skills": [
     {
-      "name": "build-with-everpure-services",
-      "title": "Build with Everpure services",
+      "name": "build-with-purplestar-services",
+      "title": "Build with PurpleStar services",
       "audience": "App builders and their coding agents",
       "description": "Discover services in Almanac, resolve exact package versions, scaffold an app with a server-side BFF, get sandbox credentials, add surfaces, theme with tokens, validate and register.",
       "version": "1.0.1",
@@ -12,8 +12,8 @@
       ]
     },
     {
-      "name": "publish-an-everpure-service",
-      "title": "Publish an Everpure service",
+      "name": "publish-a-purplestar-service",
+      "title": "Publish a PurpleStar service",
       "audience": "Service teams and their coding agents",
       "description": "Verify Almanac tokens, implement A2UI endpoints and examples, write and version the manifest, validate, register after deploy and deprecate safely.",
       "version": "1.0.0",

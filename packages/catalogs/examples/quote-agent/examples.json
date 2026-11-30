@@ -176,15 +176,15 @@
           "dataModel": {
             "f": {
               "family": [
-                "TessArray"
+                "PurpleBlock"
               ]
             },
             "sel": "",
             "items": [
               {
                 "id": "fa-c70-r4",
-                "title": "TessArray",
-                "tag": "//C70-R4",
+                "title": "PurpleBlock",
+                "tag": "//Stor65",
                 "stats": [
                   {
                     "label": "Rack Units",
@@ -201,7 +201,7 @@
                 "priceLabel": "Starting Hardware Price",
                 "price": "$9,830.00",
                 "facets": {
-                  "family": "TessArray"
+                  "family": "PurpleBlock"
                 }
               }
             ]

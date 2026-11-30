@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
-import { ChatPanel, ProposalRedirect, QuotePage, metaLine, useOpportunities, usePortal } from "@everpure/portal-kit";
-import { TesseraMark } from "./brand.js";
+import { ChatPanel, ProposalRedirect, QuotePage, metaLine, useOpportunities, usePortal } from "@purplestar/portal-kit";
+import { PurpleStarMark } from "./brand.js";
 import { Home } from "./pages/Home.js";
 import { OppDetail, Pipeline, Quotes } from "./pages/Pipeline.js";
 import { isTyping } from "./rows.js";
@@ -88,7 +88,7 @@ export function App() {
     <div className="sc-app">
       <a className="sc-skip" href="#main">Skip to content</a>
       <header className="sc-top">
-        <span className="sc-brand"><TesseraMark size={16} /> <b>Command Center</b></span>
+        <span className="sc-brand"><PurpleStarMark size={16} /> <b>Command Center</b></span>
         <CommandBar inputRef={cmdRef} onChat={toggleChat} />
         <span className="sc-top__r">
           {toast ? <span className="sc-toast" role="status">{toast}</span> : null}

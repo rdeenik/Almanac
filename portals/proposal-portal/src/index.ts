@@ -2,8 +2,8 @@
 // signed by sales.proposal with a secret only it and this Worker hold, and expires after 30 days. A missing, expired or
 // wrong token gets the same 404 as an unknown quote. Data comes from sales.proposal with this portal's own
 // customer-persona credentials. No other routes.
-import { verifyShareToken } from "@everpure/auth";
-import THEME_CSS from "@everpure/tokens/css/proposal-vars.css";
+import { verifyShareToken } from "@purplestar/auth";
+import THEME_CSS from "@purplestar/tokens/css/proposal-vars.css";
 import PAGE_CSS from "./page.css";
 import { bindingSource, type ProposalSource, type SourceEnv } from "./client.js";
 import { notFoundPage, renderProposal } from "./page.js";

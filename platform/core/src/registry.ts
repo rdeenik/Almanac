@@ -1,5 +1,5 @@
-import { generateSecret, hashSecret, secretPrefixOf, type SecretPrefix } from "@everpure/auth";
-import type { Persona } from "@everpure/contracts";
+import { generateSecret, hashSecret, secretPrefixOf, type SecretPrefix } from "@purplestar/auth";
+import type { Persona } from "@purplestar/contracts";
 import type { Sql } from "./sql.js";
 
 export type CredentialType = "builder" | "app" | "service" | "service_registration";

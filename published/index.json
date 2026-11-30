@@ -1,14 +1,14 @@
 {
   "packages": [
     {
-      "short": "everpure-tokens",
-      "name": "@everpure/tokens",
-      "index": "{{PLATFORM_URL}}/packages/everpure-tokens/index.json"
+      "short": "purplestar-tokens",
+      "name": "@purplestar/tokens",
+      "index": "{{PLATFORM_URL}}/packages/purplestar-tokens/index.json"
     },
     {
-      "short": "everpure-a2ui-react",
-      "name": "@everpure/a2ui-react",
-      "index": "{{PLATFORM_URL}}/packages/everpure-a2ui-react/index.json"
+      "short": "purplestar-a2ui-react",
+      "name": "@purplestar/a2ui-react",
+      "index": "{{PLATFORM_URL}}/packages/purplestar-a2ui-react/index.json"
     }
   ]
 }

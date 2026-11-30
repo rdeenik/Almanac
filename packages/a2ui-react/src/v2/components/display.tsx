@@ -6,11 +6,11 @@ import { arr, fmtNum } from "./shared";
 export const Badge = createComponentImplementation(BadgeApi, ({ props }) => {
   const tone = props.tone ?? "neutral";
   return typeof props.action === "function" ? (
-    <button type="button" className="ep2-pill" data-tone={tone} onClick={() => props.action?.()}>
+    <button type="button" className="ps2-pill" data-tone={tone} onClick={() => props.action?.()}>
       {props.label}
     </button>
   ) : (
-    <span className="ep2-pill" data-tone={tone}>
+    <span className="ps2-pill" data-tone={tone}>
       {props.label}
     </span>
   );
@@ -18,17 +18,17 @@ export const Badge = createComponentImplementation(BadgeApi, ({ props }) => {
 
 export const StatGrid = createComponentImplementation(StatGridApi, ({ props }) => (
   <dl
-    className="ep2-specgrid"
+    className="ps2-specgrid"
     style={props.columns ? { gridTemplateColumns: `repeat(${props.columns}, minmax(0, 1fr))` } : undefined}
   >
     {arr(props.items).map((it, i) => (
-      <div className="ep2-spec" key={`${it.label}-${i}`}>
+      <div className="ps2-spec" key={`${it.label}-${i}`}>
         <dt>{it.label}</dt>
         <dd>
-          <span className="ep2-spec-value">{fmtNum(it.value)}</span>
-          {it.tag ? <span className="ep2-tag">{it.tag}</span> : null}
+          <span className="ps2-spec-value">{fmtNum(it.value)}</span>
+          {it.tag ? <span className="ps2-tag">{it.tag}</span> : null}
         </dd>
-        {it.note ? <dd className="ep2-spec-note">{it.note}</dd> : null}
+        {it.note ? <dd className="ps2-spec-note">{it.note}</dd> : null}
       </div>
     ))}
   </dl>
@@ -51,8 +51,8 @@ export const DataTable = createComponentImplementation(DataTableApi, ({ props })
   });
   let hide = false;
   return (
-    <div className="ep2-dt-wrap">
-      <table className="ep2-dt" data-dense={!!props.dense}>
+    <div className="ps2-dt-wrap">
+      <table className="ps2-dt" data-dense={!!props.dense}>
         <thead>
           <tr>
             {cols.map((c, i) => (
@@ -70,10 +70,10 @@ export const DataTable = createComponentImplementation(DataTableApi, ({ props })
             if (r.kind === "sub" && hide) return null;
             if (r.kind === "group") {
               return (
-                <tr key={id} className="ep2-dt-group">
+                <tr key={id} className="ps2-dt-group">
                   <td colSpan={cols.length || 1}>
                     <button type="button" aria-expanded={!collapsed[id]} onClick={() => setCollapsed({ ...collapsed, [id]: !collapsed[id] })}>
-                      <span aria-hidden="true" className="ep2-chev" data-open={!collapsed[id]} />
+                      <span aria-hidden="true" className="ps2-chev" data-open={!collapsed[id]} />
                       {cols.slice(0, 2).map((c) => (
                         <span key={c.key}>{fmtNum(r.cells?.[c.key] ?? "")}</span>
                       ))}
@@ -99,13 +99,13 @@ export const DataTable = createComponentImplementation(DataTableApi, ({ props })
 });
 
 export const ProductHeader = createComponentImplementation(ProductHeaderApi, ({ props }) => (
-  <div className="ep2-phead">
-    <div className="ep2-phead-title">
-      <span className="ep2-phead-name">{props.name}</span>
-      {props.tag ? <span className="ep2-tag">{props.tag}</span> : null}
+  <div className="ps2-phead">
+    <div className="ps2-phead-title">
+      <span className="ps2-phead-name">{props.name}</span>
+      {props.tag ? <span className="ps2-tag">{props.tag}</span> : null}
     </div>
     {arr(props.specs).length ? (
-      <ul className="ep2-phead-specs">
+      <ul className="ps2-phead-specs">
         {arr(props.specs).map((s, i) => (
           <li key={i}>
             <span>{s.label}</span>
@@ -115,7 +115,7 @@ export const ProductHeader = createComponentImplementation(ProductHeaderApi, ({ 
       </ul>
     ) : null}
     {arr(props.meta).length ? (
-      <ul className="ep2-phead-meta">
+      <ul className="ps2-phead-meta">
         {arr(props.meta).map((s, i) => (
           <li key={i}>
             <span>{s.label}:</span> <b>{fmtNum(s.value)}</b>
@@ -127,25 +127,25 @@ export const ProductHeader = createComponentImplementation(ProductHeaderApi, ({ 
 ));
 
 export const SummaryCardList = createComponentImplementation(SummaryCardListApi, ({ props }) => (
-  <div className="ep2-sclist">
+  <div className="ps2-sclist">
     {arr(props.items).map((it, i) => (
-      <article key={it.id ?? i} className="ep2-sc" data-selected={String(props.selected ?? "") === String(it.id)}>
-        <div className="ep2-sc-top">
+      <article key={it.id ?? i} className="ps2-sc" data-selected={String(props.selected ?? "") === String(it.id)}>
+        <div className="ps2-sc-top">
           <span>{it.subtitle}</span>
           <span>{it.qty != null ? `Qty ${fmtNum(it.qty)}` : ""}</span>
           <b>{fmtNum(it.price ?? "")}</b>
         </div>
-        <div className="ep2-sc-title">
+        <div className="ps2-sc-title">
           <span>{it.title}</span>
-          {it.tag ? <span className="ep2-tag">{it.tag}</span> : null}
+          {it.tag ? <span className="ps2-tag">{it.tag}</span> : null}
         </div>
         {arr(it.groups).map((g, gi) => (
-          <div key={gi} className="ep2-sc-group" data-tinted={!!g.title}>
-            {g.title ? <div className="ep2-sc-gtitle">{g.title}</div> : null}
+          <div key={gi} className="ps2-sc-group" data-tinted={!!g.title}>
+            {g.title ? <div className="ps2-sc-gtitle">{g.title}</div> : null}
             <ul>
               {arr(g.lines).map((l, li) => (
                 <li key={li}>
-                  <span className="ep2-sc-sku">
+                  <span className="ps2-sc-sku">
                     {l.sku}
                     {l.term ? <em>Term: {l.term}</em> : null}
                   </span>

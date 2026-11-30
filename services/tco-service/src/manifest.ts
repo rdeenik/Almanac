@@ -1,4 +1,4 @@
-import { CATALOG_IDS, TCO_ACTIONS } from "@everpure/contracts";
+import { CATALOG_IDS, TCO_ACTIONS } from "@purplestar/contracts";
 
 /** 1.0.0: 5-year TCO comparison on sales/v2. 1.1.0: adds POST /elements (picker, chart, view parts for a host surface). */
 export const TCO_VERSION = "1.1.0";
@@ -33,7 +33,7 @@ export function manifest(cfg: { serviceId: string; publicUrl: string; tokenIssue
         surfaces: [
           {
             id: "tco.compare",
-            summary: "5-year TCO for one quote: headline figures (StatRow), a cost breakdown (DataTable) and, for partners and sellers, a competitor picker. Open it with tco.open { quoteId }; the picker sends tco.setCompetitor { quoteId, vendor, model }. The service reads the quote from sales.quote with the caller's token (which must also list sales.quote in its audience), so the comparison uses the caller's own price. Customers never get the picker. Hosts can also POST /elements { prefix, quoteId, parts: picker|chart|view, actionName, theme, capacityTb, termMonths, ownTotal, vendor?, model? } with the caller's token for ready-made parts to place in their own surface; the chart is an Image with an SVG data: URI themed from @everpure/tokens.",
+            summary: "5-year TCO for one quote: headline figures (StatRow), a cost breakdown (DataTable) and, for partners and sellers, a competitor picker. Open it with tco.open { quoteId }; the picker sends tco.setCompetitor { quoteId, vendor, model }. The service reads the quote from sales.quote with the caller's token (which must also list sales.quote in its audience), so the comparison uses the caller's own price. Customers never get the picker. Hosts can also POST /elements { prefix, quoteId, parts: picker|chart|view, actionName, theme, capacityTb, termMonths, ownTotal, vendor?, model? } with the caller's token for ready-made parts to place in their own surface; the chart is an Image with an SVG data: URI themed from @purplestar/tokens.",
             inputs: { quoteId: "string", vendor: "string?", model: "string?" },
             outcomes: [],
             scopes: ["tco:read"],

@@ -29,13 +29,13 @@ export function renderProposal(d: ProposalData, css: string, issued: Date): stri
     ? `<section class="sec" id="tco"><div class="num">03</div><div>
       <h2>What it costs to own, over 5 years</h2>
       <p class="lede">Acquisition is only part of the story. Power, space, support and refreshes add up, and they are where a modern platform pays for itself.</p>
-      ${t.chart ? `<figure class="chart"><img src="${esc(t.chart)}" alt="Five-year cost of ownership: Tessera compared with ${esc(t.competitor)}." width="880" height="250"></figure>` : ""}
+      ${t.chart ? `<figure class="chart"><img src="${esc(t.chart)}" alt="Five-year cost of ownership: PurpleStar compared with ${esc(t.competitor)}." width="880" height="250"></figure>` : ""}
       ${saving ? `<div class="saving"><span class="saving-n">${esc(saving)}</span><span class="saving-t">estimated saving over five years, compared with ${esc(t.competitor)}</span></div>` : ""}
-      <div class="scroll"><table class="tbl"><thead><tr><th>Cost</th><th class="r">Tessera</th><th class="r">${esc(t.competitor)}</th></tr></thead>
+      <div class="scroll"><table class="tbl"><thead><tr><th>Cost</th><th class="r">PurpleStar</th><th class="r">${esc(t.competitor)}</th></tr></thead>
       <tbody>${t.rows.filter((r) => r.id !== "total").map((r) => `<tr><td>${esc(r.cells.item)}</td><td class="r">${esc(r.cells.ours)}</td><td class="r">${esc(r.cells.theirs)}</td></tr>`).join("")}</tbody>
       ${totalRow ? `<tfoot><tr><td>${esc(totalRow.cells.item)}</td><td class="r">${esc(totalRow.cells.ours)}</td><td class="r">${esc(totalRow.cells.theirs)}</td></tr></tfoot>` : ""}</table></div>
       <p class="note">What-if comparison with illustrative assumptions. Not a commitment.</p>
-      <ul class="assump"><li>Tessera is costed at the subscription price in this proposal, over five years.</li><li>The comparison system is costed at its typical acquisition price, yearly support and a refresh within five years.</li><li>Power at an illustrative $0.18 per kWh, rack space at an illustrative yearly cost per rack unit.</li></ul>
+      <ul class="assump"><li>PurpleStar is costed at the subscription price in this proposal, over five years.</li><li>The comparison system is costed at its typical acquisition price, yearly support and a refresh within five years.</li><li>Power at an illustrative $0.18 per kWh, rack space at an illustrative yearly cost per rack unit.</li></ul>
     </div></section>`
     : `<section class="sec" id="tco"><div class="num">03</div><div><h2>Total cost of ownership</h2><p class="lede">The cost comparison isn't available right now. Please ask your contact for an updated copy.</p></div></section>`;
 
@@ -55,7 +55,7 @@ export function renderProposal(d: ProposalData, css: string, issued: Date): stri
     : `<section class="sec" id="pricing"><div class="num">04</div><div><h2>Your investment</h2><p class="lede">The pricing isn't available right now. Please ask your contact for an updated copy.</p></div></section>`;
 
   return `<!doctype html>
-<html lang="en" data-ep-theme="proposal"><head>
+<html lang="en" data-ps-theme="proposal"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Proposal for ${esc(account)} · ${esc(q.id)}</title>
@@ -63,7 +63,7 @@ export function renderProposal(d: ProposalData, css: string, issued: Date): stri
 <body>
 <header class="cover">
   <svg class="arcs" viewBox="0 0 600 600" aria-hidden="true">${[290, 240, 190, 140, 90].map((r, i) => `<circle cx="600" cy="300" r="${r}" ${i === 3 ? 'class="hot"' : `opacity="${(0.16 + i * 0.04).toFixed(2)}"`}/>`).join("")}<circle class="dot" cx="600" cy="300" r="14"/></svg>
-  <div class="wrap mark"><b>Tessera</b><span>Proposal ${esc(q.id)}</span></div>
+  <div class="wrap mark"><b><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.7l-6.4 3.5L7 14.1l-5.3-5 7.2-.9z"/></svg>PurpleStar</b><span>Proposal ${esc(q.id)}</span></div>
   <div class="wrap cover-main">
     <div class="kicker">Prepared for ${esc(account)}</div>
     <h1>Data infrastructure, <em>simplified.</em></h1>
@@ -98,7 +98,7 @@ export function renderProposal(d: ProposalData, css: string, issued: Date): stri
   ${pricing}
 </main>
 <footer><div class="wrap">
-  <p><strong>Illustrative pricing and estimates.</strong> Tessera is a fictitious vendor. Figures in this document are for demonstration only and are not an offer. Taxes, shipping and local terms are not included.</p>
+  <p><strong>Illustrative pricing and estimates.</strong> PurpleStar is a fictitious vendor. Figures in this document are for demonstration only and are not an offer. Taxes, shipping and local terms are not included.</p>
   <p>Proposal for ${esc(account)} · ${esc(q.id)} · ${esc(date)}</p>
 </div></footer>
 </body></html>`;
@@ -106,6 +106,6 @@ export function renderProposal(d: ProposalData, css: string, issued: Date): stri
 
 /** The page for a missing, expired or tampered link. Says nothing about whether the quote exists. */
 export function notFoundPage(css: string): string {
-  return `<!doctype html><html lang="en" data-ep-theme="proposal"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Proposal not found</title><style>${css}</style></head>
-<body><main class="wrap" style="padding-top:18vh"><div class="kicker">Tessera proposal</div><h2>This link isn't valid.</h2><p class="lede">It may have expired. Please ask your account team for a new link.</p></main></body></html>`;
+  return `<!doctype html><html lang="en" data-ps-theme="proposal"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Proposal not found</title><style>${css}</style></head>
+<body><main class="wrap" style="padding-top:18vh"><div class="kicker">PurpleStar proposal</div><h2>This link isn't valid.</h2><p class="lede">It may have expired. Please ask your account team for a new link.</p></main></body></html>`;
 }

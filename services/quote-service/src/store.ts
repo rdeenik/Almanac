@@ -1,5 +1,5 @@
-import { DEMO_QUOTE_ID, DEMO_OPPORTUNITIES, FIELD_DEFAULTS } from "@everpure/contracts";
-import { DEFAULT_PRODUCT } from "./products.js";
+import { DEMO_QUOTE_ID, DEMO_OPPORTUNITIES, FIELD_DEFAULTS } from "@purplestar/contracts";
+import { DEFAULT_PRODUCT, LEGACY_PRODUCT_IDS } from "./products.js";
 
 /** Default quote name: "<account> quote" (the demo quote is "Northwind refresh quote"). */
 export const quoteNameFor = (opportunityId: string) => `${DEMO_OPPORTUNITIES.find((o) => o.id === opportunityId)?.account ?? opportunityId} quote`;
@@ -28,7 +28,10 @@ export function normalize(q: Partial<Quote> & Pick<Quote, "id" | "opportunityId"
     ...q,
     v: 2, step,
     name: q.name ?? quoteNameFor(q.opportunityId),
-    productId: q.productId ?? DEFAULT_PRODUCT,
+    productId: q.productId ? LEGACY_PRODUCT_IDS[q.productId] ?? q.productId : DEFAULT_PRODUCT,
+    // Option values from before the PurpleStar rename.
+    ...Object.fromEntries((["subscriptionLevel", "provider", "supportMode", "deliveryOwner"] as const).filter((k) => typeof q[k] === "string" && /Tessera|TSP - /.test(q[k] as string))
+      .map((k) => [k, (q[k] as string).replace("TSP - Tessera Service Provider", "PSP - PurpleStar Service Provider").replace(/Tessera/g, "PurpleStar")])),
     expiresOn: q.expiresOn ?? expiresFrom(q.updatedAt || new Date().toISOString()),
   } as Quote;
 }

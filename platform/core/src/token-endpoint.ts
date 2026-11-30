@@ -1,4 +1,4 @@
-import { issueToken, parseBasicAuth, type SigningKey } from "@everpure/auth";
+import { issueToken, parseBasicAuth, type SigningKey } from "@purplestar/auth";
 import type { Registry } from "./registry.js";
 
 /** OAuth 2.0 error response (RFC 6749 §5.2). */

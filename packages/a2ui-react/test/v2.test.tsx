@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createElement, act } from "react";
 import { createRoot } from "react-dom/client";
-import { CATALOG_IDS } from "@everpure/contracts";
+import { CATALOG_IDS } from "@purplestar/contracts";
 import { createRenderer, THEMES } from "../src/index.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -37,8 +37,8 @@ describe("sales/v2 examples", () => {
         for (const theme of THEMES) {
           const { el } = await mount(set.messages, theme);
           const where = `${svc} "${set.title}" (${theme})`;
-          expect(el.querySelector(".ep-unknown"), where).toBeNull();
-          const wrap = el.querySelector(`.ep-a2ui.ep-theme-${theme}`);
+          expect(el.querySelector(".ps-unknown"), where).toBeNull();
+          const wrap = el.querySelector(`.ps-a2ui.ps-theme-${theme}`);
           expect(wrap, where).toBeTruthy();
           expect((wrap!.textContent ?? "").trim().length > 0 || !!wrap!.querySelector("img,input,svg,button,a2ui-image,a2ui-button"), `${where} rendered nothing`).toBe(true);
         }
@@ -69,7 +69,7 @@ describe("sales/v2 inputs keep @checks messages", () => {
     ] } },
     { version: "1.0", updateDataModel: { surfaceId: S, path: "/", value: { accepted: ok, cap: 10, capOk: ok } } },
   ];
-  const errors = (el: Element) => [...el.querySelectorAll(".ep2-check-errors")].map((e) => e.textContent);
+  const errors = (el: Element) => [...el.querySelectorAll(".ps2-check-errors")].map((e) => e.textContent);
 
   it("shows failing messages, links them to the input, and clears them when valid", async () => {
     const { r, el } = await mount(msgs(false), "helix");
@@ -99,7 +99,7 @@ describe("core/v1 1.1 and Markdown", () => {
         { id: "b", component: "Text", text: "Second tab" },
       ] } },
     ], "pure1");
-    expect(el.querySelector(".ep-unknown")).toBeNull();
+    expect(el.querySelector(".ps-unknown")).toBeNull();
     expect(el.textContent).toContain("Hello");
   });
 

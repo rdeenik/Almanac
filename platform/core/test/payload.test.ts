@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
-import { CATALOG_IDS } from "@everpure/contracts";
+import { CATALOG_IDS } from "@purplestar/contracts";
 import { Frozen, loadDeclaredCatalogs, validatePayload, parseCatalogRef } from "../src/index.js";
 import { fsFileSource } from "../src/fs-files.js";
 import { setup } from "../../../services/quote-service/test/helpers.js";
@@ -64,7 +64,7 @@ describe("validate payload", () => {
 
 describe("sales/v2 example payloads", () => {
   it("every reference example validates against the sales/v2 2.0 contract", async () => {
-    const { catalogAt } = await import("@everpure/catalogs");
+    const { catalogAt } = await import("@purplestar/catalogs");
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
     const doc = catalogAt("sales", 2, "2.0")!;
@@ -81,7 +81,7 @@ describe("sales/v2 example payloads", () => {
 
 describe("TCO and proposal service examples", () => {
   it("validate against sales/v2 2.0", async () => {
-    const { catalogAt } = await import("@everpure/catalogs");
+    const { catalogAt } = await import("@purplestar/catalogs");
     const { createApp: tcoApp } = await import("../../../services/tco-service/src/app.js");
     const { createApp: proposalApp } = await import("../../../services/proposal-service/src/app.js");
     const cfg = { publicUrl: "https://x.test", tokenIssuer: "https://almanac.test" };

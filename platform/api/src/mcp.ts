@@ -3,9 +3,9 @@
 import { createMcpHandler, getMcpAuthContext } from "agents/mcp/server";
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { parseBearer } from "@everpure/auth";
-import { THEME_NAMES } from "@everpure/contracts";
-import { tokens as TOKENS, TOKENS_VERSION } from "@everpure/tokens";
+import { parseBearer } from "@purplestar/auth";
+import { THEME_NAMES } from "@purplestar/contracts";
+import { tokens as TOKENS, TOKENS_VERSION } from "@purplestar/tokens";
 import {
   verifyBuilder, createSandboxApp, deleteSandboxApp, setAppDependencies, mayManageApp, listServices, resolve, scaffoldApp, checkApp,
   loadDeclaredCatalogs, validatePayload, parseCatalogRef, capabilitiesOf, assetsFileSource, substitute, RegistryError, type Manifest,
@@ -15,7 +15,7 @@ import { depsFor } from "./rest.js";
 import { frozenFor } from "./files-routes.js";
 
 const base = (env: Env) => env.PLATFORM_URL.replace(/\/$/, "");
-const SKILLS = ["build-with-everpure-services", "publish-an-everpure-service"] as const;
+const SKILLS = ["build-with-purplestar-services", "publish-a-purplestar-service"] as const;
 const ok = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v, null, 2) }] });
 const fail = (message: string) => ({ isError: true, content: [{ type: "text" as const, text: message }] });
 const Theme = z.enum(THEME_NAMES).default("pure1");
@@ -23,7 +23,7 @@ const ServiceRef = z.object({ id: z.string().describe("Service ID, for example s
 
 function buildServer(env: Env, ctx: ExecutionContext): McpServer {
   const server = new McpServer({ name: "almanac", version: "1.0.0" }, {
-    instructions: "Almanac is the Everpure service registry. Start with search_services, inspect with get_service and get_catalog, then resolve to get exact packages. Read the skill resources for the full workflow. Services own logic; apps own layout, navigation and theme. Browsers never hold secrets: call services from a BFF.",
+    instructions: "Almanac is the PurpleStar service registry. Start with search_services, inspect with get_service and get_catalog, then resolve to get exact packages. Read the skill resources for the full workflow. Services own logic; apps own layout, navigation and theme. Browsers never hold secrets: call services from a BFF.",
   });
   const d = depsFor(env);
   const frozen = frozenFor(env);
@@ -32,7 +32,7 @@ function buildServer(env: Env, ctx: ExecutionContext): McpServer {
   // ---------- read tools ----------
   server.registerTool("search_services", {
     title: "Search services",
-    description: "Find Everpure services by capability. Searches surfaces, actions, API operations, MCP tools and A2A skills together.",
+    description: "Find PurpleStar services by capability. Searches surfaces, actions, API operations, MCP tools and A2A skills together.",
     inputSchema: z.object({ query: z.string().optional(), persona: z.enum(["partner", "seller", "customer"]).optional(), interface: z.enum(["a2ui", "api", "mcp", "a2a"]).optional() }),
     annotations: { readOnlyHint: true },
   }, async ({ query, persona, interface: iface }) => {
@@ -123,7 +123,7 @@ function buildServer(env: Env, ctx: ExecutionContext): McpServer {
     inputSchema: z.object({ theme: Theme }),
     annotations: { readOnlyHint: true },
   }, async ({ theme }) => ok({
-    package: `@everpure/tokens ${TOKENS_VERSION}`, theme, css: `@everpure/tokens/css/${theme}.css`, root: `data-ep-theme="${theme}"`,
+    package: `@purplestar/tokens ${TOKENS_VERSION}`, theme, css: `@purplestar/tokens/css/${theme}.css`, root: `data-ps-theme="${theme}"`,
     tokens: TOKENS[theme].map((t) => ({ name: t.name, cssVar: t.cssVar, type: t.type, value: t.value, customizable: t.customizable })),
   }));
 
@@ -222,9 +222,11 @@ function buildServer(env: Env, ctx: ExecutionContext): McpServer {
   }
 
   // ---------- skills as resources ----------
-  for (const name of SKILLS) {
-    server.registerResource(name, `skill://${name}`, { title: name, description: `The ${name} skill (SKILL.md)`, mimeType: "text/markdown" }, async (uri) => {
-      const t = await assetsFileSource(env.ASSETS).text(`skills/${name}/SKILL.md`);
+  // Old names (before the PurpleStar rename) stay as aliases of the renamed skills.
+  const aliases: [string, string][] = [["build-with-everpure-services", SKILLS[0]], ["publish-an-everpure-service", SKILLS[1]]];
+  for (const [name, file] of [...SKILLS.map((n) => [n, n] as [string, string]), ...aliases]) {
+    server.registerResource(name, `skill://${name}`, { title: name, description: name === file ? `The ${name} skill (SKILL.md)` : `Old name of ${file} (same SKILL.md)`, mimeType: "text/markdown" }, async (uri) => {
+      const t = await assetsFileSource(env.ASSETS).text(`skills/${file}/SKILL.md`);
       return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: t ? substitute(t, base(env)) : "Skill not found." }] };
     });
   }

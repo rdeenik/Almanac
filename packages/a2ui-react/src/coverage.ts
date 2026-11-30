@@ -1,6 +1,6 @@
 import { Catalog } from "@a2ui/web_core";
 import type { ReactCatalogComponent } from "@a2ui/react";
-import { CATALOG_IDS } from "@everpure/contracts";
+import { CATALOG_IDS } from "@purplestar/contracts";
 import { CORE_COMPONENTS } from "./components/core.js";
 import { SALES_COMPONENTS_1_0, SALES_COMPONENTS_1_1, SALES_COMPONENTS_1_2 } from "./components/sales.js";
 import { createSalesV2Catalog, basicComponent } from "./v2/catalogs.js";

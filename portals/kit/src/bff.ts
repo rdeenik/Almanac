@@ -1,5 +1,5 @@
 // The only network calls the browser makes: same-origin /bff/*. No service URLs, tokens or secrets here.
-import type { A2uiResponse } from "@everpure/contracts";
+import type { A2uiResponse } from "@purplestar/contracts";
 
 export class BffCallError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) { super(message); }

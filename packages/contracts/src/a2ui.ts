@@ -14,7 +14,7 @@ export const A2uiActionMessage = z.object({
 });
 export type A2uiActionMessage = z.infer<typeof A2uiActionMessage>;
 
-/** Request body for POST /a2ui on any Everpure service: one A2UI action, or chat text (agent only). */
+/** Request body for POST /a2ui on any PurpleStar service: one A2UI action, or chat text (agent only). */
 export const A2uiRequest = z.union([
   A2uiActionMessage,
   z.object({ text: z.string().min(1).max(2000), surfaceId: z.string().max(200).optional() }),

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { CATALOG_SOURCES, materialize, componentShape, versionOf } from "../src/index.js";
 import { IMPLEMENTED, COVERAGE, catalogFor } from "../../a2ui-react/src/coverage.js";
 import pkg from "../../a2ui-react/package.json" with { type: "json" };
-import { CATALOG_IDS, catalogId } from "@everpure/contracts";
+import { CATALOG_IDS, catalogId } from "@purplestar/contracts";
 
 // The renderer's own view of a catalog (Catalog.toJson) reduced to the same shape as the published document.
 const implementedShape = (id: string, version: string) => componentShape(catalogFor(id, version)!.toJson() as never);

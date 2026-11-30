@@ -2,5 +2,5 @@
 @import "./almanac-ui.css";
 @source "./";
 
-/* Gallery and design previews render Everpure components with their own tokens. */
+/* Gallery and design previews render PurpleStar components with their own tokens. */
 .gallery-cell { min-height: 80px; }

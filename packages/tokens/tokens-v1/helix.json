@@ -29,7 +29,7 @@
       "$type": "color",
       "$value": "#0f766e",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -38,7 +38,7 @@
       "$type": "color",
       "$value": "#ffffff",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -47,7 +47,7 @@
       "$type": "color",
       "$value": "#d5efec",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -56,7 +56,7 @@
       "$type": "color",
       "$value": "#0b3d3a",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -65,7 +65,7 @@
       "$type": "color",
       "$value": "#ffffff",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -76,7 +76,7 @@
       "$type": "dimension",
       "$value": "6px",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -85,7 +85,7 @@
       "$type": "dimension",
       "$value": "8px",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -94,7 +94,7 @@
       "$type": "dimension",
       "$value": "12px",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }

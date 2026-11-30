@@ -15,7 +15,7 @@ const MODEL: Record<string, { perTb: number; support: number; kwPer100: number; 
 const KWH_PER_KW_YEAR = 8760 * 0.18; // $0.18 per kWh, PUE folded in
 const RACK_UNIT_YEAR = 220;
 const YEARS = 5;
-const TESSERA = { kwPer100: 0.9, ruPer100: 1.2 };
+const PURPLESTAR = { kwPer100: 0.9, ruPer100: 1.2 };
 
 export interface Tco {
   rows: { item: string; ours: number; theirs: number }[];
@@ -31,8 +31,8 @@ export function tco(capacityTb: number, termMonths: number, subscriptionTotal: n
   const rows = [
     { item: "Acquisition and subscription", ours: subscription, theirs: acquisition },
     { item: "Support, 5 years", ours: 0, theirs: Math.round(acquisition * m.support * YEARS) },
-    { item: "Power and cooling", ours: Math.round(per100 * TESSERA.kwPer100 * KWH_PER_KW_YEAR * YEARS), theirs: Math.round(per100 * m.kwPer100 * KWH_PER_KW_YEAR * YEARS) },
-    { item: "Rack space", ours: Math.round(per100 * TESSERA.ruPer100 * RACK_UNIT_YEAR * YEARS), theirs: Math.round(per100 * m.ruPer100 * RACK_UNIT_YEAR * YEARS) },
+    { item: "Power and cooling", ours: Math.round(per100 * PURPLESTAR.kwPer100 * KWH_PER_KW_YEAR * YEARS), theirs: Math.round(per100 * m.kwPer100 * KWH_PER_KW_YEAR * YEARS) },
+    { item: "Rack space", ours: Math.round(per100 * PURPLESTAR.ruPer100 * RACK_UNIT_YEAR * YEARS), theirs: Math.round(per100 * m.ruPer100 * RACK_UNIT_YEAR * YEARS) },
     { item: "Refresh and migration", ours: 0, theirs: Math.round(acquisition * 0.15) },
   ];
   const ours = rows.reduce((a, r) => a + r.ours, 0), theirs = rows.reduce((a, r) => a + r.theirs, 0);

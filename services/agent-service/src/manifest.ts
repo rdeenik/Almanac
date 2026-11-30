@@ -1,4 +1,4 @@
-import { CATALOG_IDS, AGENT_ACTIONS, DEMO_OPPORTUNITIES, completeCfg } from "@everpure/contracts";
+import { CATALOG_IDS, AGENT_ACTIONS, DEMO_OPPORTUNITIES, completeCfg } from "@purplestar/contracts";
 import { HELP, compareReply, createdReply, fieldsStep, opportunityStep, summaryStep, textReply } from "./replies.js";
 
 /**
@@ -18,7 +18,7 @@ const EX_STATS = {
   seller: [{ label: "List Amount", value: "$176,400.00" }, { label: "Net Amount", value: "$123,480.00" }, { label: "Blended Discount", value: "30.00%" }, { label: "Seller Margin", value: "41%" }],
   partner: [{ label: "List Amount", value: "$176,400.00" }, { label: "Partner Amount", value: "$123,480.00" }],
 };
-const EX_PRODUCTS = [{ id: "tessarray-c70", title: "TessArray", tag: "//C70-R4", stats: [{ label: "Rack Units", value: "3" }], range: { label: "Usable Capacity", lo: 100, hi: 1075, min: 100, max: 4200 }, priceLabel: "Partner price from / month", price: "$980.00", facets: { skuType: "Products", family: "TessArray", line: "C", generation: "R4" } }];
+const EX_PRODUCTS = [{ id: "purpleblock-stor65", title: "PurpleBlock", tag: "//Stor65", stats: [{ label: "Rack Units", value: "3" }], range: { label: "Usable Capacity", lo: 100, hi: 1075, min: 100, max: 4200 }, priceLabel: "Partner price from / month", price: "$980.00", facets: { skuType: "Products", family: "PurpleBlock", line: "C", generation: "R4" } }];
 
 export function exampleMessages(name: string): { description: string; persona?: string; messages: unknown[] } {
   const cfg = EX_CFG.cfg;
@@ -32,7 +32,7 @@ export function exampleMessages(name: string): { description: string; persona?: 
     case "chat-wizard-summary-seller":
     case "chat-wizard-summary-partner": {
       const persona = name.endsWith("seller") ? "seller" : "partner";
-      return { description: `Summary step as the ${persona} sees it: stats, configuration recap, compare terms and Create quote.`, persona, messages: summaryStep(cfg, EX_OPP, "TessArray //C70-R4", EX_STATS[persona], EX_TERMS[persona]) };
+      return { description: `Summary step as the ${persona} sees it: stats, configuration recap, compare terms and Create quote.`, persona, messages: summaryStep(cfg, EX_OPP, "PurpleBlock //Stor65", EX_STATS[persona], EX_TERMS[persona]) };
     }
     case "chat-created":
       return { description: "After Create quote: the confirmation with Open quote (portal.openQuote at step 3).", messages: createdReply("Q-1043", EX_OPP, cfg) };

@@ -2,9 +2,9 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "sales-tco",
   "main": "src/index.ts",
-  // The TCO chart imports @everpure/tokens/chart-themes, which is generated: build the tokens before bundling.
+  // The TCO chart imports @purplestar/tokens/chart-themes, which is generated: build the tokens before bundling.
   "build": {
-    "command": "npm run build:if-missing --workspace=@everpure/tokens"
+    "command": "npm run build:if-missing --workspace=@purplestar/tokens"
   },
   "compatibility_date": "2026-11-01",
   "compatibility_flags": [

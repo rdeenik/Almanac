@@ -1,7 +1,7 @@
 import { Hono, type Context } from "hono";
 import { html } from "hono/html";
 import { Registry, ServiceStore, d1Sql, RegistryError, SANDBOX_TTL_DAYS } from "@almanac/core";
-import { PERSONAS, SCOPES } from "@everpure/contracts";
+import { PERSONAS, SCOPES } from "@purplestar/contracts";
 import { adminIdentity, type AccessEnv } from "./access.js";
 import { page, secretBlock, card, pill, statusPill, icon } from "./html.js";
 

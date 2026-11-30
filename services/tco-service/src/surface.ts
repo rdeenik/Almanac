@@ -1,6 +1,6 @@
 // The TCO comparison surface on catalog sales/v2: a competitor picker (not for customers), a breakdown table and
 // headline figures. All numbers come from tco.ts; apps only render.
-import { CATALOG_IDS, type A2uiServerMessage, type A2uiComponent, type Persona } from "@everpure/contracts";
+import { CATALOG_IDS, type A2uiServerMessage, type A2uiComponent, type Persona } from "@purplestar/contracts";
 import { COMPETITORS, tco } from "./tco.js";
 import type { QuoteView } from "./quote-client.js";
 
@@ -26,13 +26,13 @@ export function tcoMessages(q: QuoteView, persona: Persona, pick: Pick, create: 
       { id: "model", component: "ChoicePicker", label: "Model", display: "select", options: models.map((m) => ({ value: m, label: m })), value: { "@path": "/tco/model" }, action: { event: { name: "tco.setCompetitor", context: ctx } } },
     ] : []),
     { id: "figures", component: "StatRow", stats: { "@path": "/tco/figures" } },
-    { id: "table", component: "DataTable", dense: true, columns: [{ key: "item", label: "Cost" }, { key: "ours", label: "Tessera", align: "end" }, { key: "theirs", label: pick.model, align: "end" }], rows: { "@path": "/tco/rows" } },
+    { id: "table", component: "DataTable", dense: true, columns: [{ key: "item", label: "Cost" }, { key: "ours", label: "PurpleStar", align: "end" }, { key: "theirs", label: pick.model, align: "end" }], rows: { "@path": "/tco/rows" } },
     { id: "note", component: "Text", variant: "caption", text: "What-if comparison with illustrative assumptions. Not a commitment." },
   ];
   const data = {
     tco: {
       vendor: [pick.vendor], model: [pick.model],
-      figures: [{ label: "Tessera, 5 years", value: usd(t.ours) }, { label: `${pick.model}, 5 years`, value: usd(t.theirs) }, { label: "Estimated saving", value: usd(t.saving), trend: t.saving >= 0 ? "up" : "down" }],
+      figures: [{ label: "PurpleStar, 5 years", value: usd(t.ours) }, { label: `${pick.model}, 5 years`, value: usd(t.theirs) }, { label: "Estimated saving", value: usd(t.saving), trend: t.saving >= 0 ? "up" : "down" }],
       rows: [...t.rows.map((r, i) => ({ id: `r${i}`, cells: { item: r.item, ours: usd(r.ours), theirs: usd(r.theirs) } })), { id: "total", cells: { item: "Total", ours: usd(t.ours), theirs: usd(t.theirs) } }],
     },
   };

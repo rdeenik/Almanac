@@ -1,4 +1,4 @@
-# Build: Almanac, the Everpure service registry, plus demo services and portals (Cloudflare)
+# Build: Almanac, the PurpleStar service registry, plus demo services and portals (Cloudflare)
 
 You are building a working prototype in this repo, end to end, and deploying it to my Cloudflare account. This prompt is the full spec. Everything runs on **Cloudflare Workers, free plan**, reachable over the public internet so any Claude instance (Claude Code, the Claude API, claude.ai) can use it.
 
@@ -13,7 +13,7 @@ Work through the phases in order. After each phase, run the checks for that phas
 
 ## 1. What we're building
 
-**Almanac** is the single place where Everpure services are discovered and documented, for every protocol they offer. In this prototype, services expose UI through **A2UI** (fully supported). The manifest also describes **API (OpenAPI)**, **MCP** and **A2A** interfaces, so those can be listed now and supported more deeply later.
+**Almanac** is the single place where PurpleStar services are discovered and documented, for every protocol they offer. In this prototype, services expose UI through **A2UI** (fully supported). The manifest also describes **API (OpenAPI)**, **MCP** and **A2A** interfaces, so those can be listed now and supported more deeply later.
 
 - Independent **services** expose UI as A2UI surfaces (JSON built from catalog components).
 - **Portals** render those surfaces natively in their own theme.
@@ -162,9 +162,9 @@ almanac/
   packages/
     contracts/                # action names, persona and scope types, zod schemas, shared IDs, token claim types
     auth/                     # token issue (Almanac only) and verify (everyone), JWKS cache, secret hashing
-    tokens/                   # @everpure/tokens: DTCG token files -> CSS variables per theme
+    tokens/                   # @purplestar/tokens: DTCG token files -> CSS variables per theme
     catalogs/                 # catalog.json sources, schemas, parity tests
-    a2ui-react/               # @everpure/a2ui-react: createRenderer + custom components + UnknownComponent
+    a2ui-react/               # @purplestar/a2ui-react: createRenderer + custom components + UnknownComponent
   platform/
     api/                      # almanac-registry Worker: REST, MCP, OAuth token endpoint, JWKS, catalogs, packages, skills, pages
     admin/                    # almanac-admin Worker behind Cloudflare Access, same D1 database
@@ -182,15 +182,15 @@ almanac/
   schemas/
     service-manifest.schema.json
   skills/
-    build-with-everpure-services/SKILL.md
-    publish-an-everpure-service/SKILL.md
+    build-with-purplestar-services/SKILL.md
+    publish-a-purplestar-service/SKILL.md
   scripts/
     release.ts                # build, pack, copy to published/, refuse overwrites
     register.ts               # post-deploy service registration
     generate-signing-key.ts   # creates the ES256 key and pipes it to `wrangler secret put`, never prints it
 ```
 
-Partner and seller portals consume `@everpure/a2ui-react` and `@everpure/tokens` as workspace packages for speed. The customer portal must install them from Almanac's tarball URLs, exactly as an external app would.
+Partner and seller portals consume `@purplestar/a2ui-react` and `@purplestar/tokens` as workspace packages for speed. The customer portal must install them from Almanac's tarball URLs, exactly as an external app would.
 
 `npm run dev` brings up both services, both portals and Almanac locally with `wrangler dev` and Vite, with no cloud account needed (local D1 via Miniflare, a local signing key generated on first run and kept out of git).
 
@@ -217,16 +217,16 @@ Partner and seller portals consume `@everpure/a2ui-react` and `@everpure/tokens`
 - **`core/v1` version 1.0.** The A2UI basic catalog components the platform supports, plus layout. Owned by the platform team.
 - **`sales/v1` version 1.0:** `Stepper` (steps, current), `ChoicePicker` (label, options, bound value, multiple, action), `OptionTable` (bound rows, columns, bound current, selectable), `PriceSummary` (bound lines, emphasis).
 - **`sales/v1` version 1.1:** adds `StatRow` (label, value, unit), used for "Power and space".
-- Every component gets an `instructions` text for agents (when to use it, when not to). Everpure-specific data goes in `metadata.extensions`. Keys starting with `a2ui_` are reserved by A2UI.
-- **Parity test:** compare catalog JSON with what `@everpure/a2ui-react` implements (IDs, protocol version, component and function names, allowed children), not raw JSON strings.
+- Every component gets an `instructions` text for agents (when to use it, when not to). PurpleStar-specific data goes in `metadata.extensions`. Keys starting with `a2ui_` are reserved by A2UI.
+- **Parity test:** compare catalog JSON with what `@purplestar/a2ui-react` implements (IDs, protocol version, component and function names, allowed children), not raw JSON strings.
 
-### Tokens (`@everpure/tokens`)
-W3C DTCG token files, built to CSS variables per theme. Base Everpure tokens are locked. Tokens apps may change carry `$extensions.everpure.customizable: true`. Tokens cover color, font family, radius, spacing and density. Nothing else differs between portals' rendering code.
+### Tokens (`@purplestar/tokens`)
+W3C DTCG token files, built to CSS variables per theme. Base PurpleStar tokens are locked. Tokens apps may change carry `$extensions.everpure.customizable: true`. Tokens cover color, font family, radius, spacing and density. Nothing else differs between portals' rendering code.
 - `helix` (partner portal): light, teal accent, soft 8px corners, roomy spacing.
 - `command-center` (seller portal): dark, amber accent, 3px corners, dense spacing.
-- `pure1` (customer portal): light, neutral, Everpure orange accent, 6px corners, medium density.
+- `pure1` (customer portal): light, neutral, PurpleStar orange accent, 6px corners, medium density.
 
-### Renderer (`@everpure/a2ui-react`)
+### Renderer (`@purplestar/a2ui-react`)
 Peer-depends on `react`, `@a2ui/react`, `@a2ui/web_core`. Exports `createRenderer({ catalogs, catalogAliases, theme, onAction })`, the custom components and an `UnknownComponent` fallback that renders a visible "Needs a newer catalog" placeholder instead of crashing. Declares coverage in `package.json` under `"a2ui": { "catalogs": { "<catalogId>": "<highest minor>" } }`.
 
 ### Release (`scripts/release.ts`)
@@ -249,7 +249,7 @@ One A2UI surface per quote (`quote-<quoteId>`) on catalog `sales/v2` 2.0, three 
 
 Breadcrumbs are Opportunities / `<opp id> · <opp name>` / quote name; Exit and the middle crumb send `portal.openOpportunity { opportunityId }`.
 
-**Data model:** `/form` holds the inputs (client-owned, reseeded only on a step change or when the service normalised a value), `/ui` the catalog filters and view mode (never sent to the service), `/view` the service's persona-filtered display data. A step change replaces the components; a field change returns data-only updates, so the page doesn't jump. The fields, their values, defaults and step grouping are defined once in `@everpure/contracts` (`quoting.ts`: `FIELDS`, `fieldComponent`, `parseFieldValue`), so the chat wizard builds the same inputs.
+**Data model:** `/form` holds the inputs (client-owned, reseeded only on a step change or when the service normalised a value), `/ui` the catalog filters and view mode (never sent to the service), `/view` the service's persona-filtered display data. A step change replaces the components; a field change returns data-only updates, so the page doesn't jump. The fields, their values, defaults and step grouping are defined once in `@purplestar/contracts` (`quoting.ts`: `FIELDS`, `fieldComponent`, `parseFieldValue`), so the chat wizard builds the same inputs.
 
 **Pricing (illustrative, label it so in the UI):** list rate per TB per month is 16 at 12 months, 14 at 36 and 12.5 at 60, times the product's rate factor. 10% volume break at 500 TB and above (the contractual discount). Net and partner price is 70% of the discounted list (a 30% additional discount). Margin, sellers only: `max(30, 44 - floor(TB / 100))` percent. The Quote Builder's lines allocate the same totals (hardware 34%, subscription 56%, services 10%). The **customer price** is the partner unit price plus an illustrative 10% partner margin, rounded per unit and summed in cents. The pure pricing functions live in the quote service, never in a portal or in contracts. The agent gets prices from `POST /price-preview`.
 
@@ -257,7 +257,7 @@ Breadcrumbs are Opportunities / `<opp id> · <opp name>` / quote name; Exit and 
 
 **TCO dialog (since 2.2):** on step 3 the quote service asks `sales.tco` for ready-made parts over the `TCO_SERVICE` binding (`POST /elements`), forwarding the caller's token (so the caller's own `tco:read` is checked) and sending the caller's own total. Which parts each persona gets is the quote service's decision: partners picker and chart, sellers picker and table, customers chart and table (the TCO service also refuses the picker to customers). The picker sends `quote.setCompetitor` (needs `quote:read`; a writer's choice is kept on the draft), and the quote service returns the refreshed parts. If the TCO service fails, the dialog says "TCO estimate unavailable right now." and the quote still works.
 
-**TCO chart decision:** the chart is an A2UI `Image` whose `url` is bound to an **SVG `data:` URI** in the data model (`/tco/chart`), not an image URL. The browser fetches nothing, so no service URL reaches it and the BFF needs no image route. Custom properties can't cross an `<img>` boundary, so the TCO service bakes the look in from `@everpure/tokens`' generated chart themes; the quote service names the theme by id from the persona (partner `helix`, seller `command-center`, customer `proposal`) and the TCO service checks it against the token whitelist. The payload carries no CSS, and the SVG has no scripts or external references.
+**TCO chart decision:** the chart is an A2UI `Image` whose `url` is bound to an **SVG `data:` URI** in the data model (`/tco/chart`), not an image URL. The browser fetches nothing, so no service URL reaches it and the BFF needs no image route. Custom properties can't cross an `<img>` boundary, so the TCO service bakes the look in from `@purplestar/tokens`' generated chart themes; the quote service names the theme by id from the persona (partner `helix`, seller `command-center`, customer `proposal`) and the TCO service checks it against the token whitelist. The payload carries no CSS, and the SVG has no scripts or external references.
 
 **Data:** D1 table `quotes` (id, opportunity_id, data JSON, status, submitted_at, updated_at). The configuration fields added in 2.2 (capacity unit, subscription level, site type, support tier, provider, support mode, delivery owner and model, installation, billing frequency, expiry, schedule flag, TCO competitor) live in the `data` JSON column, so no schema migration is needed; rows written before 2.2 get defaults on read and have their 0-based step converted (marked by `v: 2`). Seed `Q-1042` on first read if missing.
 
@@ -267,7 +267,7 @@ Breadcrumbs are Opportunities / `<opp id> · <opp name>` / quote name; Exit and 
 
 Same `POST /a2ui` endpoint (token with `agent:chat`), also accepting chat text (or `POST /chat`, whichever fits A2UI transport guidance best). Same public manifest, health and examples endpoints.
 
-- **A guided quote wizard in the chat (since 2.1).** Steps: opportunity, catalog, product, subscription, services, summary, then create. Every step is a new chat message (a new surface) built from the **same field definitions** as the quote flow (`@everpure/contracts` `quoting.ts`), bound to one `/cfg` object with the quote flow's `/form` shape. Every step button sends `agent.goto { to, cfg }` with the whole `/cfg`; fields have no per-field actions in chat. "Use defaults and review" jumps to the summary. `completeCfg` validates and completes the configuration on every step.
+- **A guided quote wizard in the chat (since 2.1).** Steps: opportunity, catalog, product, subscription, services, summary, then create. Every step is a new chat message (a new surface) built from the **same field definitions** as the quote flow (`@purplestar/contracts` `quoting.ts`), bound to one `/cfg` object with the quote flow's `/form` shape. Every step button sends `agent.goto { to, cfg }` with the whole `/cfg`; fields have no per-field actions in chat. "Use defaults and review" jumps to the summary. `completeCfg` validates and completes the configuration on every step.
 - **Default mode `scripted`, $0.** Regex and keyword parsing only **prefills** `/cfg` (capacity onto the 25 TB slider, workload, term, connectivity, DC power). The opportunity is always asked unless the text names one ("for Contoso" or "006-4MT9"). "Compare terms for 500 TB" returns the term `OptionTable` with **Quote this**, which starts the wizard with that capacity and term. Anything else gets a short help message.
 - **Prices come from the quote service**, persona-filtered, with the caller's token over the `QUOTE_SERVICE` binding: `POST /preview` (summary stats and catalog cards for an unsaved configuration) and `POST /price-preview` (term rows). The agent has no pricing rules.
 - **On `agent.createQuote { cfg }`:** calls `POST /quotes` with the full configuration, reports `quote.created` (the portals refresh their lists) and answers "Created Q-xxxx for <account> ..." with **Open quote** (`portal.openQuote { quoteId, step: 3 }`). Surfaces from 2.0 (flat `capacityTb`, `termMonths`) still work.
@@ -359,8 +359,8 @@ Also:
 ### Resolve
 1. Per service, the requested version or the latest active.
 2. For `a2ui` interfaces, collect required catalogs and minimum versions.
-3. Pick the highest `@everpure/a2ui-react` whose coverage includes every required catalog at the same major and an equal or higher minor.
-4. Pick the `@everpure/tokens` version that satisfies the renderer's peer range.
+3. Pick the highest `@purplestar/a2ui-react` whose coverage includes every required catalog at the same major and an equal or higher minor.
+4. Pick the `@purplestar/tokens` version that satisfies the renderer's peer range.
 5. Return exact tarball URLs, a ready `npm install` command, the renderer setup snippet (catalogs and theme), service endpoints, the scopes each service needs and the token endpoint.
 6. For other interfaces, return connection details and documentation links.
 7. If nothing fits, return the conflict plainly with options, for example "sales.quote 3.x needs sales/v2, but sales.proposal 1.x only supports sales/v1".
@@ -383,7 +383,7 @@ The Worker authenticates the request first. With no credential, only read tools 
 | `create_sandbox_app` | builder key | app name, services | client ID and secret, returned once, with the exact `wrangler secret put` commands to store them |
 | `register_app` | builder key | app ID, dependencies | confirmation |
 
-Expose both skills as MCP resources (`skill://build-with-everpure-services`, `skill://publish-an-everpure-service`). Never log tool arguments or results that contain secrets.
+Expose both skills as MCP resources (`skill://build-with-purplestar-services`, `skill://publish-a-purplestar-service`). Never log tool arguments or results that contain secrets.
 
 ### Admin (`platform/admin`, Worker `almanac-admin`, same D1)
 - The whole admin hostname sits behind **Cloudflare Access** (enable Access on the Worker's `workers.dev` URL).
@@ -509,7 +509,7 @@ Write `docs/SETUP.md` and `docs/SECURITY.md`, then stop and give me exact steps 
 If you can reach the Cloudflare API from your environment with a token I provide as an environment secret, you may run wrangler yourself, but never ask me to paste a token into chat. After I confirm, verify all public URLs, run the migrations, confirm both services registered and show as healthy on `/services`, and run the security checks from section 14 against the live URLs.
 
 **Phase 10. Prove the platform. Separate session.**
-Tell me to start a **new** Claude Code session in an empty folder, with the Almanac MCP server added using my builder key from the environment, for example `claude mcp add --transport http almanac {PLATFORM_URL}/mcp --header "Authorization: Bearer $ALMANAC_BUILDER_KEY"` (verify the current syntax). Give me the one-line prompt to use: "Build a customer portal that lets a customer open and review quote Q-1042, using Everpure services". That session must discover, resolve, install from tarball URLs, scaffold with a BFF, create a sandbox app, store its credentials as secrets without printing them, validate and register. Check: the customer sees list and net price only, and the app keeps rendering existing quotes with the Almanac public Worker disabled while its cached token is valid.
+Tell me to start a **new** Claude Code session in an empty folder, with the Almanac MCP server added using my builder key from the environment, for example `claude mcp add --transport http almanac {PLATFORM_URL}/mcp --header "Authorization: Bearer $ALMANAC_BUILDER_KEY"` (verify the current syntax). Give me the one-line prompt to use: "Build a customer portal that lets a customer open and review quote Q-1042, using PurpleStar services". That session must discover, resolve, install from tarball URLs, scaffold with a BFF, create a sandbox app, store its credentials as secrets without printing them, validate and register. Check: the customer sees list and net price only, and the app keeps rendering existing quotes with the Almanac public Worker disabled while its cached token is valid.
 
 **Phase 11. Demo polish.**
 Reset button (admin scope), the power and space flag, `npm run deploy:quote` for moment 3, and `docs/DEMO.md` with all five moments as click-by-click steps including which URL to open in which window.
@@ -539,20 +539,20 @@ SSO for Almanac reads, OAuth authorization flow so claude.ai connectors can use 
 
 ---
 
-## Appendix A. `skills/build-with-everpure-services/SKILL.md`
+## Appendix A. `skills/build-with-purplestar-services/SKILL.md`
 
 ~~~~markdown
 ---
-name: build-with-everpure-services
-description: Use when building or changing an app that should show Everpure capabilities such as quoting, sizing or proposals, or when asked to use Everpure services, components or the Everpure design system. Covers discovering services in Almanac, installing the right component versions, getting credentials, rendering service surfaces safely, theming and registering the app.
+name: build-with-purplestar-services
+description: Use when building or changing an app that should show PurpleStar capabilities such as quoting, sizing or proposals, or when asked to use PurpleStar services, components or the PurpleStar design system. Covers discovering services in Almanac, installing the right component versions, getting credentials, rendering service surfaces safely, theming and registering the app.
 metadata:
   version: "2.0.0"
   platform: "{{PLATFORM_URL}}"
 ---
 
-# Building apps on Everpure services with Almanac
+# Building apps on PurpleStar services with Almanac
 
-Almanac at `{{PLATFORM_URL}}` is where Everpure services are discovered and documented. Services expose UI as **A2UI surfaces**: the service sends a JSON description of a screen, and your app draws it with the Everpure component library in its own theme. The service owns logic, pricing and permissions. Your app owns layout, navigation, theme and the flow between services.
+Almanac at `{{PLATFORM_URL}}` is where PurpleStar services are discovered and documented. Services expose UI as **A2UI surfaces**: the service sends a JSON description of a screen, and your app draws it with the PurpleStar component library in its own theme. The service owns logic, pricing and permissions. Your app owns layout, navigation, theme and the flow between services.
 
 You use Almanac while you build. At runtime your app calls services directly, with one exception: it gets short-lived access tokens from Almanac's token endpoint.
 
@@ -561,7 +561,7 @@ You use Almanac while you build. At runtime your app calls services directly, wi
 - **Never rebuild what a service provides.** If a registered service offers a surface for the job, render that surface. Don't recreate its screens, rules or prices.
 - **Never put service logic in the app.** No pricing, discount, margin, eligibility or permission rules in app code.
 - **Never put secrets, tokens or service URLs in the browser.** Your app gets a small backend (a "backend for frontend", BFF) that holds the credentials and calls services. The browser only calls your own backend.
-- **Use only catalog components for service UI.** For app-only UI, use the components and tokens from `@everpure/a2ui-react` and `@everpure/tokens`.
+- **Use only catalog components for service UI.** For app-only UI, use the components and tokens from `@purplestar/a2ui-react` and `@purplestar/tokens`.
 - **Style only with tokens.** No raw hex colors, no CSS overrides on catalog components. Change only tokens marked customizable.
 - **Pin exact versions** from `resolve`. Don't fetch catalogs or tokens at runtime. Bundle them.
 - **Never print a secret.** Not in chat, code, logs, commits or command output. When a tool returns one, store it with `wrangler secret put` straight away.
@@ -583,13 +583,13 @@ Call `get_service` for each candidate. Read its interfaces, surfaces, inputs, ou
 ### 3. Resolve versions
 Call `resolve` with the chosen services and the theme (`helix`, `command-center`, `pure1`, or ask the user). Use exactly what it returns.
 - If it reports a conflict, show it to the user with the options it gives. Don't pick versions by hand.
-- Run the install command it returns. Packages install from tarball URLs, for example `npm install {{PLATFORM_URL}}/packages/everpure-a2ui-react/1.0.0.tgz`.
+- Run the install command it returns. Packages install from tarball URLs, for example `npm install {{PLATFORM_URL}}/packages/purplestar-a2ui-react/1.0.0.tgz`.
 
 ### 4. Scaffold
 For a new app, call `scaffold_app` and write the files it returns. They include:
 - **Renderer setup.** `createRenderer({ catalogs, theme, onAction })` with the catalog list from `resolve`.
 - **BFF.** A Worker (or server) route `/bff/a2ui/<serviceId>` that gets a token from `{{PLATFORM_URL}}/oauth/token` with the app's client credentials, caches it until a minute before it expires, and forwards requests to the service with `Authorization: Bearer`. It maps action prefixes to services and turns errors into readable messages.
-- **Theme.** The theme CSS from `@everpure/tokens`.
+- **Theme.** The theme CSS from `@purplestar/tokens`.
 
 ### 5. Get credentials
 Call `create_sandbox_app` (needs the builder key) with the app name and services. It returns a client ID and secret **once**, plus the exact commands to store them. Run those commands immediately so the values go straight into the app's secrets (`APP_CLIENT_ID`, `APP_CLIENT_SECRET`). Don't echo, log or repeat them.
@@ -634,12 +634,12 @@ Call `resolve` again. If versions changed, read the changes on `{{PLATFORM_URL}}
 - `POST {{PLATFORM_URL}}/oauth/token` (client credentials, HTTP Basic) for access tokens
 ~~~~
 
-## Appendix B. `skills/publish-an-everpure-service/SKILL.md`
+## Appendix B. `skills/publish-a-purplestar-service/SKILL.md`
 
 ~~~~markdown
 ---
-name: publish-an-everpure-service
-description: Use when building or changing a service that should be discoverable in Almanac, the Everpure service registry, or when asked to expose UI through A2UI, document an API, MCP server or A2A agent, secure a service with Almanac tokens, or register, version or deprecate a service. Covers the manifest, interfaces, token verification, scopes, validation and registration with an admin-issued key.
+name: publish-a-purplestar-service
+description: Use when building or changing a service that should be discoverable in Almanac, the PurpleStar service registry, or when asked to expose UI through A2UI, document an API, MCP server or A2A agent, secure a service with Almanac tokens, or register, version or deprecate a service. Covers the manifest, interfaces, token verification, scopes, validation and registration with an admin-issued key.
 metadata:
   version: "2.0.0"
   platform: "{{PLATFORM_URL}}"
@@ -647,7 +647,7 @@ metadata:
 
 # Publishing a service in Almanac
 
-Almanac at `{{PLATFORM_URL}}` is where apps and agents discover Everpure services and read their documentation, for every protocol a service offers. A service lists its interfaces in one manifest: **A2UI** (UI surfaces), **API** (OpenAPI), **MCP** and **A2A**. List only what you have. One is enough to start.
+Almanac at `{{PLATFORM_URL}}` is where apps and agents discover PurpleStar services and read their documentation, for every protocol a service offers. A service lists its interfaces in one manifest: **A2UI** (UI surfaces), **API** (OpenAPI), **MCP** and **A2A**. List only what you have. One is enough to start.
 
 For A2UI, your service describes its screens as JSON built only from Almanac catalog components. Apps render them in their own theme. Your service owns logic, rules, prices and permissions. It never sends HTML, code or styling.
 
@@ -852,7 +852,7 @@ Checked against the package typings and bundled JSON schemas in `@a2ui/web_core@
 - **Bindings:** `{ "@path": "/json/pointer" }`. Function calls: `{ "@call": "<name>", "args": {...} }`. `Child` is a component ID, and `ChildList` is either an array of IDs or `{ componentId, path }` (a template).
 - **Action** is `{ event: { name, context?, userMessage? } }` or `{ functionCall: {...} }`.
 - **Catalog document fields:** `$schema`, `$id`, `protocolVersion`, `title`, `description`, `catalogId` (required), `metadata.extensions`, `instructions` (catalog-level markdown), `components` (name → JSON Schema plus `allowedParents`, `allowedChildren` and `metadata.extensions`), `functions` (name → `{ @call, args }` schema plus `returnType`, `allowedCallers`), `$defs` (`anyComponent`, `anyFunction`, leaf types).
-- **Per-component instructions:** a v1.0 `ComponentDefinition` has no `instructions` field. **Decision:** each component's agent guidance goes in its JSON Schema `description`, and the same text goes in `metadata.extensions.everpure.instructions` with the Everpure-specific data. Extension keys must be UAX #31 identifiers (no dots), so all Everpure data sits under one `everpure` key.
+- **Per-component instructions:** a v1.0 `ComponentDefinition` has no `instructions` field. **Decision:** each component's agent guidance goes in its JSON Schema `description`, and the same text goes in `metadata.extensions.everpure.instructions` with the PurpleStar-specific data. Extension keys must be UAX #31 identifiers (no dots), so all PurpleStar data sits under one `everpure` key.
 - **Basic catalog name clash:** the v1.0 basic catalog already has a `ChoicePicker` (`options`, `value` as a DynamicStringList, `variant`, `displayStyle: chips`). `sales/v1` still defines its own `ChoicePicker` as the spec asks. It can be told apart by `@catalogId`, and on a shared surface the sales one wins only where `@catalogId` names `sales/v1`.
 - **React API:** `MessageProcessor` (from `@a2ui/web_core`) is built with `new MessageProcessor(catalogs, actionHandler?, options?)`. Feed it with `processMessages(msgs)` and render with `<A2uiSurface surface={surfaceModel} />`. Custom components use `createComponentImplementation(api, ReactFC)`, where `api = { name, schema: zod, allowedParents?, allowedChildren? }` and the props come resolved, with setters for bound values and actions as callables. Catalogs are `new Catalog(id, "1.0", components, functions)`. Actions arrive at the `actionHandler` as an `ActionPayload { name, surfaceId, sourceComponentId, timestamp, context }`.
 - Since 0.15, `A2uiSurface` renders **nothing** for an unknown component type and reports it through `onError`. The spec's "Needs a newer catalog" placeholder therefore needs an adapter. `packages/a2ui-react` implements one (see the renderer notes in CLAUDE.md).
@@ -873,10 +873,10 @@ Checked against the package typings and bundled JSON schemas in `@a2ui/web_core@
 
 A second implementation of the same idea (the Replit "A2UI Platform") moved further on components and look. Almanac adopted its components and portal look without changing its architecture (Workers, BFFs, signed tokens, safe-fetch, release script). Hand-off: `docs/handoff/almanac-alignment/` (gitignored).
 
-- Both projects had published the same package names and versions with different contents, so everything new is a new version: `@everpure/tokens` 2.0.0, `@everpure/a2ui-react` 2.0.0/2.0.1, `core/v1` 1.1 (adds the nine missing A2UI basic components) and a new major **`sales/v2` 2.0** (the reference sales component set and property shapes, which are incompatible with `sales/v1`). Earlier frozen versions are byte-identical.
+- Both projects had published the same package names and versions with different contents, so everything new is a new version: `@purplestar/tokens` 2.0.0, `@purplestar/a2ui-react` 2.0.0/2.0.1, `core/v1` 1.1 (adds the nine missing A2UI basic components) and a new major **`sales/v2` 2.0** (the reference sales component set and property shapes, which are incompatible with `sales/v1`). Earlier frozen versions are byte-identical.
 - `sales/v2` is self-contained (it lists the basic components and functions), keeps Almanac's catalog ID format and keeps per-component agent instructions. The parity test compares each frozen catalog with the renderer's own `Catalog.toJson()`.
 - The renderer picks implementations by catalog ID and version; sales/v1 code is unchanged. Basic components come from `@a2ui/web_core` (Lit custom elements themed through `--a2ui-*`); Text gets a Markdown provider. Renderer tests that touch Lit use happy-dom with containers attached to `document.body`.
-- Tokens 2.0.0: palette on `:root`, four semantic themes scoped to `.ep-theme-<id>` (which also sets background and text, so it goes on the surface area, never page chrome), mapped to `--a2ui-*`, `--chart-*` and typed chart themes. The build fails on any WCAG AA regression or a theme with a different token set. Fonts are self-hosted (Antonio, Inter, JetBrains Mono, IBM Plex Sans Condensed). `compat-v1.css` maps the 1.x names; the portals no longer use it.
+- Tokens 2.0.0: palette on `:root`, four semantic themes scoped to `.ps-theme-<id>` (which also sets background and text, so it goes on the surface area, never page chrome), mapped to `--a2ui-*`, `--chart-*` and typed chart themes. The build fails on any WCAG AA regression or a theme with a different token set. Fonts are self-hosted (Antonio, Inter, JetBrains Mono, IBM Plex Sans Condensed). `compat-v1.css` maps the 1.x names; the portals no longer use it.
 - Quote flow 2.0.0: Catalog (ProductGrid), Configure (ProductHeader, Panels, Field, ChoicePickers, capacity Slider, CheckBox, StatGrid), Quote Builder (DataTable BOM, capacity OptionTable, StatGrid, PriceSummary, SummaryCardList, Dialog, ActionBar). Persona rules unchanged and enforced in the service. Exit and the breadcrumb send `portal.openOpportunities`; Export > Create proposal sends `proposal.create`.
 - TCO and proposal are real services (not stored examples). The reference TCO chart is an image served by the service; Almanac renders TCO as figures and a table instead, so browsers still never call a service.
 - Skipped on purpose: the reference registry shell (Almanac keeps its own registry and admin design), Replit auth, generated API hooks, `X-Demo-Persona`.

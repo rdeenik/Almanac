@@ -1,7 +1,7 @@
 {
   "$description": "Command center: dark, dense theme for operations and monitoring screens (seller console). Condensed UI type, mono figures, tight rows.",
   "$extensions": {
-    "everpure": {
+    "purplestar": {
       "name": "Command center",
       "scheme": "dark"
     }
@@ -11,7 +11,7 @@
       "$type": "color",
       "$value": "{color.night-950}",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -20,7 +20,7 @@
       "$type": "color",
       "$value": "{color.night-900}",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -57,7 +57,7 @@
       "$type": "color",
       "$value": "{color.moss-500}",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -66,7 +66,7 @@
       "$type": "color",
       "$value": "{color.basil-500}",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -79,7 +79,7 @@
       "$type": "dimension",
       "$value": "{radius.sm}",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -89,7 +89,7 @@
       "$value": "6px",
       "$description": "Base spacing unit.",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -98,7 +98,7 @@
       "$type": "dimension",
       "$value": "13px",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -215,7 +215,7 @@
         "$value": "2px",
         "$description": "Focus outline width.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -225,7 +225,7 @@
         "$value": "1px",
         "$description": "Focus outline offset.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -264,7 +264,7 @@
         "$value": "none",
         "$description": "Raised card shadow.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -274,7 +274,7 @@
         "$value": "0 10px 30px rgba(0,0,0,.6)",
         "$description": "Popover, menu and modal shadow.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -287,7 +287,7 @@
         "$value": "28px",
         "$description": "Table and list row height.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -297,7 +297,7 @@
         "$value": "28px",
         "$description": "Button and input height.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -307,7 +307,7 @@
         "$value": "8px",
         "$description": "Table cell padding.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -320,7 +320,7 @@
         "$value": "36px",
         "$description": "Header and navigation bar height.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -330,7 +330,7 @@
         "$value": "100%",
         "$description": "Maximum content width.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -340,7 +340,7 @@
         "$value": "380px",
         "$description": "Agent chat panel width.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -401,7 +401,7 @@
         "$value": "{radius.sm}",
         "$description": "Card and panel corner radius.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -411,7 +411,7 @@
         "$value": "{radius.sm}",
         "$description": "Chip and tag corner radius.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -421,7 +421,7 @@
         "$value": "{radius.sm}",
         "$description": "Button corner radius.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -569,7 +569,7 @@
         "$value": "{radius.sm}",
         "$description": "Chart panel corner radius.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -579,7 +579,7 @@
         "$value": "2px",
         "$description": "Bar end radius.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -589,7 +589,7 @@
         "$value": "26px",
         "$description": "Bar thickness.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -599,7 +599,7 @@
         "$value": "22px",
         "$description": "Gap between bars.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -609,7 +609,7 @@
         "$value": "1px",
         "$description": "Gap between stacked segments.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -619,7 +619,7 @@
         "$value": "10px",
         "$description": "Legend swatch width.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -629,7 +629,7 @@
         "$value": "10px",
         "$description": "Legend swatch height.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -639,7 +639,7 @@
         "$value": "2px",
         "$description": "Legend swatch corner radius.",
         "$extensions": {
-          "everpure": {
+          "purplestar": {
             "customizable": true
           }
         }
@@ -659,6 +659,11 @@
         "$value": "0",
         "$description": "letter-spacing for chart labels."
       }
+    },
+    "brand": {
+      "$type": "color",
+      "$value": "{color.purple-300}",
+      "$description": "The PurpleStar brand mark (logo star). Not for text or actions."
     }
   }
 }

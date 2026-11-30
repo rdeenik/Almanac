@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { usePortal, type Opportunity, type QuoteItem } from "@everpure/portal-kit";
+import { usePortal, type Opportunity, type QuoteItem } from "@purplestar/portal-kit";
 
 /** One quote: pill with status, then "Open proposal" once it exists, otherwise "Create proposal". */
 export function QuoteLine({ q, showQuote = true }: { q: QuoteItem; showQuote?: boolean }) {

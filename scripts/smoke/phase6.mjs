@@ -31,18 +31,18 @@ check("unknown catalog version is 404", (await get("/a2ui/catalogs/sales/v1/9.9/
 check("raw staged files are not public", (await get("/_files/a2ui/catalogs/index.json")).status === 404);
 
 // ---- packages ----
-const idx = JSON.parse((await get("/packages/everpure-a2ui-react/index.json")).text);
+const idx = JSON.parse((await get("/packages/purplestar-a2ui-react/index.json")).text);
 const tgzUrl = idx.versions["1.0.0"].tarball;
-check("package index links tarballs on this host", tgzUrl === `${A}/packages/everpure-a2ui-react/1.0.0.tgz`, tgzUrl);
+check("package index links tarballs on this host", tgzUrl === `${A}/packages/purplestar-a2ui-react/1.0.0.tgz`, tgzUrl);
 const tgz = Buffer.from(await (await fetch(tgzUrl)).arrayBuffer());
 const integrity = "sha512-" + createHash("sha512").update(tgz).digest("base64");
 check("tarball downloads and matches its integrity", integrity === idx.versions["1.0.0"].integrity);
 check("index declares catalog coverage", idx.versions["1.1.0"].a2ui.catalogs[`${CANON}/a2ui/catalogs/sales/v1/catalog.json`] === "1.2");
 
 // ---- skills and schema ----
-const skill = await get("/skills/build-with-everpure-services/SKILL.md");
+const skill = await get("/skills/build-with-purplestar-services/SKILL.md");
 check("skill served with PLATFORM_URL substituted", skill.status === 200 && skill.text.includes(`${A}/mcp`) && !skill.text.includes("{{PLATFORM_URL}}"));
-const zip = Buffer.from(await (await fetch(`${A}/skills/publish-an-everpure-service.zip`)).arrayBuffer());
+const zip = Buffer.from(await (await fetch(`${A}/skills/publish-a-purplestar-service.zip`)).arrayBuffer());
 check("skill zip is a zip", zip.subarray(0, 4).toString("hex") === "504b0304");
 const schema = JSON.parse((await get("/schemas/service/v1.json")).text);
 check("manifest schema served", schema.$id === `${A}/schemas/service/v1.json` && schema.properties.interfaces);
@@ -79,7 +79,7 @@ check("validate/app rejects an unpublished renderer and unknown theme", appBad.s
 
 // ---- resolve ----
 const res = await post("/api/v1/resolve", { services: [{ id: "sales.quote" }, { id: "sales.agent" }], theme: "pure1" });
-check("resolve returns tarball URLs and an install command", res.status === 200 && res.body.install.includes(`${A}/packages/everpure-a2ui-react/1.0.0.tgz`) && res.body.install.includes("everpure-tokens/1.0.0.tgz"));
+check("resolve returns tarball URLs and an install command", res.status === 200 && res.body.install.includes(`${A}/packages/purplestar-a2ui-react/1.0.0.tgz`) && res.body.install.includes("purplestar-tokens/1.0.0.tgz"));
 check("resolve returns scopes, endpoints and the token endpoint", res.body.auth.tokenEndpoint === `${A}/oauth/token` && res.body.services.every((s) => s.interfaces.a2ui.endpoint));
 const missing = await post("/api/v1/resolve", { services: [{ id: "sales.proposal" }] });
 check("resolve explains an unknown service", missing.status === 404);

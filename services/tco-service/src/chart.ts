@@ -1,12 +1,12 @@
-// The TCO chart, owned by the TCO service: two stacked horizontal bars (Tessera and the competitor), labelled segments,
+// The TCO chart, owned by the TCO service: two stacked horizontal bars (PurpleStar and the competitor), labelled segments,
 // totals at the bar ends and a legend. Self-contained SVG: no scripts, external fonts or images.
 //
-// The service decides the content (numbers, labels, structure); the look comes from @everpure/tokens: each theme's
+// The service decides the content (numbers, labels, structure); the look comes from @purplestar/tokens: each theme's
 // generated `chart` group (series colors, surface, text, fonts, radii, bar sizes). The caller names a theme by id; the id
 // is checked against the token-generated whitelist, so no CSS ever comes from a caller. The SVG travels as a data: URI
 // in an A2UI Image (see elements.ts), so the browser fetches nothing and no service URL reaches it. Customer-safe: TCO
 // numbers only, never margin or discount.
-import { CHART_THEMES, CHART_THEME_IDS, type ChartThemeId } from "@everpure/tokens/chart-themes";
+import { CHART_THEMES, CHART_THEME_IDS, type ChartThemeId } from "@purplestar/tokens/chart-themes";
 import type { Tco } from "./tco.js";
 
 export { CHART_THEME_IDS, type ChartThemeId };
@@ -65,8 +65,8 @@ export function renderTcoChartSvg(t: Tco, competitor: string, theme: ChartThemeI
     return `${text}<clipPath id="clip-${key}"><rect x="${left}" y="${y}" width="${barW.toFixed(1)}" height="${barH}" rx="${px(v["chart-bar-radius"], 8)}"/></clipPath><g clip-path="url(#clip-${key})">${segs}</g><text class="tot tot-${key}" x="${(left + barW + 12).toFixed(1)}" y="${y + barH / 2 + 6}">${usd(total)}</text>`;
   };
   const legend = t.rows.map((r, i) => `<g transform="translate(${20 + (i % 3) * 280},${legendY + Math.floor(i / 3) * 24})"><rect fill="${series(i, false)}" width="${sw}" height="${swH}" y="${-swH / 2 - 4}" rx="2"/><rect fill="${series(i, true)}" width="${sw}" height="${swH}" x="${sw + 3}" y="${-swH / 2 - 4}" rx="2"/><text class="leg" x="${2 * sw + 10}">${esc(r.item)}</text></g>`).join("");
-  const desc = `Five-year total cost of ownership. Tessera ${usd(t.ours)}, ${competitor} ${usd(t.theirs)}. Estimated saving ${usd(t.saving)}. Illustrative comparison.`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="tc" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(desc)}"><style>${style}</style><rect width="${W}" height="${H}" rx="${px(v["chart-radius"], 12)}" fill="${v["chart-surface"]}"/><line stroke="${v["chart-grid"]}" x1="${left}" y1="${y1 - 14}" x2="${left}" y2="${y2 + barH + 14}"/><line stroke="${v["chart-grid"]}" x1="20" y1="${legendY - 26}" x2="${W - 20}" y2="${legendY - 26}"/>${bar("ours", "Tessera", y1)}${bar("theirs", competitor, y2)}${legend}</svg>`;
+  const desc = `Five-year total cost of ownership. PurpleStar ${usd(t.ours)}, ${competitor} ${usd(t.theirs)}. Estimated saving ${usd(t.saving)}. Illustrative comparison.`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="tc" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(desc)}"><style>${style}</style><rect width="${W}" height="${H}" rx="${px(v["chart-radius"], 12)}" fill="${v["chart-surface"]}"/><line stroke="${v["chart-grid"]}" x1="${left}" y1="${y1 - 14}" x2="${left}" y2="${y2 + barH + 14}"/><line stroke="${v["chart-grid"]}" x1="20" y1="${legendY - 26}" x2="${W - 20}" y2="${legendY - 26}"/>${bar("ours", "PurpleStar", y1)}${bar("theirs", competitor, y2)}${legend}</svg>`;
 }
 
 /** The chart as a data: URI for an A2UI Image (base64, so no character needs escaping in the URL). */
@@ -75,4 +75,4 @@ export function chartDataUri(svg: string) {
   for (const b of new TextEncoder().encode(svg)) bin += String.fromCharCode(b);
   return `data:image/svg+xml;base64,${btoa(bin)}`;
 }
-export const chartAlt = (t: Tco, competitor: string) => `Five-year TCO, illustrative: Tessera ${usd(t.ours)} compared with ${competitor} ${usd(t.theirs)}, an estimated saving of ${usd(t.saving)}.`;
+export const chartAlt = (t: Tco, competitor: string) => `Five-year TCO, illustrative: PurpleStar ${usd(t.ours)} compared with ${competitor} ${usd(t.theirs)}, an estimated saving of ${usd(t.saving)}.`;

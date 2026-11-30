@@ -1,7 +1,7 @@
 // Scripted ($0) intent parsing: regex and keywords, no model. It only PREFILLS the shared quote configuration (/cfg);
 // the opportunity is always asked unless the text names one. The optional LLM mode (llm.ts) returns an LlmIntent,
 // mapped onto the same prefill.
-import { CAPACITY_MAX_TB, CAPACITY_MIN_TB, CAPACITY_STEP_TB, CAPACITIES_TB, DEMO_OPPORTUNITIES, TERMS_MONTHS, type DemoOpportunity } from "@everpure/contracts";
+import { CAPACITY_MAX_TB, CAPACITY_MIN_TB, CAPACITY_STEP_TB, CAPACITIES_TB, DEMO_OPPORTUNITIES, TERMS_MONTHS, type DemoOpportunity } from "@purplestar/contracts";
 
 /** What the LLM mode returns (kept from 2.0). */
 export type LlmIntent =

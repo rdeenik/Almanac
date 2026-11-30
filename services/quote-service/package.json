@@ -1,5 +1,5 @@
 {
-  "name": "@everpure/quote-service",
+  "name": "@purplestar/quote-service",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,8 +10,8 @@
   },
   "dependencies": {
     "hono": "^4.13.0",
-    "@everpure/contracts": "*",
-    "@everpure/auth": "*",
+    "@purplestar/contracts": "*",
+    "@purplestar/auth": "*",
     "zod": "file:../../lib/zod3-compat"
   }
 }

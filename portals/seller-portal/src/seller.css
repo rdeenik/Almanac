@@ -75,5 +75,5 @@ kbd { font-family: var(--k-mono); font-size: 10px; border: 1px solid var(--k-bor
 .sc-brand svg { color: var(--k-text); }
 .sc-chat .pk-chat { height: 100%; }
 .sc-pad--quote > .pk-quote { background: var(--k-surface); border: 1px solid var(--k-border); border-radius: var(--k-r-card); padding: var(--k-md); }
-.sc-pad--quote .pk-quote > .ep-surface { background: transparent; }
+.sc-pad--quote .pk-quote > .ps-surface { background: transparent; }
 .sc-chip, .sc-mini, .sc-btn, .sc-qchip, .sc-table td.sc-mono, .sc-num { white-space: nowrap; }

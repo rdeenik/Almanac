@@ -1,0 +1,28 @@
+{
+  "name": "@purplestar/a2ui-react",
+  "versions": {
+    "3.0.0": {
+      "tarball": "{{PLATFORM_URL}}/packages/purplestar-a2ui-react/3.0.0.tgz",
+      "sha256": "3e404de96b2575d2c59584b0b1ccc04a79a1a68b873c326975800d9cac9fd838",
+      "integrity": "sha512-XcIeHIqz0O2bK99rWua3XqhiQMMMxx8phXdCpmUUQiBVD4aPS5r4n3bOwZ4/W4YnrrHxGYfzzEgJ3WTmeCtNjw==",
+      "peerDependencies": {
+        "@a2ui/react": "^0.16.1",
+        "@a2ui/web_core": "^0.16.1",
+        "@purplestar/tokens": "^3.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0",
+        "zod": "^3.25.76 || 4.6.7-compat.0"
+      },
+      "a2ui": {
+        "catalogs": {
+          "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/core/v1/catalog.json": "1.1",
+          "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/sales/v1/catalog.json": "1.2",
+          "https://almanac-registry.rdeenik.workers.dev/a2ui/catalogs/sales/v2/catalog.json": "2.0"
+        },
+        "protocolVersion": "1.0"
+      },
+      "releasedAt": "2026-11-30T15:44:06.909Z"
+    }
+  },
+  "latest": "3.0.0"
+}

@@ -202,6 +202,14 @@
     "gold-100": {
       "$value": "#f6ebd6",
       "$description": "Proposal highlight."
+    },
+    "purple-700": {
+      "$value": "#5b2fc9",
+      "$description": "PurpleStar brand purple, for the logo on light themes."
+    },
+    "purple-300": {
+      "$value": "#b49bff",
+      "$description": "PurpleStar brand purple, for the logo on dark themes."
     }
   },
   "font": {

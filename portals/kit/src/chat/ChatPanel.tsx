@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, useEffect, type Ref } from "react";
-import { createRenderer } from "@everpure/a2ui-react";
-import type { A2uiResponse } from "@everpure/contracts";
+import { createRenderer } from "@purplestar/a2ui-react";
+import type { A2uiResponse } from "@purplestar/contracts";
 import { usePortal } from "../context.js";
 import { bff } from "../bff.js";
 import { routeAction } from "../actions.js";

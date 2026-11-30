@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { useOpportunities, useQuotes } from "@everpure/portal-kit";
+import { useOpportunities, useQuotes } from "@purplestar/portal-kit";
 import { OppTable } from "./Pipeline.js";
 import { useRowNav } from "../rows.js";
 import { DEMO_METRICS } from "../demo.js";

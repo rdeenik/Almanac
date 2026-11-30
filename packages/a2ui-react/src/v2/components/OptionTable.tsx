@@ -28,11 +28,11 @@ function render({ props }: { props: Props }) {
   const cell = (row: Record<string, any>, key: string) => (row.cells && typeof row.cells === "object" ? row.cells[key] : row[key]);
   const align = (c: NonNullable<Props["columns"]>[number]) => c.align ?? (c.format && c.format !== "text" ? "end" : "start");
   return (
-    <div className="ep2-table-wrap">
-      <table className="ep2-table" role={selectable ? "grid" : undefined}>
+    <div className="ps2-table-wrap">
+      <table className="ps2-table" role={selectable ? "grid" : undefined}>
         <thead>
           <tr>
-            {showRadio ? <th aria-hidden="true" className="ep2-table-pick" /> : null}
+            {showRadio ? <th aria-hidden="true" className="ps2-table-pick" /> : null}
             {(props.columns ?? []).map((c) => (
               <th key={c.key} data-align={align(c)}>
                 {c.label}
@@ -59,8 +59,8 @@ function render({ props }: { props: Props }) {
                 }}
               >
                 {showRadio ? (
-                  <td className="ep2-table-pick">
-                    <span className="ep2-check" data-mode="single" aria-hidden="true" />
+                  <td className="ps2-table-pick">
+                    <span className="ps2-check" data-mode="single" aria-hidden="true" />
                   </td>
                 ) : null}
                 {(props.columns ?? []).map((c) => (

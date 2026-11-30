@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
-import { createRenderer } from "@everpure/a2ui-react";
+import { createRenderer } from "@purplestar/a2ui-react";
 import { openMessages, stepMessages, dataMessages } from "../src/surface.js";
 import { seedQuote } from "../src/store.js";
 

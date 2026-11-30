@@ -1,6 +1,6 @@
 // Admin identity: Cloudflare Access JWT plus the ADMIN_EMAILS allowlist. The check itself is shared with the
-// seller portal and lives in @everpure/auth.
-import { accessIdentity, accessDevBypassActive, type AccessIdentity } from "@everpure/auth";
+// seller portal and lives in @purplestar/auth.
+import { accessIdentity, accessDevBypassActive, type AccessIdentity } from "@purplestar/auth";
 import type { JWTVerifyGetKey } from "jose";
 
 export interface AccessEnv {
@@ -16,7 +16,7 @@ export interface AccessEnv {
 }
 
 export type AdminIdentity = AccessIdentity;
-export { parseAllowlist } from "@everpure/auth";
+export { parseAllowlist } from "@purplestar/auth";
 
 export const devBypassActive = (env: Pick<AccessEnv, "ENVIRONMENT" | "DEV_ADMIN_EMAIL">, url: URL) =>
   accessDevBypassActive({ environment: env.ENVIRONMENT, devEmail: env.DEV_ADMIN_EMAIL }, url);

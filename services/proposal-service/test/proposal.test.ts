@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { verifyToken } from "@everpure/auth";
+import { verifyToken } from "@purplestar/auth";
 import { createApp } from "../src/app.js";
 import { createApp as createTco } from "../../tco-service/src/app.js";
 import { setup as quoteSetup, ISS } from "../../quote-service/test/helpers.js";
 import { UpstreamError, tcoBody, type Upstreams } from "../src/clients.js";
-import { verifyShareToken } from "@everpure/auth";
+import { verifyShareToken } from "@purplestar/auth";
 
 const SHARE = { portalUrl: "https://proposal-portal.test", secret: "test-share-secret-0123456789abcdef" };
 

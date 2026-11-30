@@ -1,4 +1,4 @@
-import { CATALOG_IDS, QUOTE_ACTIONS } from "@everpure/contracts";
+import { CATALOG_IDS, QUOTE_ACTIONS } from "@purplestar/contracts";
 import { serviceVersion, salesCatalogMinVersion } from "./version.js";
 
 export interface ServiceConfig {

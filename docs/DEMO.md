@@ -1,6 +1,6 @@
 # Demo script
 
-Six moments, about 12 minutes. All data, products and prices are illustrative; the vendor "Tessera" and its products are fictitious.
+Six moments, about 12 minutes. All data, products and prices are illustrative; the vendor "PurpleStar" and its products are fictitious.
 
 ## Before you start
 
@@ -14,7 +14,7 @@ Six moments, about 12 minutes. All data, products and prices are illustrative; t
 | **D** (moment 6) | the customer portal URL from the Phase 10 session | |
 
 1. Open window **B** once and sign in through Cloudflare Access (an email code), so the login screen doesn't appear mid-demo. The login lasts 24 hours.
-2. In window **B**, click **Reset demo** in the footer. This reseeds quote Q-1042 (TessArray //C70-R4, 350 TB, VMware, 36 months, draft) and you land on the opportunity list.
+2. In window **B**, click **Reset demo** in the footer. This reseeds quote Q-1042 (PurpleBlock //Stor65, 350 TB, VMware, 36 months, draft) and you land on the opportunity list.
 3. Check that power and space is **off**: https://sales-quote.rdeenik.workers.dev/health shows `"version":"2.2.0"`. If it shows `2.3.0`, run `npm run deploy:quote -- --power-space off`.
 4. Optional: put the two portal windows side by side at about the same width.
 
@@ -22,7 +22,7 @@ Six moments, about 12 minutes. All data, products and prices are illustrative; t
 
 **Point:** one service, one payload, two very different apps. The service decides what each persona may see.
 
-1. In **A** (partner) and **B** (seller), open quote Q-1042 on "Northwind Logistics" (Opportunities, or the Q-1042 chip). Both open on step 1, **Catalog**: a search box, a Grid/List toggle, filters (SKU type, family, capacity, line, generation) and the product grid. TessArray //C70-R4 is selected.
+1. In **A** (partner) and **B** (seller), open quote Q-1042 on "Northwind Logistics" (Opportunities, or the Q-1042 chip). Both open on step 1, **Catalog**: a search box, a Grid/List toggle, filters (SKU type, family, capacity, line, generation) and the product grid. PurpleBlock //Stor65 is selected.
 2. Show that both are on the same quote: the same breadcrumbs (Opportunities / 006-8KX2 · VMware refresh, primary data center / Northwind refresh quote) and the same stepper. Drag the capacity filter or pick a family: the grid filters in the browser, nothing is sent.
 3. Show the difference in style: cream with orange and condensed display headings (helix) versus warm dark (command-center). Neither portal has its own quote UI code; both render the same A2UI surface from catalog `sales/v2`.
 4. Click **Next** in **B**. Step 2, **Configure**: the product panel (spec tiles, capacity unit, workload, capacity slider, connectivity, DC power, adapters), the collapsible **Subscription** and **Professional Services** panels, and the **Sites** card on the right. Drag the slider to **500 TB**: the Sites card re-prices at once (with the 10% volume break) without the page jumping. Set it back to **350 TB**.
@@ -63,7 +63,7 @@ The flag set by `deploy:quote` lasts until the next Workers Build of `sales-quot
 
 1. In **B**, compare the option table in the chat (moment 2) with the term and option tables elsewhere: same component (`OptionTable` from `sales/v2`), same row shape, same selection behaviour. On step 2 of a quote, the **Installation Services** table is the same component again, wired to the quote.
 2. In **C**, open **Components**. The `sales/v2` tab lists every component with its agent instructions ("Use for…, do not use for…"), its properties and a live preview in each of the four themes. Click the preview buttons: actions are logged on the page, never sent.
-3. Optional: the portal footer lists what the app renders, `@everpure/a2ui-react` 2.0.1 and catalogs `core/v1`, `sales/v1` and `sales/v2`.
+3. Optional: the portal footer lists what the app renders, `@purplestar/a2ui-react` 2.0.1 and catalogs `core/v1`, `sales/v1` and `sales/v2`.
 
 ## 5. TCO and the customer proposal
 
@@ -81,7 +81,7 @@ The flag set by `deploy:quote` lasts until the next Workers Build of `sales-quot
 
 **Beforehand (Phase 10):** a separate Claude Code session, in an empty folder, with only the Almanac MCP server and a builder key, was given:
 
-> Build a customer portal that lets a customer open and review quote Q-1042, using Everpure services
+> Build a customer portal that lets a customer open and review quote Q-1042, using PurpleStar services
 
 > **Status:** Phase 10 hasn't run yet. Until it has, skip this moment or show it as a story; window **D**'s URL comes from that session.
 

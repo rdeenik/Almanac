@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
-import { verifyToken } from "@everpure/auth";
-import { createRenderer } from "@everpure/a2ui-react";
-import { CATALOG_IDS } from "@everpure/contracts";
+import { verifyToken } from "@purplestar/auth";
+import { createRenderer } from "@purplestar/a2ui-react";
+import { CATALOG_IDS } from "@purplestar/contracts";
 import { createApp } from "../src/app.js";
 import { parseIntent, matchOpportunity } from "../src/intent.js";
 import { setup as quoteSetup, ISS } from "../../quote-service/test/helpers.js";
@@ -86,24 +86,24 @@ describe("agent /a2ui", () => {
     let r = await call({ text: "Size 350 TB for VMware, 3 years" });
     r = await call(press(r, "next", (cfg) => { cfg.opportunityId = ["006-4MT9"]; }));
     expect(comps(r).some((c) => c.id === "products")).toBe(true);
-    r = await call(press(r, "next", (cfg) => { cfg.productId = "tessarray-x50"; }));
+    r = await call(press(r, "next", (cfg) => { cfg.productId = "purpleblock-perf45"; }));
     expect(comps(r).find((c) => c.id === "msg").text).toMatch(/^\*\*Configure: product\.\*\*/);
     r = await call(press(r, "next", (cfg) => { cfg.connectivity = ["FC"]; cfg.capacity = 400; }));
     expect(comps(r).find((c) => c.id === "f_subscriptionLevel")).toMatchObject({ component: "ChoicePicker", value: { "@path": "/cfg/subscriptionLevel" } });
     expect(comps(r).find((c) => c.id === "f_subscriptionLevel").action).toBeUndefined();
     r = await call(press(r, "next", (cfg) => { cfg.supportTier = ["Premium Plus"]; cfg.term = ["60"]; }));
     r = await call(press(r, "back"));
-    expect(data(r).cfg).toMatchObject({ connectivity: ["FC"], capacity: 400, supportTier: ["Premium Plus"], term: ["60"], productId: "tessarray-x50", opportunityId: ["006-4MT9"] });
+    expect(data(r).cfg).toMatchObject({ connectivity: ["FC"], capacity: 400, supportTier: ["Premium Plus"], term: ["60"], productId: "purpleblock-perf45", opportunityId: ["006-4MT9"] });
     r = await call(press(r, "next"));
     r = await call(press(r, "next", (cfg) => { cfg.installService = "install-remote"; }));
-    expect(comps(r).find((c) => c.id === "msg").text).toMatch(/^\*\*Summary for Contoso Health\*\* \(006-4MT9\): TessArray \/\/X50-R4\./);
+    expect(comps(r).find((c) => c.id === "msg").text).toMatch(/^\*\*Summary for Contoso Health\*\* \(006-4MT9\): PurpleBlock \/\/Perf45\./);
     expect(data(r).view.stats.map((s: any) => s.label)).toContain("Seller Margin");
     expect(data(r).view.termRows.map((x: any) => x.id)).toEqual(["12", "36", "60"]);
     const created = await call(press(r, "create"));
     const quoteId = created.outcomes[0].quoteId;
     expect(created.outcomes[0]).toMatchObject({ type: "quote.created", caller: { sub: "app:portal.seller", persona: "seller" } });
     expect(comps(created).find((c) => c.id === "openQuote").action.event).toEqual({ name: "portal.openQuote", context: { quoteId, step: 3 } });
-    expect(await t.q.store.get(quoteId)).toMatchObject({ opportunityId: "006-4MT9", productId: "tessarray-x50", capacityTb: 400, termMonths: 60, connectivity: "FC", supportTier: "Premium Plus", installService: "install-remote", step: 3, createdBy: "app:portal.seller" });
+    expect(await t.q.store.get(quoteId)).toMatchObject({ opportunityId: "006-4MT9", productId: "purpleblock-perf45", capacityTb: 400, termMonths: 60, connectivity: "FC", supportTier: "Premium Plus", installService: "install-remote", step: 3, createdBy: "app:portal.seller" });
   });
 
   it("Use defaults and review jumps to the summary; no quote work before an opportunity", async () => {

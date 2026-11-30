@@ -3,7 +3,7 @@
 // components plus text and buttons. Its JSON is validated with zod before use.
 // Uses the Messages API over fetch (no SDK dependency in this Worker); switch to @anthropic-ai/sdk if preferred.
 import { z } from "zod";
-import { WORKLOADS } from "@everpure/contracts";
+import { WORKLOADS } from "@purplestar/contracts";
 import { snapCapacity, snapTerm, type LlmIntent as Intent } from "./intent.js";
 
 const LlmIntent = z.object({

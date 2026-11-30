@@ -1,7 +1,7 @@
 export interface PortalConfig {
   /** Product name of the portal, e.g. "Partner Portal". */
   title: string;
-  /** @everpure/tokens theme of the surfaces. */
+  /** @purplestar/tokens theme of the surfaces. */
   theme: "helix" | "command-center" | "pure1" | "proposal";
   /** Copy and examples for the chat. */
   chat: { title: string; placeholder: string; examples: string[] };

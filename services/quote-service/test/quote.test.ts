@@ -157,7 +157,7 @@ describe("service-to-service and public endpoints", () => {
     const r = await t.post("/quotes", { opportunityId: "006-4MT9", capacityTb: 350, termMonths: 36 }, await t.tokenFor("seller"));
     expect(r.status).toBe(201);
     const body = await r.json();
-    expect(body.quote).toMatchObject({ id: "Q-1043", step: 3, capacityTb: 350, termMonths: 36, productId: "tessarray-c70", name: "Contoso Health quote" });
+    expect(body.quote).toMatchObject({ id: "Q-1043", step: 3, capacityTb: 350, termMonths: 36, productId: "purpleblock-stor65", name: "Contoso Health quote" });
     expect(body.outcomes).toEqual([{ type: "quote.created", quoteId: "Q-1043" }]);
     expect((await t.store.get("Q-1043"))!.createdBy).toBe("app:portal.seller");
   });
@@ -227,7 +227,7 @@ describe("quote flow on sales/v2 (2.2)", () => {
   it("stored quotes from before 2.2 have their 0-based step converted", async () => {
     const { normalize } = await import("../src/store.js");
     const old = normalize({ id: "Q-1", opportunityId: "006-8KX2", capacityTb: 350, termMonths: 36, workload: "vmware", status: "draft", updatedAt: "2026-01-01T00:00:00.000Z", step: 2 } as never);
-    expect(old).toMatchObject({ v: 2, step: 3, subscriptionLevel: "Tessera//Forever", billingFrequency: "Monthly", expiresOn: "2026-01-31" });
+    expect(old).toMatchObject({ v: 2, step: 3, subscriptionLevel: "PurpleStar//Forever", billingFrequency: "Monthly", expiresOn: "2026-01-31" });
     expect(normalize(old).step).toBe(3);
   });
 
@@ -254,13 +254,13 @@ describe("quote flow on sales/v2 (2.2)", () => {
     expect(c.find((x) => x.id === "fCap")).toMatchObject({ component: "Slider", value: { "@path": "/ui/capacity" } });
     expect(c.find((x) => x.id === "fCap")!.action).toBeUndefined();
     expect(data(body).ui).toMatchObject({ query: "", family: [], capacity: 350, layout: ["grid"] });
-    expect(data(body).view.products.map((p: { id: string }) => p.id)).toContain("tessarray-c70");
+    expect(data(body).view.products.map((p: { id: string }) => p.id)).toContain("purpleblock-stor65");
     expect(data(body).view.products.every((p: { facets: { skuType: string } }) => p.facets.skuType === "Products")).toBe(true);
-    const picked = await (await t.post("/a2ui", t.action("quote.setProduct", { quoteId: "Q-1042", step: 1, productId: "tessblade-s200" }), seller)).json();
+    const picked = await (await t.post("/a2ui", t.action("quote.setProduct", { quoteId: "Q-1042", step: 1, productId: "purplefile-blade55" }), seller)).json();
     // Data only: no component replacement for a field change.
     expect(comps(picked)).toEqual([]);
-    expect(data(picked).form.product).toBe("tessblade-s200");
-    expect((await t.store.get("Q-1042"))!.productId).toBe("tessblade-s200");
+    expect(data(picked).form.product).toBe("purplefile-blade55");
+    expect((await t.store.get("Q-1042"))!.productId).toBe("purplefile-blade55");
   });
 
   it("step 2: product, subscription and services panels and the Sites column; config edits are data-only", async () => {
@@ -273,18 +273,18 @@ describe("quote flow on sales/v2 (2.2)", () => {
     expect(c.find((x) => x.id === "siteCards")).toMatchObject({ component: "SummaryCardList", items: { "@path": "/view/siteCards" } });
     expect(c.find((x) => x.id === "capSlider")).toMatchObject({ component: "Slider", min: 100, max: 4200, step: 25, unit: "TB", value: { "@path": "/form/capacity" }, disabled: { "@path": "/view/locked" } });
     expect(c.some((x) => x.id === "fName")).toBe(false);
-    for (const [field, value] of [["connectivity", ["FC"]], ["dcPower", true], ["subscriptionLevel", ["Tessera//Foundation"]], ["siteType", ["Dark Site"]], ["supportTier", ["Premium Plus"]], ["deliveryModel", ["Remote"]], ["installService", "install-remote"]] as const) {
+    for (const [field, value] of [["connectivity", ["FC"]], ["dcPower", true], ["subscriptionLevel", ["PurpleStar//Foundation"]], ["siteType", ["Dark Site"]], ["supportTier", ["Premium Plus"]], ["deliveryModel", ["Remote"]], ["installService", "install-remote"]] as const) {
       const r = await t.post("/a2ui", t.action("quote.setConfig", { quoteId: "Q-1042", step: 2, field, value }), seller);
       expect(r.status, field).toBe(200);
       expect(comps(await r.json()), field).toEqual([]);
     }
     const q = (await t.store.get("Q-1042"))!;
-    expect([q.connectivity, q.dcPower, q.subscriptionLevel, q.siteType, q.supportTier, q.deliveryModel, q.installService]).toEqual(["FC", true, "Tessera//Foundation", "Dark Site", "Premium Plus", "Remote", "install-remote"]);
+    expect([q.connectivity, q.dcPower, q.subscriptionLevel, q.siteType, q.supportTier, q.deliveryModel, q.installService]).toEqual(["FC", true, "PurpleStar//Foundation", "Dark Site", "Premium Plus", "Remote", "install-remote"]);
     expect((await t.post("/a2ui", t.action("quote.setConfig", { quoteId: "Q-1042", field: "siteType", value: ["Moon base"] }), seller)).status).toBe(400);
     // A capacity outside the product's range switches to a product that fits, and resyncs /form.
-    await t.post("/a2ui", t.action("quote.setProduct", { quoteId: "Q-1042", step: 2, productId: "tessarray-x50" }), seller);
+    await t.post("/a2ui", t.action("quote.setProduct", { quoteId: "Q-1042", step: 2, productId: "purpleblock-perf45" }), seller);
     const big = await (await t.post("/a2ui", t.action("quote.setCapacity", { quoteId: "Q-1042", step: 2, capacityTb: 2000 }), seller)).json();
-    expect(data(big).view.notice).toBe("Switched to TessArray //C70-R4 to fit 2000 TB.");
+    expect(data(big).view.notice).toBe("Switched to PurpleBlock //Stor65 to fit 2000 TB.");
     expect(big.messages.some((m: { updateDataModel?: { path: string } }) => m.updateDataModel?.path === "/form")).toBe(true);
   });
 
@@ -363,7 +363,7 @@ describe("request size", () => {
 describe("TCO dialog on the Quote Builder", () => {
   /** The quote app wired to the real TCO app, as the TCO_SERVICE binding would be. */
   async function withTco() {
-    const { verifyToken } = await import("@everpure/auth");
+    const { verifyToken } = await import("@purplestar/auth");
     const { createApp: tcoApp } = await import("../../tco-service/src/app.js");
     const { ISS } = await import("./helpers.js");
     let tcoApi: ReturnType<typeof tcoApp> | null = null;

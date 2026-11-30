@@ -1,19 +1,16 @@
-/** Tessera: the fictitious vendor of this demo. An original mosaic-tile mark, colored only through theme variables. */
-export function TesseraMark({ size = 24 }: { size?: number }) {
+/** PurpleStar: the fictitious vendor of this demo. A five-point star mark in the brand purple (the theme's brand token). */
+export function PurpleStarMark({ size = 24 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="1" y="1" width="10" height="10" rx="2.5" fill="var(--k-accent)" />
-      <rect x="13" y="1" width="10" height="10" rx="2.5" fill="currentColor" opacity="0.9" />
-      <rect x="1" y="13" width="10" height="10" rx="2.5" fill="currentColor" opacity="0.9" />
-      <rect x="13" y="13" width="10" height="10" rx="5" fill="var(--k-accent)" />
+      <path d="M12 1.6l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.7l-6.4 3.5L7 14.1l-5.3-5 7.2-.9z" fill="var(--k-brand)" stroke="var(--k-brand)" strokeWidth="1.2" strokeLinejoin="round" />
     </svg>
   );
 }
-export function TesseraLogo({ light = false }: { light?: boolean }) {
+export function PurpleStarLogo({ light = false }: { light?: boolean }) {
   return (
     <span className={`pp-brand${light ? " pp-brand--light" : ""}`}>
-      <TesseraMark size={24} />
-      <span>Tessera</span>
+      <PurpleStarMark size={24} />
+      <span>PurpleStar</span>
     </span>
   );
 }

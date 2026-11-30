@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { decodeJwt } from "jose";
 import { Registry, handleTokenRequest } from "../src/index.js";
 import { memorySql } from "../src/memory-sql.js";
-import { loadSigningKey, generateSigningJwk, type SigningKey } from "@everpure/auth";
+import { loadSigningKey, generateSigningJwk, type SigningKey } from "@purplestar/auth";
 
 const ISS = "https://almanac.test";
 let reg: Registry, key: SigningKey, partnerSecret: string, sandboxSecret: string;

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
-import { ChatPanel, ProposalRedirect, metaLine, usePortal } from "@everpure/portal-kit";
-import { TesseraLogo } from "./brand.js";
+import { ChatPanel, ProposalRedirect, metaLine, usePortal } from "@purplestar/portal-kit";
+import { PurpleStarLogo } from "./brand.js";
 import { Bell, Chat, Menu, Search, User } from "./icons.js";
 import { Home } from "./pages/Home.js";
 import { OpportunitiesPage, OpportunityDetail, QuotesPage, QuoteRoute } from "./pages/Opportunities.js";
@@ -54,7 +54,7 @@ export function App() {
       <a className="pp-skip" href="#main">Skip to content</a>
       <div className="pp-utility">
         <div className="pp-wrap pp-utility__in">
-          <span>Tessera Partner Program</span>
+          <span>PurpleStar Partner Program</span>
           <span className="pp-utility__right">
             <button type="button" className="pp-link-btn" onClick={resetDemo}>Reset demo</button>
             <span className="pp-locale">US / EN</span>
@@ -64,7 +64,7 @@ export function App() {
       </div>
       <header className="pp-header">
         <div className="pp-wrap pp-header__in">
-          <Link to="/" className="pp-logo" aria-label="Tessera partner portal home"><TesseraLogo /></Link>
+          <Link to="/" className="pp-logo" aria-label="PurpleStar partner portal home"><PurpleStarLogo /></Link>
           <nav className={`pp-nav${menuOpen ? " is-open" : ""}`} aria-label="Main">
             {NAV.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `pp-nav__link${isActive ? " is-active" : ""}`}>{n.label}</NavLink>
@@ -125,7 +125,7 @@ export function App() {
       <footer className="pp-footer">
         <div className="pp-wrap">
           <div className="pp-footer__top">
-            <TesseraLogo light />
+            <PurpleStarLogo light />
             <p>Partner portal prototype. Layout, content and links are placeholders for demonstration.</p>
           </div>
           <div className="pp-footer__cols">

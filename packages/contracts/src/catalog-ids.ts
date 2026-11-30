@@ -24,6 +24,6 @@ export function canonicalCatalogId(id: string, aliases: Record<string, string> =
   return aliases[id] ?? id;
 }
 
-/** Themes in @everpure/tokens (kept equal by a test in platform/core). */
+/** Themes in @purplestar/tokens (kept equal by a test in platform/core). */
 export const THEME_NAMES = ["helix", "command-center", "pure1", "proposal"] as const;
 export type ThemeName = (typeof THEME_NAMES)[number];

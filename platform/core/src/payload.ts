@@ -1,9 +1,9 @@
 // Validates A2UI v1.0 server-to-client messages against the frozen catalogs a payload declares.
 // The catalog JSON is the contract: components are checked against it, not against any renderer's code.
 import { Validator, type OutputUnit } from "@cfworker/json-schema";
-import { parseCatalogId, PLATFORM_URL } from "@everpure/contracts";
-import type { CatalogDoc } from "@everpure/catalogs";
-import commonTypes from "@everpure/catalogs/schemas/a2ui-v1_0-common_types.json" with { type: "json" };
+import { parseCatalogId, PLATFORM_URL } from "@purplestar/contracts";
+import type { CatalogDoc } from "@purplestar/catalogs";
+import commonTypes from "@purplestar/catalogs/schemas/a2ui-v1_0-common_types.json" with { type: "json" };
 import type { Frozen } from "./files.js";
 
 const COMMON_ID = "https://a2ui.org/specification/v1_0/common_types.json";

@@ -9,9 +9,9 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
-  // The page inlines the proposal theme from @everpure/tokens, which is generated: build it before bundling.
+  // The page inlines the proposal theme from @purplestar/tokens, which is generated: build it before bundling.
   "build": {
-    "command": "npm run build:if-missing --workspace=@everpure/tokens"
+    "command": "npm run build:if-missing --workspace=@purplestar/tokens"
   },
   "rules": [
     { "type": "Text", "globs": ["**/*.css"], "fallthrough": true }

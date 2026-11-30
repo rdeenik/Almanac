@@ -6,7 +6,7 @@ import { checkThemes, ratio } from "../scripts/check-contrast.mjs";
 
 const css = (f: string) => readFileSync(new URL(`../dist/css/${f}`, import.meta.url), "utf8");
 
-describe("@everpure/tokens 2.x", () => {
+describe("@purplestar/tokens 2.x", () => {
   it("has four themes with an identical semantic token set", () => {
     expect(THEMES).toEqual(["helix", "command-center", "pure1", "proposal"]);
     const names = (t: string) => tokens[t as keyof typeof tokens].map((x) => x.name).sort().join();
@@ -22,21 +22,21 @@ describe("@everpure/tokens 2.x", () => {
     expect(ratio("#000000", "#ffffff")).toBeCloseTo(21);
   });
 
-  it("scopes themes to .ep-theme-<id>, maps onto --a2ui-* and --chart-*", () => {
+  it("scopes themes to .ps-theme-<id>, maps onto --a2ui-* and --chart-*", () => {
     const t = css("themes.css");
-    for (const id of THEMES) expect(t).toContain(`.ep-theme-${id}`);
-    expect(t).toContain("--a2ui-color-primary: var(--ep-theme-action-bg)");
-    expect(t).toContain("--chart-series-1: var(--ep-theme-chart-series-1)");
+    for (const id of THEMES) expect(t).toContain(`.ps-theme-${id}`);
+    expect(t).toContain("--a2ui-color-primary: var(--ps-theme-action-bg)");
+    expect(t).toContain("--chart-series-1: var(--ps-theme-chart-series-1)");
   });
 
   it("compat-v1 defines every 1.x variable from the new semantic tokens", () => {
     const c = css("compat-v1.css");
-    for (const name of ["--ep-color-bg", "--ep-color-accent", "--ep-space-3", "--ep-radius-md", "--ep-font-family-base", "--ep-color-bar"]) {
+    for (const name of ["--ps-color-bg", "--ps-color-accent", "--ps-space-3", "--ps-radius-md", "--ps-font-family-base", "--ps-color-bar"]) {
       expect(COMPAT_V1[name]).toBeTruthy();
       expect(c).toContain(`${name}:`);
     }
-    expect(COMPAT_V1["--ep-color-bg"]).toBe("var(--ep-theme-background)");
-    expect(css("helix.css")).toContain("--ep-color-accent: var(--ep-theme-action-bg)");
+    expect(COMPAT_V1["--ps-color-bg"]).toBe("var(--ps-theme-background)");
+    expect(css("helix.css")).toContain("--ps-color-accent: var(--ps-theme-action-bg)");
   });
 
   it("self-hosts fonts, no CDN", () => {

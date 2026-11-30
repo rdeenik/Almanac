@@ -1,5 +1,5 @@
 // MCP validate_app: static checks on what an app shares about itself, plus the compatibility check.
-import { tokens as TOKENS, COMPAT_V1 } from "@everpure/tokens";
+import { tokens as TOKENS, COMPAT_V1 } from "@purplestar/tokens";
 import { validateApp, type ResolveDeps } from "./resolve.js";
 
 export type Severity = "error" | "warning" | "info";
@@ -40,19 +40,19 @@ export async function checkApp(files: AppFiles, d: ResolveDeps & { serviceHosts:
   try { pkg = typeof files.packageJson === "string" ? JSON.parse(files.packageJson) : files.packageJson; } catch { add("error", "package-json", "package.json is not valid JSON"); }
   const deps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) } as Record<string, string>;
   const versions: Record<string, string | null> = {};
-  for (const name of ["@everpure/a2ui-react", "@everpure/tokens"]) {
+  for (const name of ["@purplestar/a2ui-react", "@purplestar/tokens"]) {
     const spec = deps[name];
-    if (!spec) { add(name === "@everpure/a2ui-react" ? "error" : "warning", "platform-package-missing", `${name} is not a dependency`); versions[name] = null; continue; }
+    if (!spec) { add(name === "@purplestar/a2ui-react" ? "error" : "warning", "platform-package-missing", `${name} is not a dependency`); versions[name] = null; continue; }
     const v = tarballVersion(spec);
     if (!v) add("error", "platform-package-range", `${name} is "${spec}". Platform packages must be the exact tarball URL from resolve, not a range or a registry version.`, "package.json");
     versions[name] = v;
   }
-  for (const [name, spec] of Object.entries(deps)) if (name.startsWith("@everpure/") && !["@everpure/a2ui-react", "@everpure/tokens"].includes(name)) add("warning", "platform-package-unknown", `${name} (${spec}) is not a published platform package`);
+  for (const [name, spec] of Object.entries(deps)) if (name.startsWith("@purplestar/") && !["@purplestar/a2ui-react", "@purplestar/tokens"].includes(name)) add("warning", "platform-package-unknown", `${name} (${spec}) is not a published platform package`);
 
   // ---- compatibility (renderer coverage, tokens peer range, deprecated services) ----
   const services = (files.usedSurfaces ?? []).map((u) => (typeof u === "string" ? u.split("/")[0] : u.service)).filter((v, i, a) => v && a.indexOf(v) === i);
-  if (versions["@everpure/a2ui-react"]) {
-    const r = await validateApp({ renderer: versions["@everpure/a2ui-react"]!, tokens: versions["@everpure/tokens"] ?? undefined, theme: files.theme, services: services.map((id) => ({ id })) }, d);
+  if (versions["@purplestar/a2ui-react"]) {
+    const r = await validateApp({ renderer: versions["@purplestar/a2ui-react"]!, tokens: versions["@purplestar/tokens"] ?? undefined, theme: files.theme, services: services.map((id) => ({ id })) }, d);
     for (const e of r.errors) add("error", "compatibility", e);
     for (const w of r.warnings) add("warning", "compatibility", w);
   }
@@ -69,10 +69,10 @@ export async function checkApp(files: AppFiles, d: ResolveDeps & { serviceHosts:
   const theme = (files.theme ?? "pure1") as keyof typeof TOKENS;
   const known = TOKENS[theme] ?? TOKENS.pure1;
   for (const [k, v] of Object.entries(files.tokenOverrides ?? {})) {
-    // 1.x names (--ep-color-accent, ...) resolve through the compatibility layer to the 2.x token they use.
-    const viaCompat = /^var\((--ep-theme-[a-z0-9-]+)\)$/.exec(COMPAT_V1[k] ?? "")?.[1];
-    const t = known.find((x) => x.cssVar === k || x.name === k || `--ep-${x.name.replace(/\./g, "-")}` === k || (viaCompat && x.cssVar === viaCompat));
-    if (!t) add("error", "unknown-token", `${k} is not an Everpure token`);
+    // 1.x names (--ps-color-accent, ...) resolve through the compatibility layer to the 2.x token they use.
+    const viaCompat = /^var\((--ps-theme-[a-z0-9-]+)\)$/.exec(COMPAT_V1[k] ?? "")?.[1];
+    const t = known.find((x) => x.cssVar === k || x.name === k || `--ps-${x.name.replace(/\./g, "-")}` === k || (viaCompat && x.cssVar === viaCompat));
+    if (!t) add("error", "unknown-token", `${k} is not a PurpleStar token`);
     else if (!t.customizable) add("error", "locked-token", `${t.name} is a locked base token. Only tokens marked customizable may be overridden.`);
     if (/#[0-9a-f]{3,8}\b/i.test(v) && t?.type !== "color") add("warning", "token-value", `${k} gets a color value`);
   }
@@ -80,13 +80,13 @@ export async function checkApp(files: AppFiles, d: ResolveDeps & { serviceHosts:
   // ---- styles: no raw hex, no restyling of catalog components ----
   const css = files.styleRules ?? "";
   css.split("\n").forEach((line, i) => {
-    if (/#[0-9a-fA-F]{3,8}\b/.test(line) && !/^\s*(\/\/|\/\*|\*)/.test(line)) add("error", "raw-hex", "Raw hex color. Use a token: var(--ep-…).", `styleRules line ${i + 1}`);
-    if (/\.ep-[a-z-]+/.test(line)) add("warning", "component-internals", "Styling renderer internals (.ep-*) breaks on renderer upgrades. Theme with tokens instead.", `styleRules line ${i + 1}`);
+    if (/#[0-9a-fA-F]{3,8}\b/.test(line) && !/^\s*(\/\/|\/\*|\*)/.test(line)) add("error", "raw-hex", "Raw hex color. Use a token: var(--ps-…).", `styleRules line ${i + 1}`);
+    if (/\.ps2?-[a-z-]+/.test(line)) add("warning", "component-internals", "Styling renderer internals (.ps-*, .ps2-*) breaks on renderer upgrades. Theme with tokens instead.", `styleRules line ${i + 1}`);
   });
 
   // ---- hand-built catalog components ----
   const src = files.browserSource ?? "";
-  for (const c of CATALOG_COMPONENTS) if (new RegExp(`(function|const|class)\\s+${c}\\b`).test(src)) add("error", "hand-built-component", `${c} is a catalog component. Render it from the service's A2UI payload with @everpure/a2ui-react; don't rebuild it.`);
+  for (const c of CATALOG_COMPONENTS) if (new RegExp(`(function|const|class)\\s+${c}\\b`).test(src)) add("error", "hand-built-component", `${c} is a catalog component. Render it from the service's A2UI payload with @purplestar/a2ui-react; don't rebuild it.`);
 
   // ---- browser bundle: no service URLs or secrets ----
   for (const host of d.serviceHosts) if (host && src.includes(host)) add("error", "service-url-in-browser", `The browser code contains the service host ${host}. Call services only from the BFF.`);

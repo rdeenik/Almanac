@@ -2,7 +2,7 @@
 // The service owns the layout tree; every value comes from views.ts (persona-filtered). Steps are 1-based everywhere.
 // The data model is split: /form (client-owned inputs), /ui (catalog filters, never sent back), /view (service-owned
 // display data). Components are replaced only on a step change; a field change gets a data-only update.
-import { CATALOG_IDS, fieldAction, fieldByKey, fieldComponent, type A2uiComponent, type A2uiServerMessage } from "@everpure/contracts";
+import { CATALOG_IDS, fieldAction, fieldByKey, fieldComponent, type A2uiComponent, type A2uiServerMessage } from "@purplestar/contracts";
 import { formModel, lineColumns, uiModel, viewModel, type ViewCtx } from "./views.js";
 
 export const STEPS = [{ id: "catalog", label: "Catalog" }, { id: "configure", label: "Configure" }, { id: "quote-builder", label: "Quote Builder" }];

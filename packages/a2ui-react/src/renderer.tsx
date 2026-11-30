@@ -2,9 +2,9 @@ import { useEffect, useState, type FC } from "react";
 import { MessageProcessor, Catalog, type SurfaceModel, type ActionPayload } from "@a2ui/web_core";
 import { A2uiSurface, MarkdownContext, type ReactCatalogComponent } from "@a2ui/react";
 import { renderMarkdown } from "@a2ui/markdown-it";
-import type { A2uiServerMessage, A2uiComponent, A2uiResponse } from "@everpure/contracts";
+import type { A2uiServerMessage, A2uiComponent, A2uiResponse } from "@purplestar/contracts";
 import { catalogFor, COVERAGE, IMPLEMENTED } from "./coverage.js";
-import { injectEverpureStyles } from "./v2/styles.js";
+import { injectPurpleStarStyles } from "./v2/styles.js";
 import { UnknownComponent, INTERNAL_CATALOG_ID } from "./components/unknown.js";
 
 export type Theme = "helix" | "command-center" | "pure1" | "proposal" | (string & {});
@@ -25,7 +25,7 @@ export interface RendererOptions {
   onError?: (error: unknown) => void;
 }
 
-export interface EverpureRenderer {
+export interface PurpleStarRenderer {
   readonly theme: Theme;
   readonly processor: MessageProcessor<ReactCatalogComponent>;
   readonly coverage: Record<string, string>;
@@ -63,12 +63,12 @@ export function adaptMessages(
   });
 }
 
-export function createRenderer(opts: RendererOptions): EverpureRenderer {
+export function createRenderer(opts: RendererOptions): PurpleStarRenderer {
   const aliases = opts.catalogAliases ?? {};
   const wanted = opts.catalogs?.map((c) => ({ id: aliases[c.id] ?? c.id, version: c.version })) ?? Object.keys(IMPLEMENTED).map((id) => ({ id, version: undefined }));
   const catalogs: Catalog<ReactCatalogComponent>[] = [];
   const known = new Map<string, Set<string>>();
-  injectEverpureStyles();
+  injectPurpleStarStyles();
   for (const w of wanted) {
     const catalog = catalogFor(w.id, w.version);
     if (!catalog) continue;
@@ -79,7 +79,7 @@ export function createRenderer(opts: RendererOptions): EverpureRenderer {
   known.set(INTERNAL_CATALOG_ID, new Set(["UnknownComponent"]));
 
   const surfaceDefaults = new Map<string, string | undefined>();
-  let renderer: EverpureRenderer;
+  let renderer: PurpleStarRenderer;
 
   const process = (input: A2uiServerMessage[] | A2uiResponse) => {
     const messages = Array.isArray(input) ? input : input.messages ?? [];
@@ -104,7 +104,7 @@ export function createRenderer(opts: RendererOptions): EverpureRenderer {
   const Surface: FC<{ surfaceId: string; className?: string }> = ({ surfaceId, className }) => {
     const surface = useSurface(processor, surfaceId);
     return (
-      <div className={["ep-surface", "ep-a2ui", `ep-theme-${opts.theme}`, className].filter(Boolean).join(" ")} data-ep-theme={opts.theme} data-surface-id={surfaceId}>
+      <div className={["ps-surface", "ps-a2ui", `ps-theme-${opts.theme}`, className].filter(Boolean).join(" ")} data-ps-theme={opts.theme} data-surface-id={surfaceId}>
         <MarkdownContext.Provider value={renderMarkdown}>{surface ? <A2uiSurface surface={surface} /> : null}</MarkdownContext.Provider>
       </div>
     );

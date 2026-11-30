@@ -1,4 +1,4 @@
-// Builds @everpure/a2ui-react: ESM bundle (catalog data inlined, peers external), type declarations, CSS,
+// Builds @purplestar/a2ui-react: ESM bundle (catalog data inlined, peers external), type declarations, CSS,
 // and writes the catalog coverage this version implements into package.json `a2ui.catalogs`.
 import { build } from "esbuild";
 import { execSync } from "node:child_process";
@@ -20,7 +20,7 @@ await build({
   platform: "browser",
   target: "es2022",
   jsx: "automatic",
-  external: ["react", "react-dom", "react/jsx-runtime", "@a2ui/react", "@a2ui/web_core", "@a2ui/web_core/*", "@a2ui/markdown-it", "zod", "@everpure/tokens"],
+  external: ["react", "react-dom", "react/jsx-runtime", "@a2ui/react", "@a2ui/web_core", "@a2ui/web_core/*", "@a2ui/markdown-it", "zod", "@purplestar/tokens"],
   define: { __RENDERER_VERSION__: JSON.stringify(pkg.version) },
   logLevel: "warning",
 });

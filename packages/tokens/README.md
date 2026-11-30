@@ -1,11 +1,11 @@
-# @everpure/tokens
+# @purplestar/tokens
 
 Design tokens in the W3C DTCG format, built to CSS variables.
 
-- `tokens/base.tokens.json`: the palette (`--ep-color-*`, `--ep-font-family-*`, `--ep-radius-*`, `--ep-space-*`) on `:root`.
-- `tokens/themes/<id>.tokens.json`: four semantic themes, `helix` (default), `command-center` (dark), `pure1` and `proposal`. Each defines the same `--ep-theme-*` variables, scoped to `.ep-theme-<id>` and `[data-ep-theme="<id>"]`. That class also sets the background, text color and body font, so put it on the area that renders surfaces, not on page chrome you style yourself.
-- Each theme is mapped onto the upstream `--a2ui-*` variables, and its chart tokens are emitted as `--chart-*`. Typed chart themes: `import { CHART_THEMES } from "@everpure/tokens/chart-themes"`.
-- Tokens marked `$extensions.everpure.customizable` may be overridden by an app; all others are locked.
+- `tokens/base.tokens.json`: the palette (`--ps-color-*`, `--ps-font-family-*`, `--ps-radius-*`, `--ps-space-*`) on `:root`.
+- `tokens/themes/<id>.tokens.json`: four semantic themes, `helix` (default), `command-center` (dark), `pure1` and `proposal`. Each defines the same `--ps-theme-*` variables, scoped to `.ps-theme-<id>` and `[data-ps-theme="<id>"]`. That class also sets the background, text color and body font, so put it on the area that renders surfaces, not on page chrome you style yourself.
+- Each theme is mapped onto the upstream `--a2ui-*` variables, and its chart tokens are emitted as `--chart-*`. Typed chart themes: `import { CHART_THEMES } from "@purplestar/tokens/chart-themes"`.
+- Tokens marked `$extensions.purplestar.customizable` may be overridden by an app; all others are locked.
 
 ## Build gates
 
@@ -29,41 +29,41 @@ Fonts are self-hosted in `dist/fonts` (latin subset), each with its OFL licence:
 
 | 1.x variable | 2.x definition |
 |---|---|
-| `--ep-color-bg` | `var(--ep-theme-background)` |
-| `--ep-color-surface` | `var(--ep-theme-surface)` |
-| `--ep-color-surface-2` | `var(--ep-theme-surface-muted)` |
-| `--ep-color-text` | `var(--ep-theme-text)` |
-| `--ep-color-text-muted` | `var(--ep-theme-text-muted)` |
-| `--ep-color-border` | `var(--ep-theme-border)` |
-| `--ep-color-accent` | `var(--ep-theme-action-bg)` |
-| `--ep-color-accent-contrast` | `var(--ep-theme-action-fg)` |
-| `--ep-color-accent-soft` | `color-mix(in srgb, var(--ep-theme-action-bg) 14%, var(--ep-theme-surface))` |
-| `--ep-color-success` | `var(--ep-theme-status-positive)` |
-| `--ep-color-warning` | `var(--ep-theme-status-warning)` |
-| `--ep-color-danger` | `var(--ep-theme-danger)` |
-| `--ep-color-focus` | `var(--ep-theme-focus-ring)` |
-| `--ep-color-placeholder-bg` | `var(--ep-theme-color-surface-alt)` |
-| `--ep-color-placeholder-text` | `var(--ep-theme-status-warning)` |
-| `--ep-color-bar` | `var(--ep-theme-header-bg)` |
-| `--ep-color-bar-text` | `var(--ep-theme-header-text)` |
-| `--ep-font-family-base` | `var(--ep-theme-type-family-body)` |
-| `--ep-font-family-mono` | `var(--ep-theme-type-family-mono)` |
-| `--ep-font-size-sm` | `var(--ep-theme-type-size-small)` |
-| `--ep-font-size-md` | `var(--ep-theme-font-size)` |
-| `--ep-font-size-lg` | `calc(var(--ep-theme-font-size) * 1.25)` |
-| `--ep-font-size-xl` | `calc(var(--ep-theme-font-size) * 1.7)` |
-| `--ep-font-weight-regular` | `400` |
-| `--ep-font-weight-bold` | `600` |
-| `--ep-radius-sm` | `calc(var(--ep-theme-radius) / 2)` |
-| `--ep-radius-md` | `var(--ep-theme-radius)` |
-| `--ep-radius-lg` | `var(--ep-theme-corner-card)` |
-| `--ep-radius-pill` | `999px` |
-| `--ep-space-1` | `calc(var(--ep-theme-density) * 0.5)` |
-| `--ep-space-2` | `var(--ep-theme-density)` |
-| `--ep-space-3` | `calc(var(--ep-theme-density) * 1.5)` |
-| `--ep-space-4` | `calc(var(--ep-theme-density) * 2)` |
-| `--ep-space-5` | `calc(var(--ep-theme-density) * 3)` |
-| `--ep-space-6` | `calc(var(--ep-theme-density) * 4)` |
-| `--ep-density-control-height` | `var(--ep-theme-sizing-control-height)` |
-| `--ep-density-row-padding` | `var(--ep-theme-sizing-cell-pad)` |
-| `--ep-density-gap` | `calc(var(--ep-theme-density) * 1.5)` |
+| `--ps-color-bg` | `var(--ps-theme-background)` |
+| `--ps-color-surface` | `var(--ps-theme-surface)` |
+| `--ps-color-surface-2` | `var(--ps-theme-surface-muted)` |
+| `--ps-color-text` | `var(--ps-theme-text)` |
+| `--ps-color-text-muted` | `var(--ps-theme-text-muted)` |
+| `--ps-color-border` | `var(--ps-theme-border)` |
+| `--ps-color-accent` | `var(--ps-theme-action-bg)` |
+| `--ps-color-accent-contrast` | `var(--ps-theme-action-fg)` |
+| `--ps-color-accent-soft` | `color-mix(in srgb, var(--ps-theme-action-bg) 14%, var(--ps-theme-surface))` |
+| `--ps-color-success` | `var(--ps-theme-status-positive)` |
+| `--ps-color-warning` | `var(--ps-theme-status-warning)` |
+| `--ps-color-danger` | `var(--ps-theme-danger)` |
+| `--ps-color-focus` | `var(--ps-theme-focus-ring)` |
+| `--ps-color-placeholder-bg` | `var(--ps-theme-color-surface-alt)` |
+| `--ps-color-placeholder-text` | `var(--ps-theme-status-warning)` |
+| `--ps-color-bar` | `var(--ps-theme-header-bg)` |
+| `--ps-color-bar-text` | `var(--ps-theme-header-text)` |
+| `--ps-font-family-base` | `var(--ps-theme-type-family-body)` |
+| `--ps-font-family-mono` | `var(--ps-theme-type-family-mono)` |
+| `--ps-font-size-sm` | `var(--ps-theme-type-size-small)` |
+| `--ps-font-size-md` | `var(--ps-theme-font-size)` |
+| `--ps-font-size-lg` | `calc(var(--ps-theme-font-size) * 1.25)` |
+| `--ps-font-size-xl` | `calc(var(--ps-theme-font-size) * 1.7)` |
+| `--ps-font-weight-regular` | `400` |
+| `--ps-font-weight-bold` | `600` |
+| `--ps-radius-sm` | `calc(var(--ps-theme-radius) / 2)` |
+| `--ps-radius-md` | `var(--ps-theme-radius)` |
+| `--ps-radius-lg` | `var(--ps-theme-corner-card)` |
+| `--ps-radius-pill` | `999px` |
+| `--ps-space-1` | `calc(var(--ps-theme-density) * 0.5)` |
+| `--ps-space-2` | `var(--ps-theme-density)` |
+| `--ps-space-3` | `calc(var(--ps-theme-density) * 1.5)` |
+| `--ps-space-4` | `calc(var(--ps-theme-density) * 2)` |
+| `--ps-space-5` | `calc(var(--ps-theme-density) * 3)` |
+| `--ps-space-6` | `calc(var(--ps-theme-density) * 4)` |
+| `--ps-density-control-height` | `var(--ps-theme-sizing-control-height)` |
+| `--ps-density-row-padding` | `var(--ps-theme-sizing-cell-pad)` |
+| `--ps-density-gap` | `calc(var(--ps-theme-density) * 1.5)` |

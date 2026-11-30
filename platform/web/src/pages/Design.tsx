@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { base, tokens, THEMES, THEME_META, TOKENS_VERSION, type Theme } from "@everpure/tokens";
+import { base, tokens, THEMES, THEME_META, TOKENS_VERSION, type Theme } from "@purplestar/tokens";
 import { Code, PageHeader } from "../ui.js";
 
 type Tab = "base" | Theme;
@@ -19,7 +19,7 @@ export function Design() {
 
   return (
     <section>
-      <PageHeader eyebrow={`@everpure/tokens ${TOKENS_VERSION}`} title="Design tokens">
+      <PageHeader eyebrow={`@purplestar/tokens ${TOKENS_VERSION}`} title="Design tokens">
         A shared palette and four semantic themes. Portals theme every component with these tokens; services never send styling. Tokens marked <span className="badge badge-ok">customizable</span> may be overridden by an app; everything else is locked.
       </PageHeader>
       <div className="mb-6 flex flex-wrap items-center gap-4">
@@ -36,18 +36,18 @@ export function Design() {
 
       {tab !== "base" && (
         <div className="card mb-6 overflow-hidden">
-          <div className={`ep-theme-${tab} flex flex-wrap items-center gap-6 p-6`}>
+          <div className={`ps-theme-${tab} flex flex-wrap items-center gap-6 p-6`}>
             <div className="min-w-0 flex-1">
-              <p style={{ fontFamily: "var(--ep-theme-type-family-mono)", fontSize: "var(--ep-theme-type-size-small)", color: "var(--ep-theme-text-muted)" }}>{tab} · {THEME_META[tab as Theme].scheme}</p>
-              <p style={{ fontFamily: "var(--ep-theme-type-family-display)", fontSize: "var(--ep-theme-type-size-title)", textTransform: "var(--ep-theme-type-display-transform)" as never, fontWeight: "var(--ep-theme-type-display-weight)" as never }}>{THEME_META[tab as Theme].name}</p>
-              <p className="mt-1 max-w-2xl" style={{ color: "var(--ep-theme-text-muted)" }}>{THEME_META[tab as Theme].description}</p>
+              <p style={{ fontFamily: "var(--ps-theme-type-family-mono)", fontSize: "var(--ps-theme-type-size-small)", color: "var(--ps-theme-text-muted)" }}>{tab} · {THEME_META[tab as Theme].scheme}</p>
+              <p style={{ fontFamily: "var(--ps-theme-type-family-display)", fontSize: "var(--ps-theme-type-size-title)", textTransform: "var(--ps-theme-type-display-transform)" as never, fontWeight: "var(--ps-theme-type-display-weight)" as never }}>{THEME_META[tab as Theme].name}</p>
+              <p className="mt-1 max-w-2xl" style={{ color: "var(--ps-theme-text-muted)" }}>{THEME_META[tab as Theme].description}</p>
             </div>
             <div className="flex gap-1.5">
               {[1, 2, 3, 4, 5].map((i) => <span key={i} className="size-6 rounded-full" style={{ background: `var(--chart-series-${i})` }} title={`chart series ${i}`} />)}
             </div>
           </div>
           <div className="border-t border-slate-100 px-6 py-3 text-sm text-slate-600">
-            Use <Code>import "@everpure/tokens/css/{tab}.css"</Code> and put <Code>class="ep-theme-{tab}"</Code> on the area that renders surfaces.
+            Use <Code>import "@purplestar/tokens/css/{tab}.css"</Code> and put <Code>class="ps-theme-{tab}"</Code> on the area that renders surfaces.
           </div>
         </div>
       )}
@@ -59,7 +59,7 @@ export function Design() {
             <div className="overflow-x-auto">
               <table className="tbl">
                 <thead><tr><th>Token</th><th>CSS variable</th><th>Value</th><th></th></tr></thead>
-                <tbody className={tab === "base" ? "" : `ep-theme-${tab}`} style={{ background: "transparent", color: "inherit", fontFamily: "inherit", fontSize: "inherit" }}>
+                <tbody className={tab === "base" ? "" : `ps-theme-${tab}`} style={{ background: "transparent", color: "inherit", fontFamily: "inherit", fontSize: "inherit" }}>
                   {list.filter((t) => t.group === g).map((t) => (
                     <tr key={t.name}>
                       <td><Code>{t.name}</Code>{t.description && <div className="mt-1 max-w-sm text-xs text-slate-500">{t.description}</div>}</td>

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, NavLink, Link, useLocation } from "react-router-dom";
-import "@everpure/tokens/css/all.css";
-import "@everpure/a2ui-react/styles.css";
+import "@purplestar/tokens/css/all.css";
+import "@purplestar/a2ui-react/styles.css";
 import "./site.css";
 import { Gallery } from "./pages/Gallery.js";
 import { Home } from "./pages/Home.js";

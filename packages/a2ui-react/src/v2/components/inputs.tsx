@@ -8,7 +8,7 @@ import { fmtNum } from "./shared";
 function CheckErrors({ errors, errorsRef }: { errors?: string[]; errorsRef?: (el: Element | null) => void }) {
   if (!errors?.length) return null;
   return (
-    <div className="ep2-check-errors" ref={errorsRef as never} role="alert">
+    <div className="ps2-check-errors" ref={errorsRef as never} role="alert">
       {errors.join(" ")}
     </div>
   );
@@ -31,15 +31,15 @@ export const Slider = createComponentImplementation(SalesSliderApi, ({ props, ac
   const done = () => props.action?.();
   const unit = props.unit ? ` ${props.unit}` : "";
   return (
-    <div className="ep2-slider">
+    <div className="ps2-slider">
       {props.label ? (
-        <label className="ep2-label" htmlFor={id}>
+        <label className="ps2-label" htmlFor={id}>
           {props.label}
         </label>
       ) : null}
-      <div className="ep2-slider-row">
-        <div className="ep2-slider-track">
-          <output className="ep2-slider-bubble" htmlFor={id} style={{ left: `${pct}%` }}>
+      <div className="ps2-slider-row">
+        <div className="ps2-slider-track">
+          <output className="ps2-slider-bubble" htmlFor={id} style={{ left: `${pct}%` }}>
             {fmtNum(v)}
             {unit}
           </output>
@@ -47,19 +47,19 @@ export const Slider = createComponentImplementation(SalesSliderApi, ({ props, ac
             id={id}
             ref={accessibilityRef as never}
             type="range"
-            className="ep2-range"
+            className="ps2-range"
             min={min}
             max={max}
             step={step}
             value={v}
             disabled={disabled}
             aria-label={props.label ? undefined : "Value"}
-            style={{ "--ep-fill": `${pct}%` } as CSSProperties}
+            style={{ "--ps-fill": `${pct}%` } as CSSProperties}
             onChange={(e) => set(Number(e.target.value))}
             onPointerUp={done}
             onKeyUp={done}
           />
-          <div className="ep2-slider-ends">
+          <div className="ps2-slider-ends">
             <span>{fmtNum(min)}</span>
             <span>
               {fmtNum(max)}
@@ -68,7 +68,7 @@ export const Slider = createComponentImplementation(SalesSliderApi, ({ props, ac
           </div>
         </div>
         {props.showInput ? (
-          <span className="ep2-numin">
+          <span className="ps2-numin">
             <input
               type="number"
               min={min}
@@ -97,9 +97,9 @@ export const Field = createComponentImplementation(FieldApi, ({ props }) => {
   const done = () => props.action?.();
   const value = props.value;
   return (
-    <label className="ep2-field">
-      {props.label ? <span className="ep2-label">{props.label}</span> : null}
-      <span className="ep2-field-box" data-disabled={!!props.disabled}>
+    <label className="ps2-field">
+      {props.label ? <span className="ps2-label">{props.label}</span> : null}
+      <span className="ps2-field-box" data-disabled={!!props.disabled}>
         <input
           type={type}
           value={value === null || value === undefined ? "" : String(value)}
@@ -113,15 +113,15 @@ export const Field = createComponentImplementation(FieldApi, ({ props }) => {
             if (e.key === "Enter") done();
           }}
         />
-        {props.suffix ? <span className="ep2-field-suffix">{props.suffix}</span> : null}
+        {props.suffix ? <span className="ps2-field-suffix">{props.suffix}</span> : null}
       </span>
     </label>
   );
 });
 
 export const CheckBox = createComponentImplementation(SalesCheckBoxApi, ({ props, accessibilityRef, validationErrorsRef }) => (
-  <div className="ep2-cbx-wrap">
-  <label className="ep2-cbx" data-disabled={!!props.disabled}>
+  <div className="ps2-cbx-wrap">
+  <label className="ps2-cbx" data-disabled={!!props.disabled}>
     <input
       ref={accessibilityRef as never}
       type="checkbox"

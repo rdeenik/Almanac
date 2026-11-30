@@ -1,5 +1,5 @@
 {
-  "name": "@everpure/tco-service",
+  "name": "@purplestar/tco-service",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,9 +10,9 @@
   },
   "dependencies": {
     "hono": "^4.13.0",
-    "@everpure/contracts": "*",
-    "@everpure/auth": "*",
-    "@everpure/tokens": "*",
+    "@purplestar/contracts": "*",
+    "@purplestar/auth": "*",
+    "@purplestar/tokens": "*",
     "zod": "file:../../lib/zod3-compat"
   }
 }

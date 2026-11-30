@@ -1,13 +1,13 @@
-// @everpure/tokens 2.x build. DTCG sources (tokens/base.tokens.json palette + tokens/themes/*.tokens.json semantic
+// @purplestar/tokens 2.x build. DTCG sources (tokens/base.tokens.json palette + tokens/themes/*.tokens.json semantic
 // themes) become:
-//   dist/css/themes.css      palette on :root, every theme scoped to .ep-theme-<id> / [data-ep-theme="<id>"],
+//   dist/css/themes.css      palette on :root, every theme scoped to .ps-theme-<id> / [data-ps-theme="<id>"],
 //                            mapped onto the upstream --a2ui-* variables, plus --chart-* variables
 //   dist/css/fonts.css       @font-face rules for the self-hosted fonts in dist/fonts (OFL licences included)
-//   dist/css/compat-v1.css   the 1.x variable names (--ep-color-bg, ...) defined from the new semantic tokens
+//   dist/css/compat-v1.css   the 1.x variable names (--ps-color-bg, ...) defined from the new semantic tokens
 //   dist/css/<theme>.css     fonts + themes + compat (drop-in replacement for the 1.x per-theme files)
 //   dist/css/all.css         same, every theme
 //   dist/index.js(.d.ts)     resolved tokens for Almanac (design page, get_design_tokens, validate_app)
-//   dist/chart-themes.js     typed chart themes (@everpure/tokens/chart-themes)
+//   dist/chart-themes.js     typed chart themes (@purplestar/tokens/chart-themes)
 //   dist/tokens.json         flattened, resolved tokens
 // The WCAG AA contrast gate runs first; on any failure nothing is written.
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
@@ -27,13 +27,13 @@ interface Flat { path: string[]; type: string; value: unknown; description: stri
 function flatten(node: Node, prefix: string[] = [], inherited?: string, out: Flat[] = []): Flat[] {
   for (const [key, value] of Object.entries(node)) {
     if (key.startsWith("$") || !value || typeof value !== "object") continue;
-    if ("$value" in value) out.push({ path: [...prefix, key], type: value.$type ?? inherited ?? "unknown", value: value.$value, description: value.$description ?? null, customizable: value.$extensions?.everpure?.customizable === true });
+    if ("$value" in value) out.push({ path: [...prefix, key], type: value.$type ?? inherited ?? "unknown", value: value.$value, description: value.$description ?? null, customizable: value.$extensions?.purplestar?.customizable === true });
     else flatten(value, [...prefix, key], value.$type ?? inherited, out);
   }
   return out;
 }
 const fmt = (v: unknown) => (Array.isArray(v) ? v.map((f) => (/\s/.test(String(f)) ? `"${f}"` : String(f))).join(", ") : String(v));
-const cssVar = (p: string[]) => `--ep-${p.join("-")}`;
+const cssVar = (p: string[]) => `--ps-${p.join("-")}`;
 const ALIAS = /^\{([^}]+)\}$/;
 
 // ---------- palette ----------
@@ -65,9 +65,9 @@ function buildTheme(id: string) {
       group: t.path.length > 2 ? t.path[1] : "core", description: t.description, customizable: t.customizable,
     };
   });
-  const ext = doc.$extensions.everpure;
+  const ext = doc.$extensions.purplestar;
   const scheme = tokens.find((t) => t.name === "theme.color.scheme")?.value;
-  if (scheme !== ext.scheme) throw new Error(`${id}: theme.color.scheme (${scheme}) must match $extensions.everpure.scheme (${ext.scheme})`);
+  if (scheme !== ext.scheme) throw new Error(`${id}: theme.color.scheme (${scheme}) must match $extensions.purplestar.scheme (${ext.scheme})`);
   return { id, name: ext.name as string, scheme: ext.scheme as string, description: doc.$description as string, tokens };
 }
 const built = THEMES.map(buildTheme);
@@ -85,12 +85,12 @@ for (const th of built.slice(1)) {
 const failures: string[] = checkThemes(built);
 if (failures.length) {
   for (const f of failures) console.error(`FAIL ${f}`);
-  console.error(`@everpure/tokens: ${failures.length} contrast check(s) failed; nothing was written.`);
+  console.error(`@purplestar/tokens: ${failures.length} contrast check(s) failed; nothing was written.`);
   process.exit(1);
 }
 
 // ---------- CSS ----------
-const v = (k: string) => `var(--ep-theme-${k})`;
+const v = (k: string) => `var(--ps-theme-${k})`;
 const A2UI_MAP: Record<string, string> = {
   "--a2ui-color-background": v("background"), "--a2ui-color-on-background": v("text"),
   "--a2ui-color-surface": v("surface"), "--a2ui-color-on-surface": v("text"),
@@ -118,22 +118,22 @@ const A2UI_MAP: Record<string, string> = {
 
 /** The 1.x variable names, defined from the 2.x semantic tokens. Documented in README.md. */
 export const COMPAT_V1: Record<string, string> = {
-  "--ep-color-bg": v("background"), "--ep-color-surface": v("surface"), "--ep-color-surface-2": v("surface-muted"),
-  "--ep-color-text": v("text"), "--ep-color-text-muted": v("text-muted"), "--ep-color-border": v("border"),
-  "--ep-color-accent": v("action-bg"), "--ep-color-accent-contrast": v("action-fg"),
-  "--ep-color-accent-soft": `color-mix(in srgb, ${v("action-bg")} 14%, ${v("surface")})`,
-  "--ep-color-success": v("status-positive"), "--ep-color-warning": v("status-warning"), "--ep-color-danger": v("danger"),
-  "--ep-color-focus": v("focus-ring"), "--ep-color-placeholder-bg": v("color-surface-alt"), "--ep-color-placeholder-text": v("status-warning"),
-  "--ep-color-bar": v("header-bg"), "--ep-color-bar-text": v("header-text"),
-  "--ep-font-family-base": v("type-family-body"), "--ep-font-family-mono": v("type-family-mono"),
-  "--ep-font-size-sm": v("type-size-small"), "--ep-font-size-md": v("font-size"),
-  "--ep-font-size-lg": `calc(${v("font-size")} * 1.25)`, "--ep-font-size-xl": `calc(${v("font-size")} * 1.7)`,
-  "--ep-font-weight-regular": "400", "--ep-font-weight-bold": "600",
-  "--ep-radius-sm": `calc(${v("radius")} / 2)`, "--ep-radius-md": v("radius"), "--ep-radius-lg": v("corner-card"), "--ep-radius-pill": "999px",
-  "--ep-space-1": `calc(${v("density")} * 0.5)`, "--ep-space-2": v("density"), "--ep-space-3": `calc(${v("density")} * 1.5)`,
-  "--ep-space-4": `calc(${v("density")} * 2)`, "--ep-space-5": `calc(${v("density")} * 3)`, "--ep-space-6": `calc(${v("density")} * 4)`,
-  "--ep-density-control-height": v("sizing-control-height"), "--ep-density-row-padding": v("sizing-cell-pad"),
-  "--ep-density-gap": `calc(${v("density")} * 1.5)`,
+  "--ps-color-bg": v("background"), "--ps-color-surface": v("surface"), "--ps-color-surface-2": v("surface-muted"),
+  "--ps-color-text": v("text"), "--ps-color-text-muted": v("text-muted"), "--ps-color-border": v("border"),
+  "--ps-color-accent": v("action-bg"), "--ps-color-accent-contrast": v("action-fg"),
+  "--ps-color-accent-soft": `color-mix(in srgb, ${v("action-bg")} 14%, ${v("surface")})`,
+  "--ps-color-success": v("status-positive"), "--ps-color-warning": v("status-warning"), "--ps-color-danger": v("danger"),
+  "--ps-color-focus": v("focus-ring"), "--ps-color-placeholder-bg": v("color-surface-alt"), "--ps-color-placeholder-text": v("status-warning"),
+  "--ps-color-bar": v("header-bg"), "--ps-color-bar-text": v("header-text"),
+  "--ps-font-family-base": v("type-family-body"), "--ps-font-family-mono": v("type-family-mono"),
+  "--ps-font-size-sm": v("type-size-small"), "--ps-font-size-md": v("font-size"),
+  "--ps-font-size-lg": `calc(${v("font-size")} * 1.25)`, "--ps-font-size-xl": `calc(${v("font-size")} * 1.7)`,
+  "--ps-font-weight-regular": "400", "--ps-font-weight-bold": "600",
+  "--ps-radius-sm": `calc(${v("radius")} / 2)`, "--ps-radius-md": v("radius"), "--ps-radius-lg": v("corner-card"), "--ps-radius-pill": "999px",
+  "--ps-space-1": `calc(${v("density")} * 0.5)`, "--ps-space-2": v("density"), "--ps-space-3": `calc(${v("density")} * 1.5)`,
+  "--ps-space-4": `calc(${v("density")} * 2)`, "--ps-space-5": `calc(${v("density")} * 3)`, "--ps-space-6": `calc(${v("density")} * 4)`,
+  "--ps-density-control-height": v("sizing-control-height"), "--ps-density-row-padding": v("sizing-cell-pad"),
+  "--ps-density-gap": `calc(${v("density")} * 1.5)`,
 };
 // Every 1.x token must have a mapping.
 {
@@ -142,9 +142,9 @@ export const COMPAT_V1: Record<string, string> = {
   if (missing.length) throw new Error(`compat-v1 misses ${missing.join(", ")}`);
 }
 
-const selector = (id: string) => (id === "helix" ? `:root, .ep-theme-helix, [data-ep-theme="helix"]` : `.ep-theme-${id}, [data-ep-theme="${id}"]`);
-const themed = built.map((th) => `.ep-theme-${th.id}`).join(", ");
-let themesCss = `/* @everpure/tokens: generated by build.ts. Do not edit. */\n:root {\n${baseTokens.map((t) => `  ${t.cssVar}: ${t.value};`).join("\n")}\n}\n`;
+const selector = (id: string) => (id === "helix" ? `:root, .ps-theme-helix, [data-ps-theme="helix"]` : `.ps-theme-${id}, [data-ps-theme="${id}"]`);
+const themed = built.map((th) => `.ps-theme-${th.id}`).join(", ");
+let themesCss = `/* @purplestar/tokens: generated by build.ts. Do not edit. */\n:root {\n${baseTokens.map((t) => `  ${t.cssVar}: ${t.value};`).join("\n")}\n}\n`;
 for (const th of built) {
   themesCss += `\n${selector(th.id)} {\n  color-scheme: ${th.scheme};\n`;
   for (const t of th.tokens) themesCss += `  ${t.cssVar}: ${t.css};\n`;
@@ -152,10 +152,10 @@ for (const th of built) {
   for (const t of th.tokens.filter((x) => x.group === "chart")) themesCss += `  --chart-${t.name.slice("theme.chart.".length)}: var(${t.cssVar});\n`;
   themesCss += `}\n`;
 }
-themesCss += `\n${themed}, [data-ep-theme] {\n  background: var(--ep-theme-background);\n  color: var(--ep-theme-text);\n  font-family: var(--ep-theme-type-family-body);\n  font-size: var(--ep-theme-font-size);\n}\n`;
-themesCss += `\n:where(${themed}, [data-ep-theme]) :focus-visible {\n  outline: var(--ep-theme-focus-width) solid var(--ep-theme-focus-ring);\n  outline-offset: var(--ep-theme-focus-offset);\n}\n`;
+themesCss += `\n${themed}, [data-ps-theme] {\n  background: var(--ps-theme-background);\n  color: var(--ps-theme-text);\n  font-family: var(--ps-theme-type-family-body);\n  font-size: var(--ps-theme-font-size);\n}\n`;
+themesCss += `\n:where(${themed}, [data-ps-theme]) :focus-visible {\n  outline: var(--ps-theme-focus-width) solid var(--ps-theme-focus-ring);\n  outline-offset: var(--ps-theme-focus-offset);\n}\n`;
 
-const compatCss = `/* @everpure/tokens compat-v1: the 1.x variable names, defined from the 2.x semantic tokens. Generated. */\n:root, ${themed}, [data-ep-theme] {\n${Object.entries(COMPAT_V1).map(([k, val]) => `  ${k}: ${val};`).join("\n")}\n}\n`;
+const compatCss = `/* @purplestar/tokens compat-v1: the 1.x variable names, defined from the 2.x semantic tokens. Generated. */\n:root, ${themed}, [data-ps-theme] {\n${Object.entries(COMPAT_V1).map(([k, val]) => `  ${k}: ${val};`).join("\n")}\n}\n`;
 
 // ---------- fonts ----------
 const FONT_PACKAGES: Record<string, { pkg: string; weights: number[] }> = {
@@ -183,7 +183,7 @@ const familiesOf = (th: (typeof built)[number]) => new Set(th.tokens.filter((t) 
 const facesFor = (fams: Set<string>) => fontFaces(fontFiles.filter((f) => fams.has(f.family)), "../fonts/");
 
 // ---------- write ----------
-const header = `/* @everpure/tokens ${read("package.json").version}. Generated; do not edit. */\n`;
+const header = `/* @purplestar/tokens ${read("package.json").version}. Generated; do not edit. */\n`;
 writeFileSync(resolve(here, "dist/css/themes.css"), themesCss);
 writeFileSync(resolve(here, "dist/css/compat-v1.css"), compatCss);
 writeFileSync(resolve(here, "dist/css/fonts.css"), header + fontFaces(fontFiles, "../fonts/"));
@@ -210,7 +210,7 @@ writeFileSync(resolve(here, "dist/index.js"),
   `export const TOKENS_VERSION = ${JSON.stringify(version)};\nexport const THEMES = ${JSON.stringify(THEMES)};\nexport const THEME_META = ${JSON.stringify(meta)};\n` +
   `export const base = ${JSON.stringify(baseTokens)};\nexport const tokens = ${JSON.stringify(resolved)};\nexport const COMPAT_V1 = ${JSON.stringify(COMPAT_V1)};\n` +
   `export { CHART_THEMES, CHART_THEME_IDS } from "./chart-themes.js";\n` +
-  `export const cssVar = (name) => "var(--ep-" + name.replace(/\\./g, "-") + ")";\n`);
+  `export const cssVar = (name) => "var(--ps-" + name.replace(/\\./g, "-") + ")";\n`);
 writeFileSync(resolve(here, "dist/index.d.ts"),
   `export type Theme = ${THEMES.map((t) => JSON.stringify(t)).join(" | ")};\n` +
   `export interface ResolvedToken { name: string; cssVar: string; type: string; value: string; group: string; description: string | null; customizable: boolean; overriddenByTheme: boolean }\n` +

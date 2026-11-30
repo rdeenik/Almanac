@@ -4,9 +4,9 @@ import { bodyLimit } from "hono/body-limit";
 /** 64 KB. */
 export const MAX_BODY_BYTES = 64 * 1024;
 import { z } from "zod";
-import { A2uiRequest, QUOTE_ACTIONS, QuoteId, OpportunityId, CAPACITIES_TB, TERMS_MONTHS, WORKLOADS, FIELDS, fieldByKey, fieldByQuoteKey, parseFieldValue, type AccessTokenClaims, type QuoteAction, type Persona } from "@everpure/contracts";
-import type { VerifyResult } from "@everpure/auth";
-import { wwwAuthenticate, scopesOf, parseBearer } from "@everpure/auth";
+import { A2uiRequest, QUOTE_ACTIONS, QuoteId, OpportunityId, CAPACITIES_TB, TERMS_MONTHS, WORKLOADS, FIELDS, fieldByKey, fieldByQuoteKey, parseFieldValue, type AccessTokenClaims, type QuoteAction, type Persona } from "@purplestar/contracts";
+import type { VerifyResult } from "@purplestar/auth";
+import { wwwAuthenticate, scopesOf, parseBearer } from "@purplestar/auth";
 import { price, priceForPersona } from "./pricing.js";
 import { seedQuote, quoteNameFor, normalize, expiresFrom, type Quote, type QuoteStore } from "./store.js";
 import { openMessages, stepMessages, dataMessages, tcoMessages, surfaceId, clampStep } from "./surface.js";

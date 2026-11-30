@@ -1,4 +1,4 @@
-import { CATALOG_IDS, PROPOSAL_ACTIONS } from "@everpure/contracts";
+import { CATALOG_IDS, PROPOSAL_ACTIONS } from "@purplestar/contracts";
 
 /**
  * 1.0.0: customer-facing proposal page on sales/v2.

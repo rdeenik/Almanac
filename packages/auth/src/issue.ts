@@ -1,6 +1,6 @@
 import { SignJWT, importJWK, exportJWK, generateKeyPair, calculateJwkThumbprint, type JWK } from "jose";
-import type { AccessTokenClaims, Persona } from "@everpure/contracts";
-import { TOKEN_TTL_SECONDS } from "@everpure/contracts";
+import type { AccessTokenClaims, Persona } from "@purplestar/contracts";
+import { TOKEN_TTL_SECONDS } from "@purplestar/contracts";
 
 export interface SigningKey {
   kid: string;

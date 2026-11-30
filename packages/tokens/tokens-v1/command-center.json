@@ -29,7 +29,7 @@
       "$type": "color",
       "$value": "#f0a500",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -38,7 +38,7 @@
       "$type": "color",
       "$value": "#14110a",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -47,7 +47,7 @@
       "$type": "color",
       "$value": "#3a2c08",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -80,7 +80,7 @@
       "$type": "color",
       "$value": "#07090c",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -89,7 +89,7 @@
       "$type": "color",
       "$value": "#e6edf3",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -100,7 +100,7 @@
       "$type": "dimension",
       "$value": "2px",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -109,7 +109,7 @@
       "$type": "dimension",
       "$value": "3px",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -118,7 +118,7 @@
       "$type": "dimension",
       "$value": "4px",
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }
@@ -147,7 +147,7 @@
         "sans-serif"
       ],
       "$extensions": {
-        "everpure": {
+        "purplestar": {
           "customizable": true
         }
       }

@@ -1,7 +1,7 @@
 // THE quote configuration fields: keys, labels, allowed values, defaults and step grouping, in one place.
 // The quote service's flow and the chat agent both build their inputs from this list with `fieldComponent`, so they
 // offer the same fields and values and cannot drift apart. No prices here: pricing lives only in the quote service.
-// ILLUSTRATIVE and fictitious (vendor "Tessera").
+// ILLUSTRATIVE and fictitious (vendor "PurpleStar").
 import { WORKLOADS } from "./actions.js";
 
 export type FieldKind = "chips" | "select" | "multi" | "slider" | "checkbox" | "rows";
@@ -26,21 +26,21 @@ export interface FieldDef {
 const opts = (xs: readonly (string | number)[], prefix = "", suffix = ""): FieldOption[] => xs.map((v) => ({ value: String(v), label: `${prefix}${v}${suffix}` }));
 
 export const SKU_TYPES = ["Products", "Accessories", "Services"] as const;
-export const PRODUCT_FAMILIES = ["TessArray", "TessBlade"] as const;
-export const PRODUCT_LINES = ["XL", "X", "C", "E", "S"] as const;
-export const PRODUCT_GENERATIONS = ["R5", "R4", "R3"] as const;
+export const PRODUCT_FAMILIES = ["PurpleBlock", "PurpleFile"] as const;
+export const PRODUCT_LINES = ["Xtreme", "Perf", "Stor", "Blade"] as const;
+export const PRODUCT_GENERATIONS = ["R5", "R4"] as const;
 export const CAPACITY_UNITS = ["Usable TB", "Raw TB"] as const;
 export const CONNECTIVITY = ["ETH", "FC"] as const;
-export const SUBSCRIPTION_LEVELS = ["Tessera//Forever", "Tessera//Foundation"] as const;
+export const SUBSCRIPTION_LEVELS = ["PurpleStar//Forever", "PurpleStar//Foundation"] as const;
 export const SITE_TYPES = ["Standard", "Dark Site", "Secure Site"] as const;
 export const SUPPORT_TIERS = ["Standard", "Premium", "Premium Plus"] as const;
-export const PROVIDERS = ["TSP - Tessera Service Provider", "Direct"] as const;
-export const SUPPORT_MODES = ["Partner-led", "Tessera-led"] as const;
-export const DELIVERY_OWNERS = ["Tessera", "Partner", "Customer"] as const;
+export const PROVIDERS = ["PSP - PurpleStar Service Provider", "Direct"] as const;
+export const SUPPORT_MODES = ["Partner-led", "PurpleStar-led"] as const;
+export const DELIVERY_OWNERS = ["PurpleStar", "Partner", "Customer"] as const;
 export const DELIVERY_MODELS = ["On Site", "Remote"] as const;
 export const INSTALL_SERVICES = [
-  { id: "install-onsite", description: "TessArray //X, //C, //E install, on site", qty: 1 },
-  { id: "install-remote", description: "TessArray remote install", qty: 1 },
+  { id: "install-onsite", description: "PurpleBlock install, on site", qty: 1 },
+  { id: "install-remote", description: "PurpleBlock remote install", qty: 1 },
 ] as const;
 export const BILLING_FREQUENCIES = ["Monthly", "Quarterly", "Annual", "One-time"] as const;
 export const CAPACITY_MIN_TB = 100;
@@ -62,11 +62,11 @@ export const FIELDS: FieldDef[] = [
   { key: "connectivity", label: "Default Connectivity", kind: "chips", quoteKey: "connectivity", options: opts(CONNECTIVITY), default: "ETH", action: setConfig("connectivity") },
   { key: "dcPower", label: "Optional Power Supply", kind: "checkbox", checkboxLabel: "DC", quoteKey: "dcPower", default: false, action: setConfig("dcPower") },
   // Subscription
-  { key: "subscriptionLevel", label: "Subscription Level", kind: "chips", quoteKey: "subscriptionLevel", options: opts(SUBSCRIPTION_LEVELS), default: "Tessera//Forever", action: setConfig("subscriptionLevel") },
+  { key: "subscriptionLevel", label: "Subscription Level", kind: "chips", quoteKey: "subscriptionLevel", options: opts(SUBSCRIPTION_LEVELS), default: "PurpleStar//Forever", action: setConfig("subscriptionLevel") },
   { key: "siteType", label: "Site Type", kind: "chips", quoteKey: "siteType", options: opts(SITE_TYPES), default: "Standard", action: setConfig("siteType") },
   { key: "term", label: "Term (months)", kind: "select", quoteKey: "termMonths", options: opts([12, 36, 60], "", " months"), default: 36, action: { name: "quote.setTerm", valueKey: "termMonths" } },
   { key: "supportTier", label: "Support Tier", kind: "select", quoteKey: "supportTier", options: opts(SUPPORT_TIERS), default: "Premium", action: setConfig("supportTier") },
-  { key: "provider", label: "Provider", kind: "select", quoteKey: "provider", options: opts(PROVIDERS), default: "TSP - Tessera Service Provider", action: setConfig("provider") },
+  { key: "provider", label: "Provider", kind: "select", quoteKey: "provider", options: opts(PROVIDERS), default: "PSP - PurpleStar Service Provider", action: setConfig("provider") },
   { key: "supportMode", label: "Partner Support Mode", kind: "select", quoteKey: "supportMode", options: opts(SUPPORT_MODES), default: "Partner-led", action: setConfig("supportMode") },
   // Professional services
   { key: "deliveryOwner", label: "Delivery Owner", kind: "chips", quoteKey: "deliveryOwner", options: opts(DELIVERY_OWNERS), default: "Partner", action: setConfig("deliveryOwner") },
@@ -172,7 +172,7 @@ export function fieldComponent(f: FieldDef, o: BuildOpts): Record<string, unknow
 /** Rows for the installation-services table. */
 export const installRows = () => INSTALL_SERVICES.map((s) => ({ id: s.id, cells: { description: s.description, qty: s.qty } }));
 
-export const PRICING_DISCLAIMER = "Illustrative pricing for a fictitious vendor (Tessera). Not an offer. Taxes, shipping and local terms are not included.";
+export const PRICING_DISCLAIMER = "Illustrative pricing for a fictitious vendor (PurpleStar). Not an offer. Taxes, shipping and local terms are not included.";
 
 // ---- the chat wizard's configuration (/cfg): the same shape as the quote flow's /form ----
 

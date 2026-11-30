@@ -1,11 +1,11 @@
 // Chat replies on catalog sales/v2. The quote wizard runs inside the chat: every step is a new chat message (a new
-// surface) built from the SAME field definitions as the quote flow (@everpure/contracts quoting.ts), bound to one
+// surface) built from the SAME field definitions as the quote flow (@purplestar/contracts quoting.ts), bound to one
 // /cfg object that every step button sends back whole (agent.goto). The agent has no pricing rules: stats, catalog
 // cards and term rows come from sales.quote, persona-filtered.
 import {
   CATALOG_IDS, DEMO_OPPORTUNITIES, QUOTE_STEPS, WORKLOADS, cfgRecap, fieldByKey, fieldComponent, installRows,
   type A2uiComponent, type A2uiServerMessage, type DemoOpportunity,
-} from "@everpure/contracts";
+} from "@purplestar/contracts";
 
 type C = A2uiComponent;
 const path = (p: string) => ({ "@path": p });

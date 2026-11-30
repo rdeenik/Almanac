@@ -122,8 +122,8 @@
                   "label": "5-year TCO (illustrative)"
                 },
                 {
-                  "key": "everpure",
-                  "label": "Tessera",
+                  "key": "purplestar",
+                  "label": "PurpleStar",
                   "align": "end"
                 },
                 {
@@ -157,14 +157,14 @@
                   "id": "acquisition",
                   "cells": {
                     "category": "Acquisition",
-                    "everpure": "$205,800",
+                    "purplestar": "$205,800",
                     "legacy": "$254,800"
                   }
                 }
               ],
               "lines": [
                 {
-                  "label": "Tessera, 5 years",
+                  "label": "PurpleStar, 5 years",
                   "value": "$275,180"
                 },
                 {
@@ -355,7 +355,7 @@
               "id": "root",
               "component": "Image",
               "url": "http://localhost:8790/tco/chart.svg?capacityTb=350&termMonths=36&workload=VMware",
-              "description": "Five-year TCO. Tessera $275,180 compared with Generic legacy array $533,033.",
+              "description": "Five-year TCO. PurpleStar $275,180 compared with Generic legacy array $533,033.",
               "fit": "contain",
               "variant": "header"
             }

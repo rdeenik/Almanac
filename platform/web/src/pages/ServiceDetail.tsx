@@ -88,7 +88,7 @@ export function ServiceDetail() {
       {a2ui && (
         <Section id="a2ui" title="A2UI surfaces" extra={<InterfaceChip type="a2ui" />}>
           <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-600">Endpoint <Code>{a2ui.endpoint}</Code> · catalogs {a2ui.catalogs.map((c) => <span key={c.id} className="badge badge-brand" title={c.id}>{catalogLabel(c.id)} ≥ {c.minVersion}</span>)}
-            {d.validationReport?.compatibleRenderers.length ? <> · renders with <Code>@everpure/a2ui-react {d.validationReport.compatibleRenderers.join(", ")}</Code></> : null}</p>
+            {d.validationReport?.compatibleRenderers.length ? <> · renders with <Code>@purplestar/a2ui-react {d.validationReport.compatibleRenderers.join(", ")}</Code></> : null}</p>
           <div className="grid gap-4 md:grid-cols-2">
             {a2ui.surfaces.map((s) => (
               <article key={s.id} className="card card-body">

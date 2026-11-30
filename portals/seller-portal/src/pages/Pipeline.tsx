@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { useOpportunities, useQuotes, usePortal, type Opportunity, type QuoteItem } from "@everpure/portal-kit";
+import { useOpportunities, useQuotes, usePortal, type Opportunity, type QuoteItem } from "@purplestar/portal-kit";
 import { useRowNav } from "../rows.js";
 
 type Q = QuoteItem;

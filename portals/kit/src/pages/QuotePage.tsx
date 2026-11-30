@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { createRenderer } from "@everpure/a2ui-react";
+import { createRenderer } from "@purplestar/a2ui-react";
 import { usePortal } from "../context.js";
 import { bff } from "../bff.js";
 import { routeAction, safeOpenUrl } from "../actions.js";

@@ -1,15 +1,15 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import { A2uiRequest, TCO_ACTIONS, QuoteId, type AccessTokenClaims, type Persona } from "@everpure/contracts";
-import { parseBearer, wwwAuthenticate, scopesOf, type VerifyResult } from "@everpure/auth";
+import { A2uiRequest, TCO_ACTIONS, QuoteId, type AccessTokenClaims, type Persona } from "@purplestar/contracts";
+import { parseBearer, wwwAuthenticate, scopesOf, type VerifyResult } from "@purplestar/auth";
 import { tcoMessages, DEFAULT_PICK, validPick, type Pick } from "./surface.js";
 import { COMPETITORS } from "./tco.js";
 import { UpstreamError, type QuoteReader, type QuoteView } from "./quote-client.js";
 import { manifest, EXAMPLE_NAMES, TCO_VERSION } from "./manifest.js";
 import { buildElements, type ElementsRequest } from "./elements.js";
 import { CHART_THEME_IDS } from "./chart.js";
-import { CATALOG_IDS } from "@everpure/contracts";
+import { CATALOG_IDS } from "@purplestar/contracts";
 
 /** 64 KB. */
 export const MAX_BODY_BYTES = 64 * 1024;
@@ -60,7 +60,7 @@ export function createApp(deps: Deps) {
       });
     }
     const persona = name.endsWith("customer") ? "customer" : "seller";
-    const q: QuoteView = { id: "Q-1042", name: "Northwind refresh quote", productId: "tessarray-c70", capacityTb: 350, termMonths: 36, workload: "vmware", price: { netTotal: 123480 } };
+    const q: QuoteView = { id: "Q-1042", name: "Northwind refresh quote", productId: "purpleblock-stor65", capacityTb: 350, termMonths: 36, workload: "vmware", price: { netTotal: 123480 } };
     const m = manifest(deps.config);
     return c.json({ name, description: `TCO comparison for Q-1042 as the ${persona} sees it. Generated from the service's real rendering code.`, persona, catalogs: m.interfaces.a2ui.catalogs.map((x) => `${x.id}@${x.minVersion}`), messages: tcoMessages(q, persona as Persona, DEFAULT_PICK, true) });
   });

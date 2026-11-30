@@ -1,5 +1,5 @@
 // Resolve: from the services an app wants to the exact packages, catalogs and connection details it needs.
-import { parseCatalogId, THEME_NAMES } from "@everpure/contracts";
+import { parseCatalogId, THEME_NAMES } from "@purplestar/contracts";
 import { cmpVersion, satisfies, type Frozen, type PackageIndex } from "./files.js";
 import type { ServiceStore, ServiceVersionRow } from "./service-store.js";
 
@@ -17,8 +17,8 @@ export interface Manifest {
   [k: string]: unknown;
 }
 
-export const RENDERER = "everpure-a2ui-react";
-export const TOKENS = "everpure-tokens";
+export const RENDERER = "purplestar-a2ui-react";
+export const TOKENS = "purplestar-tokens";
 
 export function catalogNeeds(m: Manifest, aliases: Record<string, string> = {}): CatalogNeed[] {
   return (m.interfaces.a2ui?.catalogs ?? []).flatMap((c) => {
@@ -73,13 +73,13 @@ export async function resolve(req: ResolveRequest, d: ResolveDeps): Promise<Reso
   const r = rIndex.versions[rv];
 
   // 4. Tokens version satisfying the renderer's peer range.
-  const tokenRange = r.peerDependencies["@everpure/tokens"] ?? "*";
+  const tokenRange = r.peerDependencies["@purplestar/tokens"] ?? "*";
   const tv = Object.keys(tIndex.versions).filter((v) => satisfies(v, tokenRange)).sort((a, b) => cmpVersion(b, a))[0];
-  if (!tv) return { ok: false, error: "conflict", message: `@everpure/a2ui-react ${rv} needs @everpure/tokens ${tokenRange}, which is not published.` };
+  if (!tv) return { ok: false, error: "conflict", message: `@purplestar/a2ui-react ${rv} needs @purplestar/tokens ${tokenRange}, which is not published.` };
   const t = tIndex.versions[tv];
 
   // 5. Everything the app needs.
-  const peers = Object.entries(r.peerDependencies).filter(([n]) => n !== "@everpure/tokens").map(([n, range]) => `"${n}@${range.split("||").at(-1)!.trim()}"`);
+  const peers = Object.entries(r.peerDependencies).filter(([n]) => n !== "@purplestar/tokens").map(([n, range]) => `"${n}@${range.split("||").at(-1)!.trim()}"`);
   const catalogs = [...merged.values()].map((n) => ({ id: n.id, version: n.minVersion }));
   const issuer = picked[0].m.auth.issuer;
   const scopes = [...new Set(picked.flatMap((p) => Object.keys(p.m.auth.scopes)))];
@@ -99,8 +99,8 @@ export async function resolve(req: ResolveRequest, d: ResolveDeps): Promise<Reso
     })),
     catalogs,
     packages: {
-      "@everpure/a2ui-react": { version: rv, tarball: r.tarball, integrity: r.integrity, coverage: r.a2ui?.catalogs ?? {} },
-      "@everpure/tokens": { version: tv, tarball: t.tarball, integrity: t.integrity },
+      "@purplestar/a2ui-react": { version: rv, tarball: r.tarball, integrity: r.integrity, coverage: r.a2ui?.catalogs ?? {} },
+      "@purplestar/tokens": { version: tv, tarball: t.tarball, integrity: t.integrity },
     },
     install: `npm install ${r.tarball} ${t.tarball} ${peers.join(" ")}`,
     rendererSetup: rendererSnippet(catalogs, theme),
@@ -115,11 +115,11 @@ export async function resolve(req: ResolveRequest, d: ResolveDeps): Promise<Reso
 
 export function rendererSnippet(catalogs: { id: string; version: string }[], theme: string) {
   return [
-    `import { createRenderer } from "@everpure/a2ui-react";`,
-    `import "@everpure/tokens/css/${theme}.css";`,
-    `import "@everpure/a2ui-react/styles.css";`,
+    `import { createRenderer } from "@purplestar/a2ui-react";`,
+    `import "@purplestar/tokens/css/${theme}.css";`,
+    `import "@purplestar/a2ui-react/styles.css";`,
     ``,
-    `// Wrap your app in an element with data-ep-theme="${theme}".`,
+    `// Wrap your app in an element with data-ps-theme="${theme}".`,
     `export const renderer = createRenderer({`,
     `  theme: "${theme}",`,
     `  catalogs: ${JSON.stringify(catalogs, null, 2).replace(/\n/g, "\n  ")},`,
@@ -143,7 +143,7 @@ async function explainConflict(picked: { row: ServiceVersionRow; m: Manifest }[]
     const hi = list.filter((n) => n.major === majors[0]), lo = list.filter((n) => n.major !== majors[0]);
     const both = Object.entries(rIndex.versions).some(([, v]) => list.every((n) => { const cov = v.a2ui?.catalogs[n.id]; return !!cov && cmpVersion(cov, n.minVersion) >= 0; }));
     if (both) continue;
-    conflicts.push(`${hi.map((n) => n.from).join(" and ")} ${hi.length > 1 ? "need" : "needs"} ${name}/v${majors[0]}, but ${lo.map((n) => n.from).join(" and ")} only ${lo.length > 1 ? "support" : "supports"} ${lo.map((n) => `${name}/v${n.major}`).filter((x, i, a) => a.indexOf(x) === i).join(", ")}. No @everpure/a2ui-react version renders both majors.`);
+    conflicts.push(`${hi.map((n) => n.from).join(" and ")} ${hi.length > 1 ? "need" : "needs"} ${name}/v${majors[0]}, but ${lo.map((n) => n.from).join(" and ")} only ${lo.length > 1 ? "support" : "supports"} ${lo.map((n) => `${name}/v${n.major}`).filter((x, i, a) => a.indexOf(x) === i).join(", ")}. No @purplestar/a2ui-react version renders both majors.`);
     for (const n of hi) {
       const sid = n.from.split(" ")[0];
       const older = (await store.versions(sid)).filter((v) => v.status !== "rejected").find((v) => catalogNeeds(JSON.parse(v.manifest), aliases).some((x) => x.name === name && majors.slice(1).includes(x.major)));
@@ -159,8 +159,8 @@ async function explainConflict(picked: { row: ServiceVersionRow; m: Manifest }[]
     const cov = rIndex.versions[latest]?.a2ui?.catalogs ?? {};
     for (const n of needs) {
       const have = cov[n.id];
-      if (!have) conflicts.push(`${n.from} needs ${n.name}/v${n.major}, which no @everpure/a2ui-react version covers.`);
-      else if (cmpVersion(have, n.minVersion) < 0) conflicts.push(`${n.from} needs ${n.name}/v${n.major} ${n.minVersion}, but the newest @everpure/a2ui-react (${latest}) covers it up to ${have}.`);
+      if (!have) conflicts.push(`${n.from} needs ${n.name}/v${n.major}, which no @purplestar/a2ui-react version covers.`);
+      else if (cmpVersion(have, n.minVersion) < 0) conflicts.push(`${n.from} needs ${n.name}/v${n.major} ${n.minVersion}, but the newest @purplestar/a2ui-react (${latest}) covers it up to ${have}.`);
     }
     for (const p of picked) {
       const older = (await store.versions(p.m.id)).filter((v) => v.status !== "rejected" && cmpVersion(v.version, p.m.version) < 0)
@@ -180,11 +180,11 @@ export async function validateApp(app: AppCheck, d: ResolveDeps) {
   const rIndex = await d.frozen.packageIndex(RENDERER);
   const tIndex = await d.frozen.packageIndex(TOKENS);
   const r = rIndex?.versions[app.renderer];
-  if (!r) errors.push(`@everpure/a2ui-react ${app.renderer} is not published (published: ${Object.keys(rIndex?.versions ?? {}).join(", ") || "none"})`);
+  if (!r) errors.push(`@purplestar/a2ui-react ${app.renderer} is not published (published: ${Object.keys(rIndex?.versions ?? {}).join(", ") || "none"})`);
   if (app.theme && !(THEME_NAMES as readonly string[]).includes(app.theme)) errors.push(`Unknown theme ${app.theme}. Themes: ${THEME_NAMES.join(", ")}`);
   if (app.tokens) {
-    if (!tIndex?.versions[app.tokens]) errors.push(`@everpure/tokens ${app.tokens} is not published`);
-    else if (r && !satisfies(app.tokens, r.peerDependencies["@everpure/tokens"] ?? "*")) errors.push(`@everpure/a2ui-react ${app.renderer} needs @everpure/tokens ${r.peerDependencies["@everpure/tokens"]}, not ${app.tokens}`);
+    if (!tIndex?.versions[app.tokens]) errors.push(`@purplestar/tokens ${app.tokens} is not published`);
+    else if (r && !satisfies(app.tokens, r.peerDependencies["@purplestar/tokens"] ?? "*")) errors.push(`@purplestar/a2ui-react ${app.renderer} needs @purplestar/tokens ${r.peerDependencies["@purplestar/tokens"]}, not ${app.tokens}`);
   }
   for (const s of app.services ?? []) {
     const row = s.version ? await d.store.version(s.id, s.version) : await d.store.latestActive(s.id);
@@ -195,10 +195,10 @@ export async function validateApp(app: AppCheck, d: ResolveDeps) {
     if (!r) continue;
     for (const n of catalogNeeds(JSON.parse(row.manifest) as Manifest, aliases)) {
       const cov = r.a2ui?.catalogs[n.id];
-      if (!cov) errors.push(`${n.from} needs ${n.name}/v${n.major}, which @everpure/a2ui-react ${app.renderer} does not render`);
-      else if (cmpVersion(cov, n.minVersion) < 0) errors.push(`${n.from} needs ${n.name}/v${n.major} ${n.minVersion}; @everpure/a2ui-react ${app.renderer} covers up to ${cov}`);
+      if (!cov) errors.push(`${n.from} needs ${n.name}/v${n.major}, which @purplestar/a2ui-react ${app.renderer} does not render`);
+      else if (cmpVersion(cov, n.minVersion) < 0) errors.push(`${n.from} needs ${n.name}/v${n.major} ${n.minVersion}; @purplestar/a2ui-react ${app.renderer} covers up to ${cov}`);
     }
   }
-  if (rIndex && r && rIndex.latest !== app.renderer && cmpVersion(rIndex.latest, app.renderer) > 0) warnings.push(`@everpure/a2ui-react ${rIndex.latest} is available`);
+  if (rIndex && r && rIndex.latest !== app.renderer && cmpVersion(rIndex.latest, app.renderer) > 0) warnings.push(`@purplestar/a2ui-react ${rIndex.latest} is available`);
   return { ok: errors.length === 0, errors, warnings };
 }

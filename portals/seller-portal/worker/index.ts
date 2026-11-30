@@ -1,3 +1,3 @@
-import { createPortalWorker } from "@everpure/portal-kit/worker";
+import { createPortalWorker } from "@purplestar/portal-kit/worker";
 
 export default createPortalWorker();

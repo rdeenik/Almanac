@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { COMPONENT_SAMPLES } from "@everpure/catalogs";
+import { COMPONENT_SAMPLES } from "@purplestar/catalogs";
 import { useApi } from "../api.js";
 import { Code } from "../ui.js";
 
@@ -59,7 +59,7 @@ export function Home() {
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        {([["Build an app", "For app builders", STEPS_BUILD, "/skills", "build-with-everpure-services"], ["Publish a service", "For service teams", STEPS_PUBLISH, "/skills", "publish-an-everpure-service"]] as const).map(([title, eyebrow, steps, to, skill]) => (
+        {([["Build an app", "For app builders", STEPS_BUILD, "/skills", "build-with-purplestar-services"], ["Publish a service", "For service teams", STEPS_PUBLISH, "/skills", "publish-a-purplestar-service"]] as const).map(([title, eyebrow, steps, to, skill]) => (
           <div key={title} className="card card-body">
             <p className="eyebrow">{eyebrow}</p>
             <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{title}</h2>

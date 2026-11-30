@@ -9,10 +9,10 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@everpure/contracts": "*",
-    "@everpure/auth": "*",
-    "@everpure/catalogs": "*",
+    "@purplestar/contracts": "*",
+    "@purplestar/auth": "*",
+    "@purplestar/catalogs": "*",
     "@cfworker/json-schema": "^4.1.6",
-    "@everpure/tokens": "*"
+    "@purplestar/tokens": "*"
   }
 }

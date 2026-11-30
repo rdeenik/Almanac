@@ -1,5 +1,5 @@
 {
-  "name": "@everpure/auth",
+  "name": "@purplestar/auth",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,6 +10,6 @@
   },
   "dependencies": {
     "jose": "^6.2.0",
-    "@everpure/contracts": "*"
+    "@purplestar/contracts": "*"
   }
 }

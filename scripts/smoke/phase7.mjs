@@ -60,16 +60,16 @@ check("MCP get_catalog answers with instructions", cat.version === "1.2" && cat.
 const tokensOut = JSON.parse(text(await anon.callTool({ name: "get_design_tokens", arguments: { theme: "pure1" } })));
 check("MCP get_design_tokens marks customizable tokens", tokensOut.tokens.some((t) => t.customizable) && tokensOut.tokens.some((t) => !t.customizable));
 const res = JSON.parse(text(await anon.callTool({ name: "resolve", arguments: { services: [{ id: "sales.quote" }], theme: "pure1" } })));
-check("MCP resolve returns tarball URLs", res.install?.includes("/packages/everpure-a2ui-react/1.0.0.tgz"));
+check("MCP resolve returns tarball URLs", res.install?.includes("/packages/purplestar-a2ui-react/1.0.0.tgz"));
 const scaffold = JSON.parse(text(await anon.callTool({ name: "scaffold_app", arguments: { appName: "Customer portal", services: [{ id: "sales.quote" }], theme: "pure1" } })));
 const files = Object.fromEntries(scaffold.files.map((f) => [f.path, f.content]));
 check("MCP scaffold_app returns an app with a BFF", !!files["worker/index.ts"] && files["package.json"].includes(".tgz") && !files["src/App.tsx"].includes("workers.dev"));
 const vp = JSON.parse(text(await anon.callTool({ name: "validate_payload", arguments: { catalogs: [`${cat.catalogId.replace("sales", "core")}@1.0`], messages: [{ version: "1.0", createSurface: { surfaceId: "s", catalogId: cat.catalogId.replace("sales", "core"), components: [{ id: "root", component: "OptionTable", rows: [], columns: [] }] } }] } })));
 check("MCP validate_payload catches an undeclared component", vp.ok === false);
-const va = JSON.parse(text(await anon.callTool({ name: "validate_app", arguments: { packageJson: { dependencies: { "@everpure/a2ui-react": "^1.0.0" } }, styleRules: `.x { color: ${"#"}ff0000 }`, tokenOverrides: { "--ep-color-text": "red" }, browserSource: "fetch('http://localhost:8791/a2ui')" } })));
+const va = JSON.parse(text(await anon.callTool({ name: "validate_app", arguments: { packageJson: { dependencies: { "@purplestar/a2ui-react": "^1.0.0" } }, styleRules: `.x { color: ${"#"}ff0000 }`, tokenOverrides: { "--ps-color-text": "red" }, browserSource: "fetch('http://localhost:8791/a2ui')" } })));
 const rules = va.findings.map((f) => f.rule);
 check("MCP validate_app flags ranges, raw hex, locked tokens and service URLs", ["platform-package-range", "raw-hex", "locked-token", "service-url-in-browser"].every((r) => rules.includes(r)), rules.join(","));
-const skill = await anon.readResource({ uri: "skill://build-with-everpure-services" });
+const skill = await anon.readResource({ uri: "skill://build-with-purplestar-services" });
 check("MCP serves skills as resources", skill.contents[0].text.includes(`${A}/mcp`));
 
 // ---- sandbox apps ----

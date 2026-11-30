@@ -1,5 +1,5 @@
 // One search across every interface: surfaces, actions, OpenAPI operations, MCP tools and A2A skills.
-import { parseCatalogId } from "@everpure/contracts";
+import { parseCatalogId } from "@purplestar/contracts";
 import type { ServiceStore, InterfaceRow } from "./service-store.js";
 import type { Registry } from "./registry.js";
 import type { Manifest } from "./resolve.js";

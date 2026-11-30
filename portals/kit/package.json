@@ -1,5 +1,5 @@
 {
-  "name": "@everpure/portal-kit",
+  "name": "@purplestar/portal-kit",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -8,12 +8,12 @@
     "./worker": "./worker/index.ts"
   },
   "dependencies": {
-    "@everpure/contracts": "*",
-    "@everpure/a2ui-react": "*",
+    "@purplestar/contracts": "*",
+    "@purplestar/a2ui-react": "*",
     "hono": "^4.13.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.0",
-    "@everpure/auth": "*"
+    "@purplestar/auth": "*"
   }
 }
