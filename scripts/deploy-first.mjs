@@ -6,6 +6,8 @@
 //   4. almanac-registry       full config, binds SALES_QUOTE and SALES_AGENT
 //   5. almanac-admin
 //   6. partner-portal, seller-portal   bind ALMANAC, SALES_QUOTE, SALES_AGENT
+//   7. sales-tco, sales-proposal, then proposal-portal (binds PROPOSAL_SERVICE). sales-quote binds TCO_SERVICE, so on a
+//      brand-new account deploy sales-tco before re-deploying sales-quote.
 // After this, every Worker exists and Workers Builds deploys each one independently on push.
 // Needs `npx wrangler login` (or CLOUDFLARE_API_TOKEN). Prints no secret.
 import { spawnSync } from "node:child_process";
@@ -31,4 +33,7 @@ deploy("registry", "platform/api/wrangler.jsonc");
 deploy("admin", "platform/admin/wrangler.jsonc");
 deploy("partner", "portals/partner-portal/wrangler.jsonc");
 deploy("seller", "portals/seller-portal/wrangler.jsonc");
+deploy("tco", "services/tco-service/wrangler.jsonc");
+deploy("proposal", "services/proposal-service/wrangler.jsonc");
+deploy("proposal-portal", "portals/proposal-portal/wrangler.jsonc");
 console.log("\n[deploy] all Workers deployed.");

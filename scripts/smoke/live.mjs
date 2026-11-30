@@ -8,7 +8,7 @@ const platform = JSON.parse(readFileSync(`${root}/almanac.config.json`, "utf8"))
 const sub = new URL(platform).hostname.replace(/^almanac-registry\./, "");
 const U = {
   almanac: platform, admin: `https://almanac-admin.${sub}`, quote: `https://sales-quote.${sub}`, agent: `https://sales-agent.${sub}`,
-  partner: `https://partner-portal.${sub}`, seller: `https://seller-portal.${sub}`, tco: `https://sales-tco.${sub}`, proposal: `https://sales-proposal.${sub}`,
+  partner: `https://partner-portal.${sub}`, seller: `https://seller-portal.${sub}`, tco: `https://sales-tco.${sub}`, proposal: `https://sales-proposal.${sub}`, proposalPortal: `https://proposal-portal.${sub}`,
 };
 const builderKey = process.env.ALMANAC_BUILDER_KEY;
 const get = (u, init) => fetch(u, { redirect: "manual", ...init });
@@ -117,6 +117,20 @@ for (const [name, base] of [["quote", U.quote], ["agent", U.agent], ["tco", U.tc
   const pRes = await get(`${U.partner}/bff/a2ui/sales.proposal`, { method: "POST", headers: PARTNER_ORIGIN, body: action("proposal.open", { quoteId: "Q-1042" }, "proposal-Q-1042") });
   const pText = await pRes.text();
   check("proposal page shows customer prices only (no partner price, discount, margin or picker)", pRes.status === 200 && /Your price/.test(pText) && !/margin|discount|partner|compare against/i.test(pText), `${pRes.status} (needs the proposal service set up, docs/SETUP.md 8b)`);
+
+  // The customer proposal portal: Create proposal returns a signed link; the link opens, a bare or altered one doesn't.
+  const created = await (await get(`${U.partner}/bff/a2ui/sales.proposal`, { method: "POST", headers: PARTNER_ORIGIN, body: action("proposal.create", { quoteId: "Q-1042" }) })).json().catch(() => null);
+  const link = created?.outcomes?.[0]?.url ?? "";
+  check("proposal.create returns a signed proposal-portal link", new RegExp(`^${U.proposalPortal.replace(/\./g, "\\.")}/proposals/Q-1042\\?t=\\d+\\.[A-Za-z0-9_-]{43}$`).test(link), link ? "unexpected link shape" : JSON.stringify(created)?.slice(0, 160));
+  if (link) {
+    const page = await get(link);
+    const html = await page.text();
+    const words = html.toLowerCase().replace(/margin(-[a-z]+)?:/g, "");
+    check("the proposal link opens the customer page, customer prices only", page.status === 200 && /Your investment/.test(html) && !/discount|partner|margin|123,480/.test(words), String(page.status));
+    check("the proposal page sends no-referrer and no-store", page.headers.get("referrer-policy") === "no-referrer" && /no-store/.test(page.headers.get("cache-control") ?? ""));
+    check("a proposal link without its token is a 404", (await get(link.split("?")[0])).status === 404);
+    check("a proposal token for another quote is a 404", (await get(link.replace("/Q-1042?", "/Q-1043?"))).status === 404);
+  }
 }
 
 // ---- MCP ----

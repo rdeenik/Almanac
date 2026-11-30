@@ -20,7 +20,8 @@ almanac-admin (Cloudflare Access) ──► same D1 `almanac`
 - **sales-agent** (`services/agent-service`): scripted chat. Calls the quote service over the `QUOTE_SERVICE` binding.
 - **sales-tco** (`services/tco-service`): 5-year TCO comparison for a quote. Reads the quote over `QUOTE_SERVICE` with the caller's token.
 - **sales-proposal** (`services/proposal-service`): customer-facing proposal page. Reads the quote and TCO with its **own** client credentials, which must have the customer persona, so the page only holds list and net prices.
-- **partner-portal / seller-portal** (`portals/*`): React SPA plus a BFF Worker. They use the same app code and differ only in theme, copy, density and credentials.
+- **partner-portal / seller-portal** (`portals/*`): React SPA plus a BFF Worker each, with their own shells (partner: light helix site with a chat drawer; seller: dense keyboard-first Command Center with a docked agent) on the shared `portals/kit` (BFF, context, chat, quote host).
+- **proposal-portal** (`portals/proposal-portal`): the customer's proposal page, server-rendered, at `/proposals/:quoteId?t=<share token>` (HMAC capability link signed by `sales.proposal`, 30 days, `@everpure/auth` `share.ts`). Reads `sales.proposal` with its own customer-persona client.
 - **customer-portal**: built in Phase 10 by a separate agent session, from the skill only. Installs packages from Almanac tarball URLs.
 
 ## Ground rules (non-negotiable)

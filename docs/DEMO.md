@@ -10,6 +10,7 @@ Six moments, about 12 minutes. All data, products and prices are illustrative; t
 | **B** (right half) | https://seller-portal.rdeenik.workers.dev | Command Center, dark "command-center" theme, with the Deal assistant. Behind a Cloudflare Access login |
 | **C** (spare tab) | https://almanac-registry.rdeenik.workers.dev | Almanac public pages |
 | **Terminal** | in the repo folder | only for moment 3 |
+| **E** (moment 5) | opens by itself from **Open proposal ↗** | The customer's proposal page, a new tab |
 | **D** (moment 6) | the customer portal URL from the Phase 10 session | |
 
 1. Open window **B** once and sign in through Cloudflare Access (an email code), so the login screen doesn't appear mid-demo. The login lasts 24 hours.
@@ -70,7 +71,9 @@ The flag set by `deploy:quote` lasts until the next Workers Build of `sales-quot
 
 1. In **B**, on step 3 of Q-1042, click **TCO**. The dialog's parts come from a separate service, `sales.tco`, which the quote service calls with the portal's own token. The seller gets the competitor picker and the comparison table. Change **Compare against** to another vendor: the figures and the table re-compute.
 2. In **A** (partner), click **TCO**: the partner gets the picker and a chart instead, drawn in the partner's theme from the design tokens, costed on the partner price.
-3. In **B**, click **Export → Create proposal**. A notice says the proposal is ready; click **Open proposal**. The proposal page opens in the serif **proposal** theme: the customer's list and net price and the TCO comparison without the competitor picker. Nothing on it shows discount, margin or partner price, because `sales.proposal` reads the quote with its own customer-persona credentials.
+3. In **B**, click **Documents → Create proposal** (or **Export → Create proposal**). The box now says the proposal is ready; click **Open proposal ↗**. The customer's proposal opens in a new tab, on its own portal (`proposal-portal`), in the serif **proposal** theme: a cover for Northwind Logistics, why this platform, the sizing, the 5-year TCO with chart and saving, and **Your investment** with the customer's line items. Nothing on it shows discount, margin or partner price: the page is read with customer-persona credentials only.
+4. Show that it's a capability link: remove `?t=…` from the address and reload, and it's a 404. In **A**, the opportunity now shows **Proposal ready ↗** without a reload.
+5. Optional: print it (Cmd+P). The cover is page one; sections don't split.
 
 ## 6. An agent builds an app from the skill alone
 
@@ -88,6 +91,6 @@ The flag set by `deploy:quote` lasts until the next Workers Build of `sales-quot
 
 ## After the demo
 
-- In **B**, click **Reset demo** to reseed Q-1042.
+- In **B**, click **Reset demo** to reseed Q-1042 (this also forgets its proposal link; the old link keeps opening until it expires, showing the reseeded quote).
 - Make sure power and space is off (step 3 under "Before you start").
 - Quotes created from the chat stay in the demo database. They're harmless, and the reset doesn't remove them.

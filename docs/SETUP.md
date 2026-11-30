@@ -207,6 +207,33 @@ npx wrangler secret put SERVICE_CLIENT_SECRET --config services/proposal-service
 3. **Admin → Apps → `portal.partner` and `portal.seller` → Edit**: add scopes `tco:read`, `proposal:read`, `proposal:write` and audiences `sales.tco`, `sales.proposal`. Save. Portal tokens are cached for up to 15 minutes, so the new access shows within that time.
 4. **Workers Builds** for `sales-tco` and `sales-proposal` as in step 7: build command `npm ci`, deploy command `npx wrangler deploy --config services/<folder>/wrangler.jsonc && npm run register -w services/<folder>`, variables `NODE_VERSION=22`, `ALMANAC_URL`, `ALMANAC_SERVICE_ID` (`sales.tco` / `sales.proposal`), `PUBLIC_URL` and the secret `ALMANAC_REGISTRATION_KEY`.
 
+## 8c. Proposal portal (the customer's proposal page)
+
+The `proposal-portal` Worker serves the customer's proposal at `https://proposal-portal.rdeenik.workers.dev/proposals/<quoteId>?t=<token>`. The link is made by `sales.proposal` when someone clicks **Create proposal**. It needs its own customer-persona app and a secret it shares with `sales.proposal`. Nothing secret is shown by these commands.
+
+1. Deploy it once (it binds `sales-proposal`):
+
+```bash
+npx wrangler deploy --config portals/proposal-portal/wrangler.jsonc
+```
+
+2. Create its app client: persona **customer**, scope `proposal:read`, audience `sales.proposal`. The script writes the client to the `almanac` D1 (hash and prefix only) and pipes the ID and secret into the Worker's `APP_CLIENT_ID` and `APP_CLIENT_SECRET`:
+
+```bash
+npx tsx scripts/provision-app.ts portal.proposal --name "Proposal portal" --persona customer --scopes proposal:read --audiences sales.proposal --worker portals/proposal-portal/wrangler.jsonc
+```
+
+3. Set the link secret on both Workers (generated and piped, never shown). Running it again rotates the secret, and existing links stop working:
+
+```bash
+npx tsx scripts/set-share-secret.ts services/proposal-service/wrangler.jsonc portals/proposal-portal/wrangler.jsonc
+```
+
+4. `sales.proposal` reads the portal's address from `PROPOSAL_PORTAL_URL` in `services/proposal-service/wrangler.jsonc`.
+5. Optional: connect `proposal-portal` to **Workers Builds** as in step 7, with build command `npm ci` and deploy command `npx wrangler deploy --config portals/proposal-portal/wrangler.jsonc` (it isn't a registered service, so no `npm run register`). Until then, deploy it with the command in 1.
+
+`npm run smoke:live` checks the whole path: Create proposal returns a signed link, the link opens the customer page with customer prices only, and a bare link or another quote's token gets 404.
+
 ## 9. Register the services
 
 In the dashboard, open the latest build of `sales-quote` and `sales-agent` and choose **Retry build** (or push any commit). The deploy command deploys and then registers; the build log shows the registration report. Then https://almanac-registry.rdeenik.workers.dev/services lists both, healthy.
