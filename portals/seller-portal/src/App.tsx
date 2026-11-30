@@ -122,7 +122,7 @@ export function App() {
           <ChatPanel onClose={() => setChatOpen(false)} inputRef={chatInput} />
         </aside>
       </div>
-      <footer className="sc-foot"><span><kbd>/</kbd> command</span><span><kbd>j</kbd><kbd>k</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>c</kbd> chat</span><span className="sc-foot__r">Illustrative data · {metaLine()}</span></footer>
+      <footer className="sc-foot"><span><kbd>/</kbd> command</span><span><kbd>j</kbd><kbd>k</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>c</kbd> chat</span><span className="sc-foot__r" title={metaLine()}>Illustrative data</span></footer>
     </div>
   );
 }

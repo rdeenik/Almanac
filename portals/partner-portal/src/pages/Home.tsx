@@ -43,6 +43,28 @@ export function Home({ onAsk }: { onAsk: () => void }) {
         </div>
       </section>
 
+      {/* Where do I continue? Right under the hero, before quick links and sample content. */}
+      <section className="pp-band">
+        <div className="pp-wrap pp-section">
+          <div className="pp-section__head"><h2 className="pp-h2">Continue where you left off</h2><Link className="pp-more" to="/opportunities">All opportunities <Arrow /></Link></div>
+          <div className="pp-cards">
+            {recent.length === 0 ? <p className="pk-muted">No quotes yet. Create one from <Link className="pp-more" to="/opportunities">Opportunities</Link>.</p> : null}
+            {recent.map((o) => (
+              <article key={o.id} className="pp-card pp-card--plain">
+                <div className="pp-card__body">
+                  <span className="pp-tag">{o.stage}</span>
+                  <h3>{o.account}</h3>
+                  <p>{o.name}</p>
+                  <ProposalBadge o={o} />
+                  <div className="pp-opp__quotes pp-opp__quotes--col">{o.quotes.map((q) => <QuoteLine key={q.quoteId} q={q} />)}</div>
+                  <NewQuoteButton o={o} />
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="pp-wrap pp-section" aria-labelledby="quick">
         <h2 id="quick" className="pp-h2">Quick links</h2>
         <ul className="pp-quick">
@@ -66,27 +88,6 @@ export function Home({ onAsk }: { onAsk: () => void }) {
               </div>
             </article>
           ))}
-        </div>
-      </section>
-
-      <section className="pp-band">
-        <div className="pp-wrap pp-section">
-          <div className="pp-section__head"><h2 className="pp-h2">Continue where you left off</h2><Link className="pp-more" to="/opportunities">All opportunities <Arrow /></Link></div>
-          <div className="pp-cards">
-            {recent.length === 0 ? <p className="pk-muted">No quotes yet. Create one from <Link className="pp-more" to="/opportunities">Opportunities</Link>.</p> : null}
-            {recent.map((o) => (
-              <article key={o.id} className="pp-card pp-card--plain">
-                <div className="pp-card__body">
-                  <span className="pp-tag">{o.stage}</span>
-                  <h3>{o.account}</h3>
-                  <p>{o.name}</p>
-                  <ProposalBadge o={o} />
-                  <div className="pp-opp__quotes pp-opp__quotes--col">{o.quotes.map((q) => <QuoteLine key={q.quoteId} q={q} />)}</div>
-                  <NewQuoteButton o={o} />
-                </div>
-              </article>
-            ))}
-          </div>
         </div>
       </section>
 

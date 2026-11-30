@@ -156,3 +156,7 @@ img { max-width: 100%; }
 @media (max-width: 640px) { .pp-drawer { width: 100vw; padding: 0; } .pp-drawer .pk-chat { border-radius: 0; } .pp-page--quote > .pk-quote { padding: var(--k-sm); } }
 .pp-utility__right > * { white-space: nowrap; }
 @media (max-width: 520px) { .pp-locale { display: none; } .pp-utility__in > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .pp-utility__right { gap: var(--k-sm); } }
+/* Phase 6: the first screen answers "where do I continue?", so the hero is shorter and the continue band follows it. */
+.pp-hero__in { padding-top: var(--k-lg); padding-bottom: var(--k-lg); }
+.pp-hero .art { max-height: 320px; width: auto; max-width: 100%; margin-left: auto; }
+.pp-band > .pp-section, .pp-band .pp-section { padding-top: var(--k-lg); }

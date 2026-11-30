@@ -143,7 +143,7 @@ export function App() {
           </div>
           <div className="pp-footer__legal">
             <span>Illustrative pricing and content, demo only.</span>
-            <span className="pp-meta">{metaLine()}</span>
+            <span className="pp-meta" title={metaLine()}>A2UI 1.0</span>
             {toast ? <span className="pp-toast" role="status">{toast}</span> : null}
           </div>
         </div>
