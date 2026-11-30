@@ -1,7 +1,7 @@
 import { CATALOG_IDS, TCO_ACTIONS } from "@purplestar/contracts";
 
-/** 1.0.0: 5-year TCO comparison on sales/v2. 1.1.0: adds POST /elements (picker, chart, view parts for a host surface). */
-export const TCO_VERSION = "1.1.0";
+/** 1.0.0: 5-year TCO comparison on sales/v2. 1.1.0: adds POST /elements (picker, chart, view parts for a host surface). 1.1.1: PurpleStar naming. */
+export const TCO_VERSION = "1.1.1";
 export const EXAMPLE_NAMES = ["tco-seller", "tco-customer", "tco-elements-partner"];
 
 export function manifest(cfg: { serviceId: string; publicUrl: string; tokenIssuer: string }) {

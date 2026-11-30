@@ -82,7 +82,7 @@ describe("tco /a2ui", () => {
   it("serves manifest, health and examples without a token", async () => {
     const t = await setup();
     const m = await (await t.app.request("/.well-known/service-manifest.json")).json();
-    expect(m).toMatchObject({ id: "sales.tco", version: "1.1.0" });
+    expect(m).toMatchObject({ id: "sales.tco", version: "1.1.1" });
     for (const url of m.interfaces.a2ui.surfaces[0].examples) expect((await t.app.request(new URL(url).pathname)).status).toBe(200);
   });
 });
