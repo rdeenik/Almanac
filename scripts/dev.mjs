@@ -23,6 +23,7 @@ export const WORKERS = [
   { name: "sales-proposal", dir: "services/proposal-service", port: 8794, state: "sales-proposal" },
   { name: "partner-portal", dir: "portals/partner-portal", port: 8801, state: "partner-portal" },
   { name: "seller-portal", dir: "portals/seller-portal", port: 8802, state: "seller-portal" },
+  { name: "proposal-portal", dir: "portals/proposal-portal", port: 8804, state: "proposal-portal" },
 ];
 
 function run(cmd, args, cwd) {

@@ -27,6 +27,8 @@ export const LOCAL_CLIENTS = [
   { id: "sales.tco", type: "service", name: "TCO comparison", persona: "seller", scopes: [], audiences: [] },
   // The proposal page shows customer prices: its own client has the customer persona.
   { id: "sales.proposal", type: "service", name: "Digital proposal", persona: "customer", scopes: ["quote:read", "tco:read"], audiences: ["sales.quote", "sales.tco"] },
+  // The customer's proposal page: customer persona, read-only, only the proposal service.
+  { id: "portal.proposal", type: "app", name: "Proposal portal", persona: "customer", scopes: ["proposal:read"], audiences: ["sales.proposal"] },
 ];
 const LOCAL_SERVICES = [
   { id: "sales.quote", name: "Quote builder", owner_team: "CPQ", contact: "cpq-team@example.com", host: "localhost:8791" },
@@ -46,6 +48,7 @@ export async function bootstrapLocal({ root, stateDir }) {
       clients: Object.fromEntries(LOCAL_CLIENTS.map((c) => [c.id, secret("app")])),
       registration: Object.fromEntries(LOCAL_SERVICES.map((x) => [x.id, secret("svc")])),
       builder: secret("bld"),
+      proposalShare: secret("shr"),
     };
     writeFileSync(file, JSON.stringify(s, null, 2), { mode: 0o600 });
     console.log("[bootstrap] generated local signing key and local credentials in .local/ (gitignored)");
@@ -54,6 +57,7 @@ export async function bootstrapLocal({ root, stateDir }) {
   let added = false;
   for (const c of LOCAL_CLIENTS) if (!s.clients[c.id]) { s.clients[c.id] = secret("app"); added = true; }
   for (const x of LOCAL_SERVICES) if (!s.registration[x.id]) { s.registration[x.id] = secret("svc"); added = true; }
+  if (!s.proposalShare) { s.proposalShare = secret("shr"); added = true; }
   if (added) writeFileSync(file, JSON.stringify(s, null, 2), { mode: 0o600 });
 
   // Seed local D1 (idempotent). Hashes only.
@@ -85,7 +89,8 @@ export async function bootstrapLocal({ root, stateDir }) {
     "services/quote-service": svc("sales.quote", 8791),
     "services/agent-service": svc("sales.agent", 8792),
     "services/tco-service": svc("sales.tco", 8793),
-    "services/proposal-service": { ...svc("sales.proposal", 8794), TOKEN_ENDPOINT: `${platform}/oauth/token` },
+    "services/proposal-service": { ...svc("sales.proposal", 8794), TOKEN_ENDPOINT: `${platform}/oauth/token`, PROPOSAL_PORTAL_URL: L(8804), PROPOSAL_SHARE_SECRET: s.proposalShare },
+    "portals/proposal-portal": { ...portal("portal.proposal"), PROPOSAL_SHARE_SECRET: s.proposalShare },
     "portals/partner-portal": portal("portal.partner"),
     "portals/seller-portal": { ...portal("portal.seller"), DEV_ACCESS_EMAIL: "dev@localhost", ALLOWED_EMAILS: "dev@localhost" },
   };

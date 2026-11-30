@@ -10,7 +10,7 @@ import "./kit.css";
 export type { PortalConfig } from "./config.js";
 export { PortalProvider, usePortal, usePortalConfig, useOpportunities, useQuotes } from "./context.js";
 export { QuotePage } from "./pages/QuotePage.js";
-export { ProposalPage } from "./pages/ProposalPage.js";
+export { ProposalRedirect } from "./pages/ProposalRedirect.js";
 export { ChatPanel } from "./chat/ChatPanel.js";
 export { bff, type Opportunity, type QuoteItem, type Session } from "./bff.js";
 export { safeOpenUrl, routeAction } from "./actions.js";

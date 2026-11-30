@@ -102,4 +102,4 @@ npm run db:migrate:remote  # D1 migrations on Cloudflare
 npm run smoke:live       # public URL and security checks against the deployed Workers (docs/SETUP.md)
 ```
 
-Local ports: registry 8787, admin 8788, quote 8791, agent 8792, TCO 8793, proposal 8794, partner 8801, seller 8802, customer 8803.
+Local ports: registry 8787, admin 8788, quote 8791, agent 8792, TCO 8793, proposal 8794, partner 8801, seller 8802, customer 8803, proposal portal 8804.

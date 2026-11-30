@@ -84,3 +84,28 @@ describe("verifyToken", () => {
     expect((await verifyToken(req(token), opts({ fetcher: down }))).ok).toBe(true);
   });
 });
+
+describe("share tokens (capability links)", async () => {
+  const { signShareToken, verifyShareToken, SHARE_TOKEN_TTL_SECONDS } = await import("../src/share.js");
+  const secret = "s".repeat(32) + "-share-secret";
+  const now = 1_800_000_000;
+  it("verifies only the subject, purpose and secret it was signed for, until it expires", async () => {
+    const t = await signShareToken(secret, "proposal", "Q-1042", now);
+    expect(await verifyShareToken(secret, "proposal", "Q-1042", t, now + 10)).toBe(true);
+    expect(await verifyShareToken(secret, "proposal", "Q-1043", t, now + 10)).toBe(false);
+    expect(await verifyShareToken(secret, "quote", "Q-1042", t, now + 10)).toBe(false);
+    expect(await verifyShareToken(secret + "x", "proposal", "Q-1042", t, now + 10)).toBe(false);
+    expect(await verifyShareToken(secret, "proposal", "Q-1042", t, now + SHARE_TOKEN_TTL_SECONDS + 1)).toBe(false);
+  });
+  it("rejects tampering, malformed and missing tokens", async () => {
+    const t = await signShareToken(secret, "proposal", "Q-1042", now);
+    const [exp, sig] = t.split(".");
+    expect(await verifyShareToken(secret, "proposal", "Q-1042", `${Number(exp) + 86400}.${sig}`, now)).toBe(false);
+    expect(await verifyShareToken(secret, "proposal", "Q-1042", `${exp}.${sig.slice(0, -1)}A`, now)).toBe(false);
+    for (const bad of [undefined, null, "", "abc", `${exp}`, `${exp}.`, `x.${sig}`, "1".repeat(300)]) expect(await verifyShareToken(secret, "proposal", "Q-1042", bad as never, now)).toBe(false);
+    expect(await verifyShareToken("", "proposal", "Q-1042", t, now)).toBe(false);
+  });
+  it("needs a secret of at least 32 characters to sign", async () => {
+    await expect(signShareToken("short", "proposal", "Q-1042", now)).rejects.toThrow();
+  });
+});

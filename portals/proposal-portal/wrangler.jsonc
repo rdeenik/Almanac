@@ -1,0 +1,38 @@
+// The customer's proposal page. Server-rendered HTML, no SPA, no chat. Secrets (wrangler secret put, never printed):
+// APP_CLIENT_ID, APP_CLIENT_SECRET (an Almanac app with the CUSTOMER persona, scope proposal:read, audience
+// sales.proposal) and PROPOSAL_SHARE_SECRET (shared with sales.proposal, which signs the links).
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "proposal-portal",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  // The page inlines the proposal theme from @everpure/tokens, which is generated: build it before bundling.
+  "build": {
+    "command": "npm run build:if-missing --workspace=@everpure/tokens"
+  },
+  "rules": [
+    { "type": "Text", "globs": ["**/*.css"], "fallthrough": true }
+  ],
+  "services": [
+    {
+      "binding": "ALMANAC",
+      "service": "almanac-registry"
+    },
+    {
+      "binding": "PROPOSAL_SERVICE",
+      "service": "sales-proposal"
+    }
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "TOKEN_ENDPOINT": "https://almanac-registry.rdeenik.workers.dev/oauth/token",
+    "ENVIRONMENT": "production"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

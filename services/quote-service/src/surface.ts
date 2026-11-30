@@ -141,7 +141,9 @@ function builderStep(c: ViewCtx): C[] {
   const writer = c.canWrite;
   const bar = [
     exit(c), back(c),
-    { id: "export", label: "Export", variant: "secondary", align: "end", menu: [{ label: "Create proposal", action: { event: { name: "proposal.create", context: { quoteId: q.id } } } }] },
+    { id: "export", label: "Export", variant: "secondary", align: "end", menu: [q.proposalUrl
+      ? { label: "Open proposal ↗", action: { event: { name: "portal.openUrl", context: { url: q.proposalUrl } } } }
+      : { label: "Create proposal", action: { event: { name: "proposal.create", context: { quoteId: q.id } } } }] },
     ...(writer ? [
       { id: "save", label: "Save", variant: "secondary", align: "end", action: ev(c, "quote.save") },
       { id: "submit", label: "Submit Quote for Approval", variant: "primary", align: "end", disabled: LOCK, action: ev(c, "quote.submit") },
@@ -161,11 +163,9 @@ function builderStep(c: ViewCtx): C[] {
     { id: "tcoDlg", component: "Dialog", label: "TCO", title: "5-year TCO (illustrative)", children: tcoChildren(c) },
     ...(c.tcoEl ? c.tcoEl.components : [text("tcoMissing", "TCO estimate unavailable right now.")]),
     { id: "docsDlg", component: "Dialog", label: "Documents", title: "Documents", count: path("/view/documentsCount"), children: ["proposalBox"] },
-    // The proposal service may extend this box (Phase 5): it is the shared place for customer documents.
-    col("proposalBox", ["proposalText", "proposalBtn"]),
-    text("proposalText", "A customer-facing proposal with the customer's prices and the TCO comparison."),
-    { id: "proposalBtn", component: "Button", child: "proposalBtnText", variant: "primary", action: { event: { name: "proposal.create", context: { quoteId: q.id } } } },
-    text("proposalBtnText", "Create proposal"),
+    // The proposal box: Create proposal, or once it exists, Open proposal (portal.openUrl). sales.proposal may also
+    // extend it in place after proposal.create (shared-surface contract: ids proposalBox, proposalText, proposalBtn).
+    ...proposalBox(c),
     grid("bForm", "2fr 1.2fr 1.2fr 1.4fr 1.4fr", ["fName", "fExpires", "fBilling", "fOpp", "fAccount"], "md"),
     { id: "fName", component: "Field", label: "Quote Name", value: path("/form/name"), disabled: LOCK, ...(writer ? { action: setConfig("name") } : {}) },
     { id: "fExpires", component: "Field", label: "Expires On", type: "date", value: path("/form/expiresOn"), disabled: LOCK, ...(writer ? { action: setConfig("expiresOn") } : {}) },
@@ -180,6 +180,22 @@ function builderStep(c: ViewCtx): C[] {
     { id: "applHead", component: "ProductHeader", name: path("/view/productName"), tag: path("/view/productTag"), meta: path("/view/applianceMeta") },
     { id: "lineTable", component: "DataTable", rows: path("/view/lineRows"), columns: lineColumns(c.persona) },
     text("disclaimer", path("/view/disclaimer"), "caption"),
+  ];
+}
+
+function proposalBox(c: ViewCtx): C[] {
+  const q = c.q;
+  if (q.proposalUrl)
+    return [
+      col("proposalBox", ["proposalText", "proposalBtn"]),
+      text("proposalText", "The customer proposal is ready: a standalone page with the customer's prices and the TCO comparison. Anyone with the link can open it for 30 days."),
+      { id: "proposalBtn", component: "Button", child: "proposalBtnText", variant: "primary", action: { event: { name: "portal.openUrl", context: { url: q.proposalUrl } } } },
+      text("proposalBtnText", "Open proposal ↗"),
+    ];
+  return [
+    col("proposalBox", c.canWrite ? ["proposalText", "proposalBtn"] : ["proposalText"]),
+    text("proposalText", c.canWrite ? "Create a customer-facing proposal with the customer's prices and the TCO comparison." : "No proposal yet."),
+    ...(c.canWrite ? [{ id: "proposalBtn", component: "Button", child: "proposalBtnText", variant: "primary", action: { event: { name: "proposal.create", context: { quoteId: q.id } } } } as C, text("proposalBtnText", "Create proposal")] : []),
   ];
 }
 

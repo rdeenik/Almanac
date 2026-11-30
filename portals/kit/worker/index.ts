@@ -154,8 +154,8 @@ export function createPortalWorker() {
   });
   // Demo opportunities (illustrative CRM data) with the quotes the quote service holds for each. Statuses and amounts
   // come from the quote service, persona-filtered there; the portal never computes them.
-  type QuoteRow = { id: string; opportunityId: string; status: string; total: number; updatedAt: string; name: string };
-  const toItem = (q: QuoteRow) => ({ quoteId: q.id, opportunityId: q.opportunityId, name: q.name, status: q.status, total: q.total, updatedAt: q.updatedAt, proposalUrl: null as string | null });
+  type QuoteRow = { id: string; opportunityId: string; status: string; total: number; updatedAt: string; name: string; proposalUrl?: string | null };
+  const toItem = (q: QuoteRow) => ({ quoteId: q.id, opportunityId: q.opportunityId, name: q.name, status: q.status, total: q.total, updatedAt: q.updatedAt, proposalUrl: q.proposalUrl ?? null });
   const allQuotes = async (env: PortalEnv): Promise<QuoteRow[] | null> => {
     try {
       const res = await callService(env, "sales.quote", "/quotes", { method: "GET" });

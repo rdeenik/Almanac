@@ -1,4 +1,4 @@
-// Secrets (wrangler secret put): SERVICE_CLIENT_ID, SERVICE_CLIENT_SECRET. The proposal page shows customer prices,
+// Secrets (wrangler secret put): SERVICE_CLIENT_ID, SERVICE_CLIENT_SECRET, PROPOSAL_SHARE_SECRET (shared with proposal-portal). The proposal page shows customer prices,
 // so the service reads quotes and TCO with its own client credentials (persona customer), never the caller's.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
@@ -28,6 +28,7 @@
     "TOKEN_ISSUER": "https://almanac-registry.rdeenik.workers.dev",
     "TOKEN_ENDPOINT": "https://almanac-registry.rdeenik.workers.dev/oauth/token",
     "JWKS_URL": "https://almanac-registry.rdeenik.workers.dev/.well-known/jwks.json",
+    "PROPOSAL_PORTAL_URL": "https://proposal-portal.rdeenik.workers.dev",
     "PLATFORM_URL": "https://almanac-registry.rdeenik.workers.dev",
     "ENVIRONMENT": "production"
   },

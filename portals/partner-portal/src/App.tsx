@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
-import { ChatPanel, ProposalPage, metaLine, usePortal } from "@everpure/portal-kit";
+import { ChatPanel, ProposalRedirect, metaLine, usePortal } from "@everpure/portal-kit";
 import { TesseraLogo } from "./brand.js";
 import { Bell, Chat, Menu, Search, User } from "./icons.js";
 import { Home } from "./pages/Home.js";
@@ -109,7 +109,7 @@ export function App() {
           <Route path="/opportunities/:oppId" element={<OpportunityDetail />} />
           <Route path="/quotes" element={<QuotesPage />} />
           <Route path="/quote/:quoteId" element={<QuoteRoute />} />
-          <Route path="/proposal/:quoteId" element={<div className="pp-wrap pp-page"><ProposalPage /></div>} />
+          <Route path="/proposal/:quoteId" element={<div className="pp-wrap pp-page"><ProposalRedirect /></div>} />
           <Route path="/s/:page" element={<Stub />} />
           <Route path="*" element={<Stub />} />
         </Routes>

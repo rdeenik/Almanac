@@ -24,7 +24,7 @@ export function normalize(q: Partial<Quote> & Pick<Quote, "id" | "opportunityId"
   const step = Math.min(3, Math.max(1, (q.step ?? (legacyStep ? 0 : 1)) + (legacyStep ? 1 : 0)));
   return {
     ...CONFIG_DEFAULTS,
-    options: [], submittedAt: null, createdBy: "unknown", connectivity: "ETH", dcPower: false, scheduleGenerated: false, competitorVendor: "", competitorModel: "",
+    options: [], submittedAt: null, createdBy: "unknown", connectivity: "ETH", dcPower: false, scheduleGenerated: false, competitorVendor: "", competitorModel: "", proposalUrl: "",
     ...q,
     v: 2, step,
     name: q.name ?? quoteNameFor(q.opportunityId),
@@ -63,6 +63,8 @@ export interface Quote {
   /** The TCO dialog's comparison target (since 2.2); empty means the TCO service's default. */
   competitorVendor: string;
   competitorModel: string;
+  /** The customer proposal's capability URL (set by sales.proposal with the caller's token); empty until created. */
+  proposalUrl: string;
   /** Capacity points offered as options (TB). Kept for quote.setOptions; the flow no longer shows them. */
   options: number[];
   /** 1 Catalog, 2 Configure, 3 Quote Builder. */

@@ -11,7 +11,7 @@ import { price, priceForPersona } from "./pricing.js";
 import { seedQuote, quoteNameFor, normalize, expiresFrom, type Quote, type QuoteStore } from "./store.js";
 import { openMessages, stepMessages, dataMessages, tcoMessages, surfaceId, clampStep } from "./surface.js";
 import type { TcoClient } from "./tco-client.js";
-import { breakdownOf, personaTotal, productCards, stats, type ViewCtx } from "./views.js";
+import { breakdownOf, customerView, personaTotal, productCards, stats, type ViewCtx } from "./views.js";
 import { PRODUCTS, productById, productFor, validCapacity, DEFAULT_PRODUCT } from "./products.js";
 import { manifest, EXAMPLE_NAMES, type ServiceConfig } from "./manifest.js";
 import { openapi } from "./openapi.js";
@@ -284,6 +284,17 @@ export function createApp(deps: Deps) {
     if (claims instanceof Response) return claims;
     return c.json(publicQuote(await load(QuoteId.parse(c.req.param("id"))), claims.persona));
   });
+  // sales.proposal records the proposal's capability URL with the CALLER's token, so the caller's own quote:write
+  // decides whether a proposal can be attached. https only (http only for localhost in local dev).
+  const ProposalUrl = z.object({ url: z.string().max(600).url().refine((u) => { const x = new URL(u); return x.protocol === "https:" || (x.protocol === "http:" && ["localhost", "127.0.0.1"].includes(x.hostname)); }, "url must be https") });
+  app.post("/quotes/:id/proposal", async (c) => {
+    const claims = await auth(c, "quote:write");
+    if (claims instanceof Response) return claims;
+    const q = await load(QuoteId.parse(c.req.param("id")));
+    q.proposalUrl = ProposalUrl.parse(await c.req.json()).url;
+    await save(q);
+    return c.json(publicQuote(q, claims.persona));
+  });
   const Preview = z.object({ points: z.array(z.object({ capacityTb: z.number().int().positive().max(100_000), termMonths: Term })).min(1).max(12) });
   app.post("/price-preview", async (c) => {
     const claims = await auth(c, "quote:read");
@@ -328,5 +339,8 @@ export function publicQuote(q: Quote, persona: Persona) {
     id: q.id, opportunityId: q.opportunityId, name: q.name, productId: q.productId, product: { title: product.title, tag: product.tag, rackUnits: product.rackUnits },
     capacityTb: q.capacityTb, termMonths: q.termMonths, workload: q.workload, options: q.options, status: q.status, step: q.step, updatedAt: q.updatedAt,
     subscriptionLevel: q.subscriptionLevel, billingFrequency: q.billingFrequency, expiresOn: q.expiresOn, total, price: p,
+    competitorVendor: q.competitorVendor, competitorModel: q.competitorModel, proposalUrl: q.proposalUrl || null,
+    // Customers (the proposal) get their own line items; other personas use the A2UI surface.
+    ...(persona === "customer" ? { customer: customerView(q) } : {}),
   };
 }

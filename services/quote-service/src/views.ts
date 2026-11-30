@@ -178,8 +178,22 @@ export function viewModel(c: ViewCtx) {
       { label: "Workload", value: fieldLabel("workload", q.workload) }, { label: "Billing Frequency", value: q.billingFrequency }, { label: "Bundle QTY", value: "1" }, { label: "Total", value: usd2(total) },
     ],
     scheduleText: q.scheduleGenerated ? schedule(q.billingFrequency, q.termMonths, total).label : "No schedule yet. Generate one for the billing frequency.",
-    documentsCount: 0,
+    documentsCount: q.proposalUrl ? 1 : 0,
     disclaimer: PRICING_DISCLAIMER,
+  };
+}
+
+/** What a customer pays, for the customer persona only (REST): lines, total and the facts the proposal shows. */
+export function customerView(q: Quote) {
+  const b = breakdownOf(q);
+  const c = customerLines(b);
+  return {
+    lines: [{ id: "g-1", kind: "group", sku: b.lines[0].sku }, ...c.lines.map((l) => ({ id: l.id, kind: l.kind, sku: l.sku, qty: l.qty, termMonths: l.termMonths ?? null, unitPrice: l.unitPrice, lineTotal: l.lineTotal }))],
+    total: c.total,
+    facts: [
+      { label: "Capacity", value: `${num(q.capacityTb)} TB` }, { label: "Term", value: `${q.termMonths} months` },
+      { label: "Subscription", value: q.subscriptionLevel }, { label: "Billing", value: q.billingFrequency },
+    ],
   };
 }
 

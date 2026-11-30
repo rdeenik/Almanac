@@ -31,7 +31,7 @@ export function renderTcoChartSvg(t: Tco, competitor: string, theme: ChartThemeI
   const v = CHART_THEMES[theme];
   const barH = px(v["chart-bar-height"], 44), spacing = px(v["chart-bar-spacing"], 34), sw = px(v["chart-swatch-size"], 12), swH = px(v["chart-swatch-height"], 12);
   const W = 880, left = 210, right = 120, top = 36;
-  const y1 = top, y2 = top + barH + spacing, legendY = y2 + barH + 44, H = legendY + 24;
+  const y1 = top, y2 = top + barH + spacing, legendY = y2 + barH + 44, H = legendY + 46;
   const max = Math.max(t.ours, t.theirs, 1);
   const scale = (W - left - right) / max;
   const series = (i: number, comp: boolean) => v[`chart-${comp ? "competitor-" : ""}series-${i + 1}` as keyof typeof v];
@@ -64,7 +64,7 @@ export function renderTcoChartSvg(t: Tco, competitor: string, theme: ChartThemeI
       : `<text class="lbl" x="${left - 16}" y="${y + barH / 2 + 5}" text-anchor="end">${esc(label)}</text>`;
     return `${text}<clipPath id="clip-${key}"><rect x="${left}" y="${y}" width="${barW.toFixed(1)}" height="${barH}" rx="${px(v["chart-bar-radius"], 8)}"/></clipPath><g clip-path="url(#clip-${key})">${segs}</g><text class="tot tot-${key}" x="${(left + barW + 12).toFixed(1)}" y="${y + barH / 2 + 6}">${usd(total)}</text>`;
   };
-  const legend = t.rows.map((r, i) => `<g transform="translate(${20 + i * 170},${legendY})"><rect fill="${series(i, false)}" width="${sw}" height="${swH}" y="${-swH / 2 - 4}" rx="2"/><rect fill="${series(i, true)}" width="${sw}" height="${swH}" x="${sw + 3}" y="${-swH / 2 - 4}" rx="2"/><text class="leg" x="${2 * sw + 10}">${esc(r.item)}</text></g>`).join("");
+  const legend = t.rows.map((r, i) => `<g transform="translate(${20 + (i % 3) * 280},${legendY + Math.floor(i / 3) * 24})"><rect fill="${series(i, false)}" width="${sw}" height="${swH}" y="${-swH / 2 - 4}" rx="2"/><rect fill="${series(i, true)}" width="${sw}" height="${swH}" x="${sw + 3}" y="${-swH / 2 - 4}" rx="2"/><text class="leg" x="${2 * sw + 10}">${esc(r.item)}</text></g>`).join("");
   const desc = `Five-year total cost of ownership. Tessera ${usd(t.ours)}, ${competitor} ${usd(t.theirs)}. Estimated saving ${usd(t.saving)}. Illustrative comparison.`;
   return `<svg xmlns="http://www.w3.org/2000/svg" class="tc" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(desc)}"><style>${style}</style><rect width="${W}" height="${H}" rx="${px(v["chart-radius"], 12)}" fill="${v["chart-surface"]}"/><line stroke="${v["chart-grid"]}" x1="${left}" y1="${y1 - 14}" x2="${left}" y2="${y2 + barH + 14}"/><line stroke="${v["chart-grid"]}" x1="20" y1="${legendY - 26}" x2="${W - 20}" y2="${legendY - 26}"/>${bar("ours", "Tessera", y1)}${bar("theirs", competitor, y2)}${legend}</svg>`;
 }

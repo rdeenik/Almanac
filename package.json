@@ -18,7 +18,8 @@
     "services/proposal-service",
     "portals/kit",
     "portals/partner-portal",
-    "portals/seller-portal"
+    "portals/seller-portal",
+    "portals/proposal-portal"
   ],
   "scripts": {
     "dev": "node scripts/dev.mjs",

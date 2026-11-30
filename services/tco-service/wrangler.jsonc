@@ -4,7 +4,7 @@
   "main": "src/index.ts",
   // The TCO chart imports @everpure/tokens/chart-themes, which is generated: build the tokens before bundling.
   "build": {
-    "command": "npm run build --workspace=@everpure/tokens"
+    "command": "npm run build:if-missing --workspace=@everpure/tokens"
   },
   "compatibility_date": "2026-11-01",
   "compatibility_flags": [

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
-import { ChatPanel, ProposalPage, QuotePage, metaLine, useOpportunities, usePortal } from "@everpure/portal-kit";
+import { ChatPanel, ProposalRedirect, QuotePage, metaLine, useOpportunities, usePortal } from "@everpure/portal-kit";
 import { TesseraMark } from "./brand.js";
 import { Home } from "./pages/Home.js";
 import { OppDetail, Pipeline, Quotes } from "./pages/Pipeline.js";
@@ -113,7 +113,7 @@ export function App() {
             <Route path="/quote/:quoteId" element={<div className="sc-pad sc-pad--quote"><QuotePage backTo="/quotes" backLabel="← Quotes" /></div>} />
             <Route path="/s/accounts" element={<Stub name="Accounts" />} />
             <Route path="/s/forecast" element={<Stub name="Forecast" />} />
-            <Route path="/proposal/:quoteId" element={<div className="sc-pad"><ProposalPage /></div>} />
+            <Route path="/proposal/:quoteId" element={<div className="sc-pad"><ProposalRedirect /></div>} />
             <Route path="/s/:page" element={<Stub name="Demo" />} />
             <Route path="*" element={<Stub name="Not found" />} />
           </Routes>

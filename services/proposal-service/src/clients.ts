@@ -4,7 +4,12 @@ export interface CustomerQuote {
   product: { title: string; tag: string; rackUnits: number };
   /** Customer view only: list and net. */
   price: { listMonthly?: number; listTotal?: number; netMonthly?: number; netTotal?: number };
+  subscriptionLevel?: string; billingFrequency?: string; competitorVendor?: string; competitorModel?: string;
+  /** The customer's own view from sales.quote (customer persona only): line items, total and facts. */
+  customer?: { lines: { id: string; kind: string; sku: string; qty?: number; termMonths?: number | null; unitPrice?: number; lineTotal?: number }[]; total: number; facts: { label: string; value: string }[] };
 }
+/** The TCO parts as sales.tco's POST /elements returns them. */
+export interface TcoParts { roots: Record<string, string>; components: unknown[]; dataModel: Record<string, Record<string, unknown>> }
 export interface Upstreams {
   /** Read the quote with the caller's token: proves the caller may see it. */
   checkAccess(callerToken: string, quoteId: string): Promise<void>;
@@ -12,6 +17,10 @@ export interface Upstreams {
   customerQuote(quoteId: string): Promise<CustomerQuote>;
   /** The TCO surface as a customer sees it (no competitor picker). */
   customerTco(quoteId: string): Promise<{ messages: unknown[] }>;
+  /** The TCO chart and table for the page, costed on the customer's total, with the service's own token. */
+  customerTcoParts(q: CustomerQuote): Promise<TcoParts>;
+  /** Record the proposal URL on the quote with the CALLER's token (needs the caller's quote:write). */
+  setProposalUrl(callerToken: string, quoteId: string, url: string): Promise<void>;
 }
 
 export class UpstreamError extends Error {
@@ -56,5 +65,14 @@ export function bindingUpstreams(env: BindingEnv): Upstreams {
     async checkAccess(token, id) { await call(env.QUOTE_SERVICE, "sales.quote", `/quotes/${encodeURIComponent(id)}`, token); },
     async customerQuote(id) { return (await call(env.QUOTE_SERVICE, "sales.quote", `/quotes/${encodeURIComponent(id)}`, await own())) as unknown as CustomerQuote; },
     async customerTco(id) { return (await call(env.TCO_SERVICE, "sales.tco", "/a2ui", await own(), action("tco.open", { quoteId: id }))) as { messages: unknown[] }; },
+    async customerTcoParts(q) { return (await call(env.TCO_SERVICE, "sales.tco", "/elements", await own(), tcoBody(q))) as unknown as TcoParts; },
+    async setProposalUrl(token, id, url) { await call(env.QUOTE_SERVICE, "sales.quote", `/quotes/${encodeURIComponent(id)}/proposal`, token, { url }); },
   };
 }
+
+/** What the page asks sales.tco for: chart and table, proposal theme, costed on the customer total. */
+export const tcoBody = (q: CustomerQuote) => ({
+  prefix: "tco", quoteId: q.id, parts: ["chart", "view"], actionName: "proposal.open", locked: true, theme: "proposal",
+  capacityTb: q.capacityTb, termMonths: q.termMonths, ownTotal: q.customer?.total ?? q.price.netTotal ?? 0,
+  ...(q.competitorVendor ? { vendor: q.competitorVendor, model: q.competitorModel } : {}),
+});

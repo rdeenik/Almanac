@@ -1,0 +1,13 @@
+{
+  "name": "@everpure/proposal-portal",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@everpure/auth": "*",
+    "@everpure/tokens": "*"
+  }
+}

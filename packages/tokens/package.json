@@ -25,6 +25,7 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsx build.ts",
+    "build:if-missing": "node scripts/build-if-missing.mjs",
     "check": "node scripts/check-contrast.mjs"
   },
   "license": "UNLICENSED",

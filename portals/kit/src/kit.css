@@ -82,9 +82,4 @@ body { margin: 0; }
 .pk-chat__form button { height: var(--k-control-h); padding: 0 var(--k-md); background: var(--k-accent-strong); color: var(--k-on-accent); border: 0; border-radius: var(--k-r-button); font: inherit; font-weight: 600; cursor: pointer; }
 .pk-chat__form button:hover { background: var(--k-accent-hover); }
 .pk-chat__form button:disabled { opacity: 0.5; cursor: default; }
-
-/* In-portal proposal page (until the standalone proposal portal) */
-.pk-proposal { max-width: 1000px; display: flex; flex-direction: column; gap: var(--k-md); }
-.pk-proposal__sheet { border-radius: var(--k-r-card); overflow: hidden; box-shadow: var(--k-shadow-pop); }
-.pk-proposal__sheet > .ep-surface { padding: var(--k-xl); }
-.pk-proposal__sheet > .ep-surface + .ep-surface { padding-top: 0; }
+.pk-link-btn { background: none; border: 0; padding: 0; color: var(--k-accent-strong); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }

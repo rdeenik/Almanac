@@ -18,7 +18,7 @@ interface PortalCtx {
   newQuote(opportunityId: string): Promise<void>;
   /** Asks the proposal service to create the proposal for a quote. */
   createProposal(quoteId: string): Promise<void>;
-  /** Opens a proposal: an http(s) link in a new tab, or the in-portal page. */
+  /** Opens a proposal link (the proposal portal) in a new tab. */
   openProposal(quoteId: string, url: string | null): void;
   /** What portal.* actions mean in this portal. */
   onPortalAction(name: string, context: Record<string, unknown>): void;
@@ -53,8 +53,8 @@ export function PortalProvider({ config, children }: { config: PortalConfig; chi
   const reload = useCallback(() => setReloadKey((k) => k + 1), []);
   const openProposal = useCallback((quoteId: string, url: string | null) => {
     if (url && safeOpenUrl(url)) return;
-    navRef.current(`/proposal/${encodeURIComponent(quoteId)}`);
-  }, []);
+    say(`There's no proposal for ${quoteId} yet.`);
+  }, [say]);
   const onPortalAction = useCallback((name: string, ctx: Record<string, unknown>) => {
     if (name === "portal.openQuote") navRef.current(`/quote/${encodeURIComponent(String(ctx.quoteId))}${ctx.step ? `?step=${Number(ctx.step)}` : ""}`);
     else if (name === "portal.openOpportunities") navRef.current(config.routes.opportunities);
@@ -77,7 +77,7 @@ export function PortalProvider({ config, children }: { config: PortalConfig; chi
       try {
         await bff.a2ui("sales.proposal", { version: "1.0", action: { name: "proposal.create", surfaceId: `quote-${quoteId}`, sourceComponentId: "portal", timestamp: new Date().toISOString(), context: { quoteId } } });
         reload();
-        say(`Proposal created for ${quoteId}`);
+        say(`Proposal ready for ${quoteId}. Use Open proposal ↗ to view it.`);
       } catch (e) { say((e as Error).message); }
     },
   };

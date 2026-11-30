@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { createRenderer } from "@everpure/a2ui-react";
 import { usePortal } from "../context.js";
 import { bff } from "../bff.js";
-import { routeAction } from "../actions.js";
+import { routeAction, safeOpenUrl } from "../actions.js";
 
 const action = (name: string, surfaceId: string, context: Record<string, unknown>) =>
   ({ version: "1.0", action: { name, surfaceId, sourceComponentId: "portal", timestamp: new Date().toISOString(), context } });
@@ -38,7 +38,10 @@ export function QuotePage({ backTo, backLabel }: { backTo?: string; backLabel?: 
         // The demo approves automatically after 2 seconds: reload the quote a little later to show it.
         setTimeout(() => reloadRef.current(), 2500);
       }
-      if (o.type === "proposal.created") { setNotice(<>Proposal ready for {String(o.quoteId)}. <Link to={`/proposal/${encodeURIComponent(String(o.quoteId))}`}>Open proposal</Link></>); reload(); }
+      if (o.type === "proposal.created") {
+        const url = String(o.url ?? "");
+        setNotice(<>Proposal ready for {String(o.quoteId)}. {url ? <button type="button" className="pk-link-btn" onClick={() => { if (!safeOpenUrl(url)) setError("That link can't be opened."); }}>Open proposal ↗</button> : null}</>);
+      }
     },
     onError: (e) => console.warn("A2UI renderer reported a problem", e),
     // eslint-disable-next-line react-hooks/exhaustive-deps
