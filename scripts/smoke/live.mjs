@@ -85,7 +85,7 @@ const BAD = [/sales-quote\./, /sales-agent\./, /sales-tco\./, /sales-proposal\./
 
 // ---- section 2: cross-site writes, seller login, size limits ----
 const capacityOf = async () => {
-  const r = await (await get(`${U.partner}/bff/a2ui/sales.quote`, { method: "POST", headers: PARTNER_ORIGIN, body: action("quote.open", { quoteId: "Q-1042", step: 0 }) })).json().catch(() => null);
+  const r = await (await get(`${U.partner}/bff/a2ui/sales.quote`, { method: "POST", headers: PARTNER_ORIGIN, body: action("quote.open", { quoteId: "Q-1042", step: 1 }) })).json().catch(() => null);
   const c = r?.messages?.find((m) => m.updateDataModel)?.updateDataModel?.value?.form?.capacity;
   return c === undefined ? undefined : String(Array.isArray(c) ? c[0] : c);
 };
