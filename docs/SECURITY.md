@@ -7,7 +7,7 @@ Real protection with no interactive login anywhere except the admin pages. Agent
 | Principal | Credential | Prefix | Issued by | Used for |
 |---|---|---|---|---|
 | Admin (a person) | Cloudflare Access login and an allowlisted email | none | Cloudflare | Admin pages and admin API only |
-| Builder (a person and their agents) | Builder key | `bld_` | Admin pages | Almanac write tools: sandbox apps, app registration |
+| Builder (a person and their agents) | Builder sign-in (Cloudflare Access email, then an OAuth access token for their MCP client), or a builder key for agents without a browser | `bld_` (key only) | Admin pages (builder record, key) | The Almanac MCP server (every tool), sandbox apps, app registration |
 | App (portal or other consumer) | Client ID and client secret | `app_` | Admin pages, or self-service sandbox with a builder key | Exchanged for access tokens to call services |
 | Service | Registration key, plus its own client ID and secret | `svc_` and `app_` | Admin pages, when the service is created | Registering versions; calling other services |
 
@@ -35,7 +35,8 @@ Almanac is the prototype's token issuer (OAuth 2.0 client credentials).
 | Portal BFF | Service | Client credentials → token, cached until 60 s before expiry (single flight). Service binding in the account. Only `authorization` and `content-type` are forwarded; nothing the browser sends (cookies, persona headers) reaches the service. Actions are only forwarded to the service that owns them |
 | Agent service | Quote service | Service binding. The agent forwards the caller's token, which already lists `sales.quote` in its audience, so the quote service sees the original app and persona. A production build uses token exchange (on-behalf-of) instead |
 | Service | Almanac | Registration with the `svc_` key, which only registers its own service. Token verification uses cached JWKS (refresh every 10 minutes or on an unknown `kid`; cached keys are kept if Almanac is down) |
-| Builder's agent | Almanac MCP and REST | Read tools need nothing. Write tools need `Authorization: Bearer bld_…`; an invalid key gets 401, not a silent downgrade |
+| Builder's agent | Almanac MCP | **Every call needs a signed-in builder.** No credential gets `401` with `WWW-Authenticate: Bearer resource_metadata=…` (RFC 9728), which MCP clients follow to Almanac's sign-in: dynamic client registration, authorization code with PKCE (S256), `/oauth/authorize` behind a Cloudflare Access application (email code) whose email must belong to an active builder, a consent page (client name, redirect host, a warning for local apps; no framing, single-use form handle), then an access token (1 hour) and refresh token (30 days), stored hashed in KV (`@cloudflare/workers-oauth-provider` 1.2.4). Agents without a browser send `Authorization: Bearer bld_…` instead; an invalid key gets 401. The builder is checked on every call, so suspending a builder ends their sessions at once |
+| Builder's agent | Almanac REST | Discovery reads are public (below). Writes need the builder key |
 | Admin | Admin pages | Cloudflare Access on the workers.dev URL (preview URLs off), plus in code: the `Cf-Access-Jwt-Assertion` JWT (team JWKS, issuer, audience) and the `ADMIN_EMAILS` allowlist. State-changing requests must come from the admin's own origin (CSRF) |
 | Customer (anyone with the link) | Proposal portal | A capability URL: `/proposals/<quoteId>?t=<exp>.<sig>`, where `sig` is HMAC-SHA256 over `proposal:<quoteId>:<exp>` with `PROPOSAL_SHARE_SECRET`, a 32-byte secret held only by `sales.proposal` (signs) and `proposal-portal` (verifies). Valid 30 days, compared in constant time. A missing, expired, altered or other quote's token gets the same 404, checked before anything is read. The page is sent with `Referrer-Policy: no-referrer`, `Cache-Control: private, no-store`, `X-Robots-Tag: noindex` and a CSP of `default-src 'none'` (inline styles and `data:` images only). Rotating the secret (`scripts/set-share-secret.ts`) revokes every link |
 | Proposal portal | `sales.proposal` | Service binding with the portal's **own** app client: persona `customer`, scope `proposal:read`, audience `sales.proposal` only. The portal refuses a token with any other persona. `GET /proposals/:id/data` answers only customer-persona callers, and `sales.proposal` reads the quote and TCO with its own customer credentials, so no partner price, discount or margin can reach the page |
@@ -50,7 +51,7 @@ Permissions are enforced in the service: fields a persona may not see (discount,
 
 ## What is public, and why
 
-So any Claude instance can discover and learn the platform, these need no credential (all data is illustrative): catalogs, packages, skills, design tokens, service docs and the service list, and the MCP read tools. Before any real data, reads go behind SSO.
+So installs and discovery work, these need no credential (all data is illustrative): catalogs, packages, skills, design tokens, service docs and the service list, over the public pages and REST. The MCP server is not public: every MCP call needs a signed-in builder or a builder key. Before any real data, the public reads go behind SSO too.
 
 The local dev bypass for the admin works only when `ENVIRONMENT=development`, `DEV_ADMIN_EMAIL` is set **and** the host is localhost. A unit test proves it is off in the deployed configuration.
 

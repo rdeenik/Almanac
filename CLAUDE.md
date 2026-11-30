@@ -39,11 +39,11 @@ almanac-admin (Cloudflare Access) ──► same D1 `almanac`
 
 ## Security model (summary, full version in `docs/SECURITY.md`)
 
-- Principals: admin (Cloudflare Access), builder (`bld_` key), app (`app_` client secret), service (`svc_` registration key plus its own client credentials).
+- Principals: admin (Cloudflare Access), builder (MCP sign-in through Cloudflare Access + OAuth, or a `bld_` key), app (`app_` client secret), service (`svc_` registration key plus its own client credentials).
 - Secrets are 32 random bytes, base64url, with a prefix, and shown once. Only the SHA-256 hash and the first 8 characters are stored. Rotation keeps the old secret valid until the new one is first used (max 24h); a credential's first use revokes older ones of the same subject and type.
 - `POST /oauth/token`: client credentials, HTTP Basic, ES256 JWT, 15 min. Claims: `iss sub aud scope persona iat exp jti` plus `kid`. **The persona is fixed per client.**
 - Services verify signature, `iss`, `exp`, their ID in `aud` and the scope. 401 if missing or invalid, 403 for scope or persona. **No CORS headers.**
-- Public, no credential: catalogs, packages, skills, tokens, service docs, MCP read tools. Write tools need a builder key.
+- Public, no credential: catalogs, packages, skills, tokens, service docs (pages and REST). **The MCP server is never anonymous**: every call needs a signed-in builder (OAuth) or a builder key.
 
 ## Key implementation decisions
 
@@ -60,7 +60,7 @@ almanac-admin (Cloudflare Access) ──► same D1 `almanac`
 - **Catalog documents always carry the canonical catalog ID** (from `almanac.config.json`), whatever host serves them. Links (tarballs, skills, schema `$id`) use the serving host (`PLATFORM_URL` env).
 - **Validation** uses the frozen catalog JSON (the contract), not renderer code: each component is checked with `@cfworker/json-schema` against `ComponentCommon` + `catalog#/components/<Type>` with `unevaluatedProperties: false` (catches styling props). A2UI `common_types.json` is vendored in `packages/catalogs/schemas/`.
 - **Registration** does not store rejected versions (so a fixed manifest can reuse the version). Identical re-registration returns the stored report (200); changed content for an existing version is 409.
-- **MCP** (`platform/api/src/mcp.ts`): a valid builder key registers `create_sandbox_app`, `delete_sandbox_app` and `register_app`; an invalid key gets 401 (no silent downgrade). `corsOptions: false`. Tool arguments and results are never logged. Skills are resources `skill://<name>`.
+- **MCP** (`platform/api/src/mcp.ts`, `oauth.ts`): an OAuth 2.1 protected resource (`@cloudflare/workers-oauth-provider` 1.2.4, grants in KV `OAUTH_KV`). No token → 401 with `resource_metadata`; clients register at `/oauth/register` and sign in at `/oauth/authorize` (Cloudflare Access app, email must be an active builder; consent page), tokens from the shared `/oauth/token` (client credentials still go to Almanac's ES256 issuer). A `bld_` key works as the bearer instead (`resolveExternalToken`). The builder is re-checked on every call (suspend = sessions end). Every tool for a signed-in builder. `corsOptions: false`. Tool arguments and results are never logged. Skills are resources `skill://<name>`.
 - **Sandbox apps**: persona customer, only `*:read` scopes of services with `allowSandboxClients` that serve customers, 14-day secret, max 10 per builder, `created_by = builder:<id>`. App dependencies: the app's own token (Almanac verifies its own JWT, no audience) or the creating builder's key.
 - **Quote navigation** (`quote.nextStep/prevStep`) needs only `quote:read`. Callers without `quote:write` get a read-only surface (no edit actions, no Submit) and their step changes are not saved.
 - **scaffold_app** returns a standalone React + Vite app and a dependency-free BFF Worker (`global_fetch_strictly_public` plus same-account service bindings derived from `*.workers.dev` hosts). Verified: it installs from the tarball URLs, typechecks, builds, and opens Q-1042 through the BFF with sandbox credentials.

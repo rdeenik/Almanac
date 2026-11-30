@@ -81,15 +81,15 @@ export function Home() {
           <div className="card-body min-w-0 lg:col-span-2">
             <p className="eyebrow">Agent-ready</p>
             <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Plug Almanac into your coding agent</h2>
-            <p className="mt-3 text-slate-600">One MCP server for discovery, version resolution, validation and sandbox credentials. Reads are open; write tools need a builder key from your admin.</p>
+            <p className="mt-3 text-slate-600">One MCP server for discovery, version resolution, validation and sandbox credentials. Every connection signs in as an Almanac builder: your MCP client opens a browser sign-in. Agents without a browser can use a builder key instead.</p>
           </div>
           <div className="min-w-0 bg-slate-950 p-6 lg:col-span-3">
-            <pre className="codeblock p-0! shadow-none"><span className="text-slate-500"># Claude Code</span>{"\n"}claude mcp add --transport http almanac {origin}/mcp \{"\n"}  --header <span className="text-emerald-300">"Authorization: Bearer $ALMANAC_BUILDER_KEY"</span></pre>
+            <pre className="codeblock p-0! shadow-none"><span className="text-slate-500"># Claude Code: then /mcp, Authenticate</span>{"\n"}claude mcp add --transport http almanac {origin}/mcp{"\n\n"}<span className="text-slate-500"># No browser: a builder key instead</span>{"\n"}claude mcp add --transport http almanac {origin}/mcp \{"\n"}  --header <span className="text-emerald-300">"Authorization: Bearer $ALMANAC_BUILDER_KEY"</span></pre>
           </div>
         </div>
       </section>
 
-      <p className="text-center text-sm text-slate-400">Prototype: all data is illustrative. Reads are public for now; they go behind SSO before any real data.</p>
+      <p className="text-center text-sm text-slate-400">Prototype: all data is illustrative. The MCP server needs a builder sign-in; the catalog, package and service pages are public for now and go behind SSO before any real data.</p>
     </div>
   );
 }

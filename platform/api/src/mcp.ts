@@ -1,13 +1,13 @@
-// MCP server at /mcp (Streamable HTTP, stateless). Read tools need nothing. With a valid builder key
-// (Authorization: Bearer bld_...) the write tools are registered too. Tool arguments and results are never logged.
+// MCP server at /mcp (Streamable HTTP, stateless). Every call needs a signed-in builder: an OAuth access token from
+// the builder sign-in (oauth.ts) or, for agents without a browser, the builder key (Authorization: Bearer bld_...).
+// Tool arguments and results are never logged.
 import { createMcpHandler, getMcpAuthContext } from "agents/mcp/server";
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { parseBearer } from "@purplestar/auth";
 import { THEME_NAMES } from "@purplestar/contracts";
 import { tokens as TOKENS, TOKENS_VERSION } from "@purplestar/tokens";
 import {
-  verifyBuilder, createSandboxApp, deleteSandboxApp, setAppDependencies, mayManageApp, listServices, resolve, scaffoldApp, checkApp,
+  createSandboxApp, deleteSandboxApp, setAppDependencies, mayManageApp, listServices, resolve, scaffoldApp, checkApp,
   loadDeclaredCatalogs, validatePayload, parseCatalogRef, capabilitiesOf, assetsFileSource, substitute, RegistryError, type Manifest,
 } from "@almanac/core";
 import type { Env } from "./env.js";
@@ -234,14 +234,16 @@ function buildServer(env: Env, ctx: ExecutionContext): McpServer {
   return server;
 }
 
-export async function handleMcp(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const secret = parseBearer(req.headers.get("authorization"));
-  let builderId: string | null = null;
-  if (secret) {
-    // A wrong key is an error, not a silent downgrade to read-only.
-    const b = await verifyBuilder(depsFor(env).registry, secret);
-    if (!b) return Response.json({ error: "invalid_token", message: "The builder key is invalid, expired or revoked. Connect without a key for read tools." }, { status: 401, headers: { "www-authenticate": 'Bearer realm="almanac", error="invalid_token"' } });
-    builderId = b.builderId;
+/**
+ * Every call is authenticated before it gets here (OAuth sign-in or builder key, see oauth.ts). The builder is checked
+ * again on each call, so suspending a builder ends their MCP sessions at once, whatever tokens they still hold.
+ */
+export async function handleMcp(req: Request, env: Env, ctx: ExecutionContext, props: { builderId?: string } | undefined): Promise<Response> {
+  const builderId = props?.builderId ?? null;
+  const b = builderId ? await depsFor(env).registry.getBuilder(builderId) : null;
+  if (!b || b.status !== "active") {
+    const meta = `${base(env)}/.well-known/oauth-protected-resource/mcp`;
+    return Response.json({ error: "invalid_token", message: "This builder is suspended or no longer exists. Ask an Almanac admin." }, { status: 401, headers: { "www-authenticate": `Bearer realm="almanac", error="invalid_token", resource_metadata="${meta}"` } });
   }
   const handler = createMcpHandler(() => buildServer(env, ctx), { route: "/mcp", corsOptions: false, authContext: { props: { builderId } } });
   return handler(req, env, ctx);

@@ -110,6 +110,17 @@ npx wrangler secret put ALLOWED_EMAILS --config portals/seller-portal/wrangler.j
 
 `ACCESS_TEAM_DOMAIN` is the same team domain as the admin's. `ALLOWED_EMAILS` is a comma-separated list. Until all three are set, the seller portal's `/bff/*` answers 403 (it fails closed). Open https://seller-portal.rdeenik.workers.dev, sign in, and the portal works as before.
 
+## 6c. Builder sign-in for the MCP server (Cloudflare Access)
+
+Every MCP call needs a signed-in builder. The sign-in page, `https://almanac-registry.rdeenik.workers.dev/oauth/authorize`, sits behind its own Access application; Almanac then checks that the email belongs to an active builder.
+
+1. Cloudflare dashboard → **Zero Trust → Access → Applications → Add an application → Self-hosted**. Name "Almanac builder sign-in", domain `almanac-registry.rdeenik.workers.dev`, path `oauth/authorize`. Identity: **One-time PIN**.
+2. Policy: **Allow**, include the builders' emails (or "Emails ending in" your domain). Almanac still refuses any email that isn't an active builder.
+3. Copy the application's **AUD tag** into `ACCESS_AUD_MCP` in `platform/api/wrangler.jsonc` (it's public, not a secret) and deploy the registry. Until then the sign-in page refuses everyone and only builder keys work.
+4. Builders connect with `claude mcp add --transport http almanac https://almanac-registry.rdeenik.workers.dev/mcp`, then `/mcp` → Authenticate. To end someone's access, suspend the builder in the admin.
+
+The grants live in the `OAUTH_KV` namespace (`wrangler kv namespace create OAUTH_KV`, ID in `platform/api/wrangler.jsonc`).
+
 ## 7. Connect each Worker to Workers Builds
 
 For each Worker: Dashboard → **Workers & Pages** → the Worker → **Settings** → **Build** → **Connect** → GitHub → `rdeenik/Almanac`, branch `main`. Use these settings (the root directory is the repo root for every Worker, because they share npm workspaces):

@@ -22,6 +22,13 @@
       "migrations_dir": "../migrations"
     }
   ],
+  // MCP builder sign-in: grants and tokens (hashed) of @cloudflare/workers-oauth-provider.
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "559aeef2dfc14449a2fb4ec932a45b80"
+    }
+  ],
   "services": [
     {
       "binding": "SALES_QUOTE",
@@ -69,6 +76,10 @@
   "vars": {
     "PLATFORM_URL": "https://almanac-registry.rdeenik.workers.dev",
     "ENVIRONMENT": "production",
+    // Cloudflare Access in front of /oauth/authorize (builder sign-in). Both values are public; the sign-in page refuses
+    // everyone while the AUD is still a placeholder.
+    "ACCESS_TEAM_DOMAIN": "https://sweet-wind-bc3f.cloudflareaccess.com",
+    "ACCESS_AUD_MCP": "<set to the builder sign-in Access application's AUD tag>",
     "SERVICE_BINDINGS": "sales-quote.rdeenik.workers.dev=SALES_QUOTE,sales-agent.rdeenik.workers.dev=SALES_AGENT,sales-tco.rdeenik.workers.dev=SALES_TCO,sales-proposal.rdeenik.workers.dev=SALES_PROPOSAL"
   },
   "observability": {

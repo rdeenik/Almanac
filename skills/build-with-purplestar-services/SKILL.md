@@ -24,9 +24,10 @@ You use Almanac while you build. At runtime your app calls services directly, wi
 
 ## Setup
 
-1. Connect the MCP server at `{{PLATFORM_URL}}/mcp` (Streamable HTTP). If the environment variable `ALMANAC_BUILDER_KEY` is set, send it as `Authorization: Bearer` on the connection. Without it you get the read tools only, which is enough to discover, resolve and validate.
-2. If MCP isn't available, use the REST endpoints at the end of this file. They return the same data.
-3. To create app credentials, you need a **builder key**. If `ALMANAC_BUILDER_KEY` isn't set, stop at that step and ask the user to request a builder key from an Almanac admin and store it as that environment variable. Never ask them to paste it into chat.
+1. Connect the MCP server at `{{PLATFORM_URL}}/mcp` (Streamable HTTP). **Every MCP call needs a signed-in Almanac builder.** Two ways:
+   - **Sign in (preferred).** Add the server without a header. Your MCP client gets a `401` that points to Almanac's sign-in and opens it in the user's browser (in Claude Code: `/mcp`, then Authenticate). The user signs in with their builder email through Cloudflare Access and clicks Allow. You never see a secret.
+   - **Builder key (agents without a browser).** If the environment variable `ALMANAC_BUILDER_KEY` is set, send it as `Authorization: Bearer` on the connection instead.
+2. If neither works, stop and ask the user to sign in, or to get builder access from an Almanac admin. Never ask them to paste a key into chat. The REST endpoints at the end of this file are a read-only fallback for discovery (catalogs, packages and services are public); writes need the builder key there.
 
 ## Workflow
 

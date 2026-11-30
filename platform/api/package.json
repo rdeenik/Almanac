@@ -8,16 +8,17 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "hono": "^4.13.0",
-    "agents": "^0.34.1",
-    "@modelcontextprotocol/server": "2.4.0",
-    "zod": "^4.2.0",
+    "@almanac/core": "*",
     "@cfworker/json-schema": "^4.1.6",
-    "jose": "^6.2.0",
-    "@purplestar/contracts": "*",
+    "@cloudflare/workers-oauth-provider": "1.2.4",
+    "@modelcontextprotocol/server": "2.4.0",
     "@purplestar/auth": "*",
     "@purplestar/catalogs": "*",
-    "@almanac/core": "*",
-    "@purplestar/tokens": "*"
+    "@purplestar/contracts": "*",
+    "@purplestar/tokens": "*",
+    "agents": "^0.34.1",
+    "hono": "^4.13.0",
+    "jose": "^6.2.0",
+    "zod": "^4.2.0"
   }
 }

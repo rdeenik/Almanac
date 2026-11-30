@@ -90,9 +90,8 @@ Services **verify every request**: signature against Almanac's JWKS, `iss`, `exp
 
 So that any Claude instance can discover and learn the platform, these stay **open with no credential**, because all data is illustrative:
 - Catalogs, packages, skills, design tokens, public service docs and the service list.
-- MCP read tools: `search_services`, `get_service`, `get_catalog`, `list_components`, `get_design_tokens`, `resolve`, `validate_payload`, `validate_app`.
 
-Claude Code and the Claude API can send the builder key as a bearer header on the MCP connection. claude.ai custom connectors connect without static headers, so they get the read tools only. If claude.ai write access is needed later, add an OAuth flow with `@cloudflare/workers-oauth-provider` (listed in section 13, not now).
+The MCP server is **not** public: every MCP call needs a signed-in builder. MCP clients that support OAuth (Claude Code, claude.ai connectors and others) follow the `401` to Almanac's sign-in (Cloudflare Access email, then consent) and get an access token; agents without a browser send the builder key as a bearer header instead.
 
 ### Abuse protection
 
@@ -367,7 +366,7 @@ Also:
 
 ### MCP (`/mcp`, Streamable HTTP, stateless via `createMcpHandler`)
 
-The Worker authenticates the request first. With no credential, only read tools are registered. With a valid builder key, write tools are registered too, through `authContext`.
+`/mcp` is an OAuth 2.1 protected resource (`@cloudflare/workers-oauth-provider` 1.2.4 wraps the registry Worker). Without a token it answers `401` with `resource_metadata` pointing to `/.well-known/oauth-protected-resource/mcp`. Endpoints: `/oauth/register` (dynamic client registration), `/oauth/authorize` (sign-in and consent; behind a Cloudflare Access application, and the Access email must belong to an active builder), `/oauth/token` (shared: `client_credentials` for apps goes to Almanac's own ES256 issuer, `authorization_code` and `refresh_token` to the provider). `/.well-known/oauth-authorization-server` lists both. Scope `almanac:build`; access tokens last 1 hour, refresh tokens 30 days; grants live hashed in the `OAUTH_KV` namespace. A `bld_` key is accepted as the bearer token instead (`resolveExternalToken`). The grant (or key) carries the builder ID into `authContext`; the handler checks the builder is still active on every call, so suspending a builder ends their sessions at once. Every tool is available to a signed-in builder.
 
 | Tool | Needs | Input | Output |
 |---|---|---|---|

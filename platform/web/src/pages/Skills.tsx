@@ -12,10 +12,12 @@ export function Skills() {
       </PageHeader>
 
       <div className="card mb-8 overflow-hidden">
-        <div className="card-head"><h2 className="card-title">Connect the MCP server</h2><span className="badge badge-ok"><span className="dot" />read tools are public</span></div>
+        <div className="card-head"><h2 className="card-title">Connect the MCP server</h2><span className="badge badge-warn">builder sign-in required</span></div>
         <div className="p-5">
-          <pre className="codeblock">claude mcp add --transport http almanac {location.origin}/mcp \{"\n"}  --header <span className="text-emerald-300">"Authorization: Bearer $ALMANAC_BUILDER_KEY"</span></pre>
-          <p className="mt-3 text-sm text-slate-500">Write tools (sandbox apps, app registration) need a builder key in <Code>ALMANAC_BUILDER_KEY</Code>. Ask an Almanac admin for one, and never paste it into chat.</p>
+          <pre className="codeblock">claude mcp add --transport http almanac {location.origin}/mcp</pre>
+          <p className="mt-3 text-sm text-slate-500">Then run <Code>/mcp</Code> and choose Authenticate: your browser opens Almanac's sign-in, where you sign in with your builder email and allow the connection. Access lasts an hour and renews for up to 30 days. Agents without a browser can send a builder key instead, from <Code>ALMANAC_BUILDER_KEY</Code>:</p>
+          <pre className="codeblock mt-3">claude mcp add --transport http almanac {location.origin}/mcp \{"\n"}  --header <span className="text-emerald-300">"Authorization: Bearer $ALMANAC_BUILDER_KEY"</span></pre>
+          <p className="mt-3 text-sm text-slate-500">No builder access yet? Ask an Almanac admin. Never paste a key into chat.</p>
         </div>
       </div>
 

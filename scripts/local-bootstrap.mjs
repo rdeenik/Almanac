@@ -84,7 +84,7 @@ export async function bootstrapLocal({ root, stateDir }) {
   const svc = (id, port) => ({ ...common, PUBLIC_URL: L(port), TOKEN_ISSUER: platform, JWKS_URL: `${platform}/.well-known/jwks.json`, SERVICE_CLIENT_ID: id, SERVICE_CLIENT_SECRET: s.clients[id] });
   const portal = (id) => ({ ...common, TOKEN_ENDPOINT: `${platform}/oauth/token`, APP_CLIENT_ID: id, APP_CLIENT_SECRET: s.clients[id] });
   const vars = {
-    "platform/api": { ...common, ALMANAC_SIGNING_KEY: JSON.stringify(s.signingKey), SERVICE_BINDINGS: "localhost:8791=SALES_QUOTE,localhost:8792=SALES_AGENT,localhost:8793=SALES_TCO,localhost:8794=SALES_PROPOSAL" },
+    "platform/api": { ...common, DEV_BUILDER_EMAIL: "dev@localhost", ALMANAC_SIGNING_KEY: JSON.stringify(s.signingKey), SERVICE_BINDINGS: "localhost:8791=SALES_QUOTE,localhost:8792=SALES_AGENT,localhost:8793=SALES_TCO,localhost:8794=SALES_PROPOSAL" },
     "platform/admin": { ...common, DEV_ADMIN_EMAIL: "dev@localhost", ADMIN_EMAILS: "dev@localhost" },
     "services/quote-service": svc("sales.quote", 8791),
     "services/agent-service": svc("sales.agent", 8792),

@@ -139,13 +139,20 @@ const mcp = async (key) => {
   await c.connect(new StreamableHTTPClientTransport(new URL(`${U.almanac}/mcp`), key ? { requestInit: { headers: { authorization: `Bearer ${key}` } } } : {}));
   return c;
 };
-const anon = await mcp();
-const tools = (await anon.listTools()).tools.map((t) => t.name);
-check("MCP without a builder key exposes only read tools", tools.length === 9 && !tools.includes("create_sandbox_app"), tools.join(","));
-await anon.close();
+// Every MCP call needs a signed-in builder (OAuth) or a builder key: an anonymous one gets 401 and the sign-in pointer.
+const anonMcp = await get(`${U.almanac}/mcp`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) });
+const challenge = anonMcp.headers.get("www-authenticate") ?? "";
+check("MCP without sign-in is refused, pointing to the sign-in", anonMcp.status === 401 && /resource_metadata="[^"]+\/\.well-known\/oauth-protected-resource\/mcp"/.test(challenge), `${anonMcp.status} ${challenge.slice(0, 120)}`);
+const prm = await (await get(`${U.almanac}/.well-known/oauth-protected-resource/mcp`)).json().catch(() => null);
+check("MCP protected-resource metadata names Almanac as the authorization server", prm?.resource === `${U.almanac}/mcp` && prm?.authorization_servers?.includes(U.almanac), JSON.stringify(prm)?.slice(0, 160));
+const asm = await (await get(`${U.almanac}/.well-known/oauth-authorization-server`)).json().catch(() => ({}));
+check("authorization server offers sign-in (code + PKCE) and app client credentials", ["authorization_code", "refresh_token", "client_credentials"].every((g) => asm.grant_types_supported?.includes(g)) && asm.code_challenge_methods_supported?.includes("S256") && asm.authorization_endpoint === `${U.almanac}/oauth/authorize`, JSON.stringify(asm.grant_types_supported));
+const signIn = await get(`${U.almanac}/oauth/authorize?response_type=code&client_id=nobody`, { redirect: "manual" });
+check("the sign-in page needs Cloudflare Access", (signIn.status === 302 && /cloudflareaccess\.com/.test(signIn.headers.get("location") ?? "")) || signIn.status === 400 || signIn.status === 403, `${signIn.status} ${signIn.headers.get("location")?.slice(0, 80) ?? ""}`);
+check("an invalid builder key is refused", (await get(`${U.almanac}/mcp`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: `Bearer bld_${"A".repeat(43)}` }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) })).status === 401);
 if (builderKey) {
   const b = await mcp(builderKey);
-  check("MCP with the builder key adds write tools", (await b.listTools()).tools.some((t) => t.name === "create_sandbox_app"));
+  check("MCP with the builder key has every tool", (await b.listTools()).tools.some((t) => t.name === "create_sandbox_app"));
   const sb = JSON.parse((await b.callTool({ name: "create_sandbox_app", arguments: { appName: `live check ${Date.now()}`, services: ["sales.quote"] } })).content[0].text);
   const tok = async (extra) => (await get(`${U.almanac}/oauth/token`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", authorization: "Basic " + Buffer.from(`${sb.clientId}:${sb.clientSecret}`).toString("base64") }, body: new URLSearchParams({ grant_type: "client_credentials", ...extra }) }));
   check("sandbox app can't get the seller persona", (await tok({ persona: "seller" })).status >= 400);
@@ -159,7 +166,7 @@ if (builderKey) {
   check("…and the deleted app can't get tokens", (await tok({})).status >= 400);
   await b.close();
 } else {
-  console.log("SKIP  MCP write tools and sandbox checks (set ALMANAC_BUILDER_KEY to run them)");
+  console.log("SKIP  MCP tool and sandbox checks with a builder key (set ALMANAC_BUILDER_KEY to run them)");
 }
 
 // ---- admin ----

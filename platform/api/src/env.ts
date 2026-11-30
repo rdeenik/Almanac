@@ -16,5 +16,12 @@ export interface Env {
   ALMANAC_SIGNING_KEY: string;
   /** Optional previous public JWK, still published during key rotation. */
   ALMANAC_SIGNING_KEY_PREVIOUS?: string;
+  /** MCP builder sign-in: OAuth grants and tokens (hashed) of @cloudflare/workers-oauth-provider. */
+  OAUTH_KV: KVNamespace;
+  /** Cloudflare Access in front of /mcp/authorize: team domain and that application's AUD tag (both public values). */
+  ACCESS_TEAM_DOMAIN?: string;
+  ACCESS_AUD_MCP?: string;
+  /** Local dev only (ENVIRONMENT=development on localhost): the builder email the sign-in page assumes. */
+  DEV_BUILDER_EMAIL?: string;
 }
 export interface RateLimit { limit(o: { key: string }): Promise<{ success: boolean }> }
