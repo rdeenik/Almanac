@@ -7,7 +7,7 @@ import { parseBearer } from "@everpure/auth";
 import { THEME_NAMES } from "@everpure/contracts";
 import { tokens as TOKENS, TOKENS_VERSION } from "@everpure/tokens";
 import {
-  verifyBuilder, createSandboxApp, setAppDependencies, mayManageApp, listServices, resolve, scaffoldApp, checkApp,
+  verifyBuilder, createSandboxApp, deleteSandboxApp, setAppDependencies, mayManageApp, listServices, resolve, scaffoldApp, checkApp,
   loadDeclaredCatalogs, validatePayload, parseCatalogRef, capabilitiesOf, assetsFileSource, substitute, RegistryError, type Manifest,
 } from "@almanac/core";
 import type { Env } from "./env.js";
@@ -199,6 +199,15 @@ function buildServer(env: Env, ctx: ExecutionContext): McpServer {
           warning: "This is the only time the secret is shown. Do not print it, log it or commit it.",
         });
       } catch (e) { return e instanceof RegistryError ? fail(e.message) : fail("Could not create the sandbox app."); }
+    });
+
+    server.registerTool("delete_sandbox_app", {
+      title: "Delete a sandbox app",
+      description: "Delete a sandbox app you created: its secret is revoked at once and it no longer counts toward your limit of sandbox apps. Use it for throwaway apps and test runs.",
+      inputSchema: z.object({ appId: z.string().min(1).max(80) }),
+    }, async ({ appId }) => {
+      try { return ok(await deleteSandboxApp(d.registry, builderId, appId)); }
+      catch (e) { return e instanceof RegistryError ? fail(e.message) : fail("Could not delete the sandbox app."); }
     });
 
     server.registerTool("register_app", {

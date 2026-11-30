@@ -182,6 +182,19 @@ describe("sandbox apps and app checks", () => {
     expect(client?.created_by).toBe("builder:ana");
   });
 
+  it("lets a builder delete only their own sandbox apps; the secret stops working at once", async () => {
+    await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
+    await reg.createBuilder({ id: "ana", name: "Ana", email: "ana@example.com" }, "admin");
+    await reg.createBuilder({ id: "bo", name: "Bo", email: "bo@example.com" }, "admin");
+    const { createSandboxApp, deleteSandboxApp } = await import("../src/index.js");
+    const app = await createSandboxApp(reg, store, "ana", { name: "Throwaway", services: ["sales.quote"] });
+    await expect(deleteSandboxApp(reg, "bo", app.clientId)).rejects.toThrow(/No sandbox app/);
+    await expect(deleteSandboxApp(reg, "ana", "portal.partner")).rejects.toThrow(/No sandbox app/);
+    expect(await deleteSandboxApp(reg, "ana", app.clientId)).toEqual({ deleted: app.clientId });
+    expect(await reg.getClient(app.clientId)).toBeFalsy();
+    expect(await reg.verifyCredential(app.clientSecret, ["app"])).toBeNull();
+  });
+
   it("flags the usual app mistakes", async () => {
     await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
     const { checkApp } = await import("../src/index.js");

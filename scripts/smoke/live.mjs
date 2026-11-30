@@ -139,6 +139,10 @@ if (builderKey) {
   const t = await (await tok({})).json();
   const other = await get(`${U.agent}/a2ui`, { method: "POST", headers: { authorization: `Bearer ${t.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ text: "help" }) });
   check("a token for another audience is rejected", other.status === 401 || other.status === 403, String(other.status));
+  // Clean up: every run deletes the sandbox app it created, and its secret stops working at once.
+  const del = JSON.parse((await b.callTool({ name: "delete_sandbox_app", arguments: { appId: sb.clientId } })).content[0].text);
+  check("the live check deletes its sandbox app", del.deleted === sb.clientId);
+  check("…and the deleted app can't get tokens", (await tok({})).status >= 400);
   await b.close();
 } else {
   console.log("SKIP  MCP write tools and sandbox checks (set ALMANAC_BUILDER_KEY to run them)");

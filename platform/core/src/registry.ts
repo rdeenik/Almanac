@@ -120,6 +120,15 @@ export class Registry {
     return this.issueCredential(type, subjectId, actor);
   }
 
+  /** Remove a client: its credentials are revoked (rows kept for the audit trail), its dependencies and the client row go. */
+  async deleteClient(id: string, actor: string) {
+    const c = await this.getClient(id);
+    if (!c) throw new RegistryError(404, `Client ${id} not found`);
+    await this.sql.run("UPDATE credentials SET revoked_at = ? WHERE subject_id = ? AND revoked_at IS NULL", nowIso(this.clock()), id);
+    await this.sql.run("DELETE FROM app_dependencies WHERE app_id = ?", id);
+    await this.sql.run("DELETE FROM clients WHERE id = ?", id);
+    await this.audit(actor, "client.delete", id, { type: c.type, sandbox: c.sandbox });
+  }
   async revokeCredential(id: string, actor: string) {
     const c = await this.sql.first<Credential>("SELECT * FROM credentials WHERE id = ?", id);
     if (!c) throw new RegistryError(404, "Credential not found");

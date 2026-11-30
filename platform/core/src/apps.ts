@@ -37,7 +37,7 @@ export async function createSandboxApp(registry: Registry, store: ServiceStore, 
   if (!services.length) throw new RegistryError(400, "List the services the app uses, for example [\"sales.quote\"]");
 
   const mine = (await registry.listClients()).filter((c) => c.sandbox && c.created_by === builderActor(builderId) && c.status === "active");
-  if (mine.length >= MAX_SANDBOX_APPS_PER_BUILDER) throw new RegistryError(429, `You have ${mine.length} sandbox apps, the limit is ${MAX_SANDBOX_APPS_PER_BUILDER}. Ask an admin to remove old ones.`);
+  if (mine.length >= MAX_SANDBOX_APPS_PER_BUILDER) throw new RegistryError(429, `You have ${mine.length} sandbox apps, the limit is ${MAX_SANDBOX_APPS_PER_BUILDER}. Delete old ones with delete_sandbox_app, or ask an admin.`);
 
   const scopes: string[] = [], audiences: string[] = [], skipped: SandboxApp["skipped"] = [];
   for (const id of services) {
@@ -59,6 +59,14 @@ export async function createSandboxApp(registry: Registry, store: ServiceStore, 
   await registry.createClient({ id: clientId, type: "app", name, persona: "customer", scopes, audiences, sandbox: true, created_by: actor }, actor);
   const { secret, credential } = await registry.issueCredential("app", clientId, actor, SANDBOX_TTL_DAYS);
   return { clientId, clientSecret: secret, persona: "customer", scopes, audiences, expiresAt: credential.expires_at, sandbox: true, skipped };
+}
+
+/** A builder deletes one of their own sandbox apps (MCP delete_sandbox_app, DELETE /api/v1/sandbox-apps/:id). */
+export async function deleteSandboxApp(registry: Registry, builderId: string, clientId: string) {
+  const c = await registry.getClient(clientId);
+  if (!c || !c.sandbox || c.created_by !== builderActor(builderId)) throw new RegistryError(404, `No sandbox app ${clientId} created with your builder key`);
+  await registry.deleteClient(clientId, builderActor(builderId));
+  return { deleted: clientId };
 }
 
 export interface DependencyInput { services: { id: string; range?: string }[]; renderer?: string; tokens?: string; theme?: string }

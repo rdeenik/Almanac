@@ -174,7 +174,7 @@ ${table(["App", "Persona", "Scopes", "Audiences", "Created by", "Status", ""], c
 <td><div class="flex flex-wrap gap-1">${a.audiences.map((s) => html`<code class="code text-xs">${s}</code>`)}</div></td>
 <td class="text-xs text-slate-500">${a.created_by}</td>
 <td>${statusPill(a.status)}</td>
-<td>${actions(postButton(`/clients/${a.id}/rotate`, "Rotate secret"), html`<a class="btn btn-sm" href="/apps/${a.id}">${a.sandbox ? "Promote" : "Edit"}</a>`)}</td></tr>`), "No apps yet.")}
+<td>${actions(postButton(`/clients/${a.id}/rotate`, "Rotate secret"), html`<a class="btn btn-sm" href="/apps/${a.id}">${a.sandbox ? "Promote" : "Edit"}</a>`, a.sandbox ? postButton(`/apps/${a.id}/delete`, "Delete", "btn-danger") : "")}</td></tr>`), "No apps yet.")}
 ${formCard("Create an app", "/apps", "Create app and client secret", html`
 ${field("App ID", html`<input class="input" type="text" name="id" placeholder="portal.partner" required pattern="[a-z][a-z0-9]*\\.[a-z][a-z0-9-]*">`)}
 ${field("Name", html`<input class="input" type="text" name="name">`)}
@@ -220,6 +220,15 @@ app.post("/apps/:id", async (c) => {
     persona: persona as never, scopes: f.all("scopes").filter((s) => SCOPES.includes(s as never)), audiences: f.all("audiences"),
     sandbox: f.get("sandbox") === "1", status: f.get("status") === "suspended" ? "suspended" : "active",
   }, c.get("email"));
+  return c.redirect("/apps", 303);
+});
+
+// Only sandbox apps can be deleted here; production apps are suspended instead (Edit).
+app.post("/apps/:id/delete", async (c) => {
+  const r = reg(c);
+  const a = await r.getClient(c.req.param("id"));
+  if (!a || a.type !== "app" || !a.sandbox) throw new RegistryError(404, "Only sandbox apps can be deleted. Suspend other apps instead.");
+  await r.deleteClient(a.id, c.get("email"));
   return c.redirect("/apps", 303);
 });
 

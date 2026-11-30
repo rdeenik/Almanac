@@ -4,7 +4,7 @@ import { parseBearer } from "@everpure/auth";
 import {
   Registry, ServiceStore, d1Sql, assetsFileSource, substitute, createSafeFetch, parseBindingMap,
   evaluateManifest, registerVersion, resolve, validateApp, listServices, capabilitiesOf, loadDeclaredCatalogs, validatePayload, parseCatalogRef,
-  verifyBuilder, createSandboxApp, setAppDependencies, mayManageApp, RegistryError,
+  verifyBuilder, createSandboxApp, deleteSandboxApp, setAppDependencies, mayManageApp, RegistryError,
   type RegistrationDeps, type Manifest,
 } from "@almanac/core";
 import { verifyOwnToken } from "./keys.js";
@@ -232,6 +232,13 @@ rest.post("/sandbox-apps", writeLimit, async (c) => {
     // The secret appears in this response once. It is never logged.
     return c.json({ ...app, tokenEndpoint: `${base(c.env)}/oauth/token`, store: ["npx wrangler secret put APP_CLIENT_ID", "npx wrangler secret put APP_CLIENT_SECRET"] }, 201, { "cache-control": "no-store" });
   } catch (e) { return registryError(c, e); }
+});
+
+rest.delete("/sandbox-apps/:id", writeLimit, async (c) => {
+  const d = depsFor(c.env);
+  const builder = await verifyBuilder(d.registry, parseBearer(c.req.header("authorization")));
+  if (!builder) return unauthorized(c, "A builder key (Authorization: Bearer bld_...)");
+  try { return c.json(await deleteSandboxApp(d.registry, builder.builderId, c.req.param("id"))); } catch (e) { return registryError(c, e); }
 });
 
 rest.put("/apps/:id/dependencies", writeLimit, async (c) => {
