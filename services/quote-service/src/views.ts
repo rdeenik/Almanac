@@ -86,7 +86,7 @@ export function stats(q: Quote, persona: Persona, b = breakdownOf(q)) {
 }
 
 // ---- Catalog cards: a "from" price per persona, at the low end of each product's sweet spot ----
-function productCards(persona: Persona, termMonths: number) {
+export function productCards(persona: Persona, termMonths: number) {
   return PRODUCTS.map((p: Product) => {
     const b = breakdown({ capacityTb: p.lo, termMonths, rateFactor: p.rateFactor });
     const monthly = (persona === "customer" ? customerLines(b).total : b.totals.net) / termMonths;

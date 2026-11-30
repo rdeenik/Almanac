@@ -173,3 +173,61 @@ export function fieldComponent(f: FieldDef, o: BuildOpts): Record<string, unknow
 export const installRows = () => INSTALL_SERVICES.map((s) => ({ id: s.id, cells: { description: s.description, qty: s.qty } }));
 
 export const PRICING_DISCLAIMER = "Illustrative pricing for a fictitious vendor (Tessera). Not an offer. Taxes, shipping and local terms are not included.";
+
+// ---- the chat wizard's configuration (/cfg): the same shape as the quote flow's /form ----
+
+/** Defaults by form key, as the components bind them (pickers hold string arrays). */
+export const CFG_DEFAULTS: Record<string, unknown> = Object.fromEntries(FIELDS.map((f) => [f.key, toFormValue(f, f.default)]));
+
+/**
+ * Validate a configuration draft and fill every missing field from the defaults. Unknown keys are dropped; a value
+ * that is present must be allowed. Returns the form-shaped cfg, or the first problems found.
+ */
+export function completeCfg(input: unknown): { ok: true; cfg: Record<string, unknown> } | { ok: false; errors: string[] } {
+  const raw = input && typeof input === "object" && !Array.isArray(input) ? (input as Record<string, unknown>) : {};
+  const cfg: Record<string, unknown> = { ...CFG_DEFAULTS };
+  const errors: string[] = [];
+  for (const f of FIELDS) {
+    const v = raw[f.key];
+    if (v === undefined || v === null || (Array.isArray(v) && v.length === 0 && f.kind !== "multi")) continue;
+    if (f.kind === "multi") {
+      const xs = Array.isArray(v) ? v.map(String) : [];
+      if (!xs.every((x) => f.options!.some((o) => o.value === x))) errors.push(`${f.label}: not an allowed value`);
+      else cfg[f.key] = xs;
+      continue;
+    }
+    const parsed = parseFieldValue(f, v);
+    if (parsed === undefined) errors.push(`${f.label}: not an allowed value`);
+    else cfg[f.key] = toFormValue(f, parsed);
+  }
+  for (const k of ["opportunityId", "productId"] as const) {
+    const v = Array.isArray(raw[k]) ? (raw[k] as unknown[])[0] : raw[k];
+    if (typeof v === "string" && v !== "") {
+      if (!/^[a-z0-9-]{3,40}$/i.test(v)) errors.push(`${k}: not a valid id`);
+      else cfg[k] = v;
+    }
+  }
+  return errors.length ? { ok: false, errors } : { ok: true, cfg };
+}
+
+/** A completed cfg as quote fields (the shape POST /quotes takes). Filters are dropped. */
+export function cfgToQuoteFields(cfg: Record<string, unknown>): Record<string, string | number | boolean> {
+  const out: Record<string, string | number | boolean> = {};
+  for (const f of FIELDS) {
+    if (!f.quoteKey) continue;
+    const v = parseFieldValue(f, cfg[f.key]);
+    if (v !== undefined) out[f.quoteKey] = v;
+  }
+  if (typeof cfg.productId === "string" && cfg.productId) out.productId = cfg.productId;
+  return out;
+}
+
+/** A short "Label: value" recap of a cfg, for chat messages and the summary. */
+export function cfgRecap(cfg: Record<string, unknown>, keys: readonly string[]): { label: string; value: string }[] {
+  return keys.map((k) => {
+    const f = fieldByKey(k);
+    const v = parseFieldValue(f, cfg[k]);
+    const value = f.kind === "slider" ? `${Number(v ?? cfg[k]).toLocaleString("en-US")} ${f.slider!.unit}` : f.kind === "checkbox" ? (v ? f.checkboxLabel ?? "Yes" : "No") : fieldLabel(k, v);
+    return { label: f.label.replace(" (months)", ""), value };
+  });
+}

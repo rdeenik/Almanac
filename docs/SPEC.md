@@ -267,13 +267,11 @@ Breadcrumbs are Opportunities / `<opp id> · <opp name>` / quote name; Exit and 
 
 Same `POST /a2ui` endpoint (token with `agent:chat`), also accepting chat text (or `POST /chat`, whichever fits A2UI transport guidance best). Same public manifest, health and examples endpoints.
 
-- **Default mode `scripted`, $0.** Regex and keyword intent parsing.
-  - Sizing request: extracts capacity in TB, workload and term (years or months). Replies with one sentence plus an inline surface with an `OptionTable` of three nearby capacity points (for example 200, 350, 500) and two buttons, "Create quote" (`agent.createQuote`) and "Compare terms".
-  - "Compare terms": the same table at 12, 36 and 60 months.
-  - Anything else: a short help message listing what it can do.
-- **On `agent.createQuote`:** calls `POST /quotes` through the `QUOTE_SERVICE` binding, forwarding the caller's token, then returns a confirmation plus a button wired to `portal.openQuote { quoteId, step: 2 }`.
-- Prices come from the quote service's price preview, so both producers show identical numbers.
-- **Optional mode `llm`:** behind `AGENT_MODE=llm` and an API key secret. Output restricted to the sales components plus basic text and buttons, validated with zod before sending. Off by default.
+- **A guided quote wizard in the chat (since 2.1).** Steps: opportunity, catalog, product, subscription, services, summary, then create. Every step is a new chat message (a new surface) built from the **same field definitions** as the quote flow (`@everpure/contracts` `quoting.ts`), bound to one `/cfg` object with the quote flow's `/form` shape. Every step button sends `agent.goto { to, cfg }` with the whole `/cfg`; fields have no per-field actions in chat. "Use defaults and review" jumps to the summary. `completeCfg` validates and completes the configuration on every step.
+- **Default mode `scripted`, $0.** Regex and keyword parsing only **prefills** `/cfg` (capacity onto the 25 TB slider, workload, term, connectivity, DC power). The opportunity is always asked unless the text names one ("for Contoso" or "006-4MT9"). "Compare terms for 500 TB" returns the term `OptionTable` with **Quote this**, which starts the wizard with that capacity and term. Anything else gets a short help message.
+- **Prices come from the quote service**, persona-filtered, with the caller's token over the `QUOTE_SERVICE` binding: `POST /preview` (summary stats and catalog cards for an unsaved configuration) and `POST /price-preview` (term rows). The agent has no pricing rules.
+- **On `agent.createQuote { cfg }`:** calls `POST /quotes` with the full configuration, reports `quote.created` (the portals refresh their lists) and answers "Created Q-xxxx for <account> ..." with **Open quote** (`portal.openQuote { quoteId, step: 3 }`). Surfaces from 2.0 (flat `capacityTb`, `termMonths`) still work.
+- **Optional mode `llm`:** behind `AGENT_MODE=llm` and an API key secret. The model only extracts the same intent (validated with zod), which is mapped onto the prefill; rendering stays deterministic. Off by default.
 
 ## 10. Portals
 

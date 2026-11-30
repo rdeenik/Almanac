@@ -69,6 +69,7 @@ body { margin: 0; }
 .pk-chat__head { display: flex; justify-content: space-between; align-items: center; gap: var(--k-sm); padding: var(--k-sm) var(--k-md); border-bottom: 1px solid var(--k-border); }
 .pk-chat__title { margin: 0; font-family: var(--k-mono); font-size: var(--k-fs-small); text-transform: uppercase; letter-spacing: 0.08em; }
 .pk-chat__log { flex: 1; overflow: auto; padding: var(--k-md); display: flex; flex-direction: column; gap: var(--k-md); }
+.pk-chat__log > * { flex-shrink: 0; }
 .pk-chat__empty { display: flex; flex-direction: column; gap: var(--k-sm); }
 .pk-bubble { padding: var(--k-sm) var(--k-md); border-radius: var(--k-r); max-width: 100%; }
 .pk-bubble--user { align-self: flex-end; background: var(--k-accent-strong); color: var(--k-on-accent); }

@@ -4,7 +4,7 @@
 // Uses the Messages API over fetch (no SDK dependency in this Worker); switch to @anthropic-ai/sdk if preferred.
 import { z } from "zod";
 import { WORKLOADS } from "@everpure/contracts";
-import { snapCapacity, snapTerm, type Intent } from "./intent.js";
+import { snapCapacity, snapTerm, type LlmIntent as Intent } from "./intent.js";
 
 const LlmIntent = z.object({
   kind: z.enum(["size", "compare", "help"]),

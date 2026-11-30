@@ -4,14 +4,14 @@ import { bodyLimit } from "hono/body-limit";
 /** 64 KB. */
 export const MAX_BODY_BYTES = 64 * 1024;
 import { z } from "zod";
-import { A2uiRequest, QUOTE_ACTIONS, QuoteId, OpportunityId, CAPACITIES_TB, TERMS_MONTHS, WORKLOADS, fieldByKey, fieldByQuoteKey, parseFieldValue, type AccessTokenClaims, type QuoteAction, type Persona } from "@everpure/contracts";
+import { A2uiRequest, QUOTE_ACTIONS, QuoteId, OpportunityId, CAPACITIES_TB, TERMS_MONTHS, WORKLOADS, FIELDS, fieldByKey, fieldByQuoteKey, parseFieldValue, type AccessTokenClaims, type QuoteAction, type Persona } from "@everpure/contracts";
 import type { VerifyResult } from "@everpure/auth";
 import { wwwAuthenticate, scopesOf, parseBearer } from "@everpure/auth";
 import { price, priceForPersona } from "./pricing.js";
 import { seedQuote, quoteNameFor, normalize, expiresFrom, type Quote, type QuoteStore } from "./store.js";
 import { openMessages, stepMessages, dataMessages, tcoMessages, surfaceId, clampStep } from "./surface.js";
 import type { TcoClient } from "./tco-client.js";
-import { breakdownOf, personaTotal, type ViewCtx } from "./views.js";
+import { breakdownOf, personaTotal, productCards, stats, type ViewCtx } from "./views.js";
 import { PRODUCTS, productById, productFor, validCapacity, DEFAULT_PRODUCT } from "./products.js";
 import { manifest, EXAMPLE_NAMES, type ServiceConfig } from "./manifest.js";
 import { openapi } from "./openapi.js";
@@ -43,7 +43,15 @@ class HttpError extends Error {
 const AUTO_APPROVE_MS = 2000;
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v);
 const toInt = (v: unknown) => Number(one(v));
-const Capacity = z.preprocess(toInt, z.number().refine((n) => (CAPACITIES_TB as readonly number[]).includes(n), "capacity must be one of 100, 200, 350, 500, 750, 1000"));
+/** Any slider value: a multiple of 25 TB from 100 to 4200 (the standard sizes 100 ... 1000 included). */
+const Capacity = z.preprocess(toInt, z.number().refine((n) => parseFieldValue(fieldByKey("capacity"), n) !== undefined, "capacity must be a multiple of 25 TB between 100 and 4200"));
+/** The configuration fields a caller may set when creating or previewing a quote (quote-field keys, registry-validated). */
+const ConfigFields = z.object(Object.fromEntries(FIELDS.filter((f) => f.quoteKey && !["capacityTb", "termMonths", "workload"].includes(f.quoteKey)).map((f) => [f.quoteKey!, z.unknown().optional().transform((v, ctx) => {
+  if (v === undefined) return undefined;
+  const parsed = parseFieldValue(f, v);
+  if (parsed === undefined) { ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${f.label}: not an allowed value` }); return z.NEVER; }
+  return parsed;
+})]))).partial();
 const ProductId = z.preprocess(one, z.enum(PRODUCTS.map((p) => p.id) as [string, ...string[]]));
 const Term = z.preprocess(toInt, z.number().refine((n) => (TERMS_MONTHS as readonly number[]).includes(n), "term must be 12, 36 or 60"));
 const Workload = z.preprocess(one, z.enum(WORKLOADS.map((w) => w.value) as [string, ...string[]]));
@@ -238,7 +246,7 @@ export function createApp(deps: Deps) {
   // ---------- service-to-service ----------
   // From the agent: capacity and term are known, the quote opens on the Quote Builder. From a portal's "New quote":
   // only the opportunity, the quote starts as a default draft on the Catalog step.
-  const CreateQuote = z.object({ opportunityId: OpportunityId, capacityTb: Capacity.optional(), termMonths: Term.optional(), workload: Workload.default("vmware"), options: Options.optional() });
+  const CreateQuote = z.object({ opportunityId: OpportunityId, capacityTb: Capacity.optional(), termMonths: Term.optional(), workload: Workload.default("vmware"), options: Options.optional(), productId: ProductId.optional(), name: Name.optional() }).merge(ConfigFields);
   app.post("/quotes", async (c) => {
     const claims = await auth(c, "quote:write");
     if (claims instanceof Response) return claims;
@@ -247,9 +255,14 @@ export function createApp(deps: Deps) {
     const capacityTb = (parsed.capacityTb ?? 350) as number, termMonths = (parsed.termMonths ?? 36) as number;
     const options = (parsed.options as number[] | undefined) ?? CAPACITIES_TB.filter((tb) => Math.abs(CAPACITIES_TB.indexOf(tb) - CAPACITIES_TB.indexOf(capacityTb as never)) <= 1);
     const at = new Date(now()).toISOString();
+    const config = Object.fromEntries(Object.entries(parsed).filter(([k, v]) => v !== undefined && fieldByQuoteKey(k) && !["capacityTb", "termMonths", "workload"].includes(k)));
+    // A requested product must fit the capacity; otherwise the cheapest fitting one is used.
+    const asked = parsed.productId ? productById(parsed.productId as string) : undefined;
+    const productId = asked && validCapacity(asked, capacityTb) ? asked.id : sized ? productFor(capacityTb).id : DEFAULT_PRODUCT;
     const q = normalize({
-      v: 2, id: await deps.store.nextId(), opportunityId: parsed.opportunityId, name: quoteNameFor(parsed.opportunityId),
-      productId: sized ? productFor(capacityTb).id : DEFAULT_PRODUCT, capacityTb, workload: parsed.workload as string, termMonths,
+      ...config,
+      v: 2, id: await deps.store.nextId(), opportunityId: parsed.opportunityId as string, name: (parsed.name as string | undefined) ?? quoteNameFor(parsed.opportunityId as string),
+      productId, capacityTb, workload: parsed.workload as string, termMonths,
       options: [...new Set([...options, capacityTb])].sort((a, b) => a - b), step: sized ? 3 : 1, status: "draft", submittedAt: null, updatedAt: at, createdBy: claims.sub, expiresOn: expiresFrom(at),
     });
     await save(q);
@@ -277,6 +290,21 @@ export function createApp(deps: Deps) {
     if (claims instanceof Response) return claims;
     const { points } = Preview.parse(await c.req.json());
     return c.json({ persona: claims.persona, illustrative: true, prices: points.map((p) => priceForPersona(price(p.capacityTb, p.termMonths as number), claims.persona)) });
+  });
+  // A configuration that isn't stored yet (the chat wizard's summary and catalog): persona stats and catalog cards,
+  // computed by the same code as the quote flow. Nothing is stored.
+  const PreviewQuote = z.object({ capacityTb: Capacity.default(350), termMonths: Term.default(36), workload: Workload.default("vmware"), productId: ProductId.optional() }).merge(ConfigFields);
+  app.post("/preview", async (c) => {
+    const claims = await auth(c, "quote:read");
+    if (claims instanceof Response) return claims;
+    const b = PreviewQuote.parse(await c.req.json());
+    const capacityTb = b.capacityTb as number, termMonths = b.termMonths as number;
+    const asked = b.productId ? productById(b.productId as string) : undefined;
+    const productId = asked && validCapacity(asked, capacityTb) ? asked.id : productFor(capacityTb).id;
+    const config = Object.fromEntries(Object.entries(b).filter(([k, v]) => v !== undefined && fieldByQuoteKey(k) && !["capacityTb", "termMonths", "workload"].includes(k)));
+    const q = normalize({ ...config, v: 2, id: "Q-0000", opportunityId: "preview", capacityTb, termMonths, workload: b.workload as string, productId, status: "draft", updatedAt: new Date(now()).toISOString() });
+    const p = productById(productId);
+    return c.json({ persona: claims.persona, illustrative: true, productId, product: `${p.title} ${p.tag}`, stats: stats(q, claims.persona), products: productCards(claims.persona, termMonths) });
   });
   app.post("/reset", async (c) => {
     const claims = await auth(c, "quote:write");

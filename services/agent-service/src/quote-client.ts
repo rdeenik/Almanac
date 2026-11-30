@@ -1,7 +1,9 @@
 // How the agent reaches the quote service. Cloudflare: the QUOTE_SERVICE service binding. Tests: in-memory.
 export interface QuoteClient {
   pricePreview(callerToken: string, points: { capacityTb: number; termMonths: number }[]): Promise<Record<string, unknown>[]>;
-  createQuote(callerToken: string, body: { opportunityId: string; capacityTb: number; termMonths: number; workload: string }): Promise<{ quote: { id: string; capacityTb: number; termMonths: number }; caller: { sub: string; persona: string } }>;
+  createQuote(callerToken: string, body: { opportunityId: string; capacityTb: number; termMonths: number; workload: string; [field: string]: unknown }): Promise<{ quote: { id: string; capacityTb: number; termMonths: number }; caller: { sub: string; persona: string } }>;
+  /** Persona stats and catalog cards for a configuration that isn't stored (quote-field keys). */
+  preview(callerToken: string, fields: Record<string, unknown>): Promise<{ productId: string; product: string; stats: unknown[]; products: unknown[] }>;
 }
 
 export class QuoteServiceError extends Error {
@@ -20,5 +22,6 @@ export function bindingQuoteClient(binding: Fetcher): QuoteClient {
   return {
     async pricePreview(token, points) { return ((await call(token, "/price-preview", { points })) as { prices: Record<string, unknown>[] }).prices; },
     async createQuote(token, body) { return (await call(token, "/quotes", body)) as never; },
+    async preview(token, fields) { return (await call(token, "/preview", fields)) as never; },
   };
 }

@@ -33,10 +33,11 @@ Six moments, about 12 minutes. All data, products and prices are illustrative; t
 **Point:** an agent and a GUI work on the same real quote through the same service.
 
 1. In **B**, click **Exit** (or the **Opportunities** breadcrumb).
-2. In the **Deal assistant** panel, type `Size 350 TB for VMware, 3 years` and press **Send**.
-3. The assistant answers with one sentence and an **option table** of three capacity points: capacity, net per month, net total and margin. Below it are **Create quote** and **Compare terms**.
-4. Keep **350 TB** selected and click **Create quote**. The assistant confirms the new quote (for example Q-1043) in a new message and offers **Open quote**. The quote appears on "Contoso Retail: analytics tier" without a reload.
-5. Click **Open quote**. The portal opens step 3, **Quote Builder**, with the stats, the payment schedule and the full line table. This is a real quote in the quote service.
+2. In the **Sizing agent** panel (in **A** the **Quote assistant**, opened from the header button or the round button), type `Size 350 TB for VMware, 3 years` and press **Send**.
+3. The assistant says what it picked up (capacity, workload, term) and asks **which opportunity** the quote is for. Pick **006-4MT9 · Contoso Health** and click **Continue**. (Naming it in the message, "Size 350 TB for Contoso", skips this question.)
+4. The **Catalog** step shows the same filters and product cards as the quote flow. Click **Next** to walk through product, subscription and services (the same fields as step 2 of the quote flow, prefilled), or **Use defaults and review**.
+5. The **Summary** shows the persona's stats from the quote service (margin for the seller only), the configuration and a term comparison. Click **Create quote**. The assistant confirms the new quote (for example Q-1043) for Contoso Health and offers **Open quote**; the quote appears on the opportunity without a reload.
+6. Click **Open quote**. The portal opens step 3, **Quote Builder**. This is a real quote in the quote service, with everything chosen in the chat.
 
 ## 3. Ship once
 

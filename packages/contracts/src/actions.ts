@@ -26,6 +26,8 @@ export const AGENT_ACTIONS = {
   "agent.selectOption": "agent:chat",
   "agent.compareTerms": "agent:chat",
   "agent.createQuote": "agent:chat",
+  /** Since 2.1: move the chat wizard to a step, sending the whole /cfg. */
+  "agent.goto": "agent:chat",
 } as const satisfies Record<string, Scope>;
 
 export const TCO_ACTIONS = {
