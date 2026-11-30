@@ -105,3 +105,16 @@ describe("credential supersession", () => {
     expect(await r.verifyCredential(reg, ["service_registration"])).not.toBeNull();
   });
 });
+
+describe("last check-in and app deletion", () => {
+  it("records when an app last got a token, and deleting it stops tokens at once", async () => {
+    expect((await reg.lastSeen())["portal.partner"]).toBeUndefined();
+    expect((await call(tokenReq("portal.partner", partnerSecret))).status).toBe(200);
+    const seen = (await reg.lastSeen())["portal.partner"];
+    expect(Date.parse(seen)).toBeGreaterThan(Date.now() - 60_000);
+    expect((await reg.lastSeen())["sandbox.x"]).toBeUndefined();
+    await reg.deleteClient("portal.partner", "admin@example.com");
+    expect(await reg.getClient("portal.partner")).toBeNull();
+    expect((await call(tokenReq("portal.partner", partnerSecret))).status).toBe(401);
+  });
+});

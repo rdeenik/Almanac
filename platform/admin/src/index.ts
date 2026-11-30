@@ -68,6 +68,12 @@ const formCard = (title: string, action: string, submit: string, fields: unknown
 const intro = (text: unknown) => html`<p class="max-w-3xl text-sm text-slate-600">${text}</p>`;
 const back = (href: string, label: string) => html`<p><a class="btn" href="${href}">← ${label}</a></p>`;
 const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 16).replace("T", " ") : "");
+/** "2026-11-30 08:37 UTC" plus how long ago; "never" when no credential was ever used. */
+const ago = (iso: string, now = Date.now()) => {
+  const m = Math.max(0, Math.round((now - Date.parse(iso)) / 60000));
+  return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+};
+const seen = (iso: string | undefined) => (iso ? html`<span class="whitespace-nowrap">${day(iso)}</span><div class="text-xs text-slate-500">${ago(iso)}</div>` : html`<span class="text-slate-400">never</span>`);
 const ID_RE = /^[a-z][a-z0-9]*\.[a-z][a-z0-9-]*$/;
 
 app.get("/go/registry", (c) => c.redirect(c.env.PLATFORM_URL, 302));
@@ -110,15 +116,17 @@ app.get("/services", async (c) => {
   const r = reg(c);
   const [services, domains] = await Promise.all([r.listServices(), r.listDomains()]);
   const st = store(c);
+  const lastSeen = await r.lastSeen();
   const info = new Map(await Promise.all(services.map(async (s) => [s.id, { versions: await st.versions(s.id), health: await st.latestHealth(s.id), consumers: (await st.consumers(s.id)).length }] as const)));
   return c.html(page("Services", c.get("email"), html`
-${intro("Each service gets a registration key (for its build) and its own client credentials. Rotation keeps the old secret valid until the new one is first used.")}
-${table(["Service", "Team", "Allowed host", "Versions", "Health", "Status", ""], services.map((s) => { const i = info.get(s.id)!; return html`<tr>
+${intro("Each service gets a registration key (for its build) and its own client credentials. Rotation keeps the old secret valid until the new one is first used. Last check-in is the latest time the service registered or got a token.")}
+${table(["Service", "Team", "Allowed host", "Versions", "Health", "Last check-in", "Status", ""], services.map((s) => { const i = info.get(s.id)!; return html`<tr>
 <td><a class="font-semibold text-slate-900 hover:text-violet-700" href="${c.env.PLATFORM_URL}/services/${s.id}">${s.name}</a><div class="font-mono text-xs text-slate-500">${s.id}</div></td>
 <td>${s.owner_team}<div class="text-xs text-slate-500">${s.contact_email}</div></td>
 <td class="whitespace-nowrap"><code class="code">${s.allowed_host}</code></td>
 <td><div class="flex flex-wrap gap-1">${i.versions.length ? i.versions.slice(0, 4).map((v) => pill(v.version, v.status === "active" ? "brand" : "")) : html`<span class="text-slate-400">not registered</span>`}</div>${i.consumers ? html`<div class="mt-1 text-xs text-slate-500">${i.consumers} consumer(s)</div>` : ""}</td>
 <td>${i.health ? html`${pill(i.health.ok ? "healthy" : "down", i.health.ok ? "ok" : "bad")}<div class="mt-1 text-xs text-slate-500">${day(i.health.checked_at)}</div>` : pill("unknown")}</td>
+<td>${seen(lastSeen[s.id])}</td>
 <td>${statusPill(s.status)}</td>
 <td>${actions(postButton(`/services/${s.id}/status`, s.status === "active" ? "Suspend" : "Activate", s.status === "active" ? "btn-danger" : "", { status: s.status === "active" ? "suspended" : "active" }), postButton(`/services/${s.id}/rotate-registration`, "Rotate registration key"), postButton(`/clients/${s.id}/rotate`, "Rotate client secret"))}</td></tr>`; }), "No services yet. Create the first one below.")}
 ${formCard("Create a service", "/services", "Create service, registration key and client credentials", html`
@@ -164,17 +172,18 @@ app.post("/services/:id/rotate-registration", async (c) => {
 // ---------- Apps ----------
 app.get("/apps", async (c) => {
   const clients = (await reg(c).listClients()).filter((x) => x.type === "app");
-  const services = await reg(c).listServices();
+  const [services, lastSeen] = await Promise.all([reg(c).listServices(), reg(c).lastSeen()]);
   return c.html(page("Apps", c.get("email"), html`
-${intro("Apps get tokens with client credentials. The persona is fixed per app and comes only from the signed token.")}
-${table(["App", "Persona", "Scopes", "Audiences", "Created by", "Status", ""], clients.map((a) => html`<tr>
+${intro("Apps get tokens with client credentials. The persona is fixed per app and comes only from the signed token. Last check-in is the latest time the app got a token.")}
+${table(["App", "Persona", "Scopes", "Audiences", "Created by", "Last check-in", "Status", ""], clients.map((a) => html`<tr>
 <td><a class="font-mono font-semibold text-slate-900 hover:text-violet-700" href="/apps/${a.id}">${a.id}</a>${a.sandbox ? html` ${pill("sandbox", "warn")}` : ""}<div class="text-xs text-slate-500">${a.name ?? ""}</div></td>
 <td>${pill(a.persona, "brand")}</td>
 <td><div class="flex max-w-xs flex-wrap gap-1">${a.scopes.map((s) => html`<code class="code text-xs">${s}</code>`)}</div></td>
 <td><div class="flex flex-wrap gap-1">${a.audiences.map((s) => html`<code class="code text-xs">${s}</code>`)}</div></td>
 <td class="text-xs text-slate-500">${a.created_by}</td>
+<td>${seen(lastSeen[a.id])}</td>
 <td>${statusPill(a.status)}</td>
-<td>${actions(postButton(`/clients/${a.id}/rotate`, "Rotate secret"), html`<a class="btn btn-sm" href="/apps/${a.id}">${a.sandbox ? "Promote" : "Edit"}</a>`, a.sandbox ? postButton(`/apps/${a.id}/delete`, "Delete", "btn-danger") : "")}</td></tr>`), "No apps yet.")}
+<td>${actions(postButton(`/clients/${a.id}/rotate`, "Rotate secret"), html`<a class="btn btn-sm" href="/apps/${a.id}">${a.sandbox ? "Promote" : "Edit"}</a>`, html`<a class="btn btn-sm btn-danger" href="/apps/${a.id}/delete">Delete</a>`)}</td></tr>`), "No apps yet.")}
 ${formCard("Create an app", "/apps", "Create app and client secret", html`
 ${field("App ID", html`<input class="input" type="text" name="id" placeholder="portal.partner" required pattern="[a-z][a-z0-9]*\\.[a-z][a-z0-9-]*">`)}
 ${field("Name", html`<input class="input" type="text" name="name">`)}
@@ -223,11 +232,30 @@ app.post("/apps/:id", async (c) => {
   return c.redirect("/apps", 303);
 });
 
-// Only sandbox apps can be deleted here; production apps are suspended instead (Edit).
+// Deleting an app (portal or sandbox) revokes its secrets at once and removes it; the audit log keeps the record.
+// A confirmation page first: the admin types the app ID. Service clients are removed with their service, not here.
+app.get("/apps/:id/delete", async (c) => {
+  const r = reg(c);
+  const a = await r.getClient(c.req.param("id"));
+  if (!a || a.type !== "app") throw new RegistryError(404, "App not found");
+  const last = (await r.lastSeen())[a.id];
+  return c.html(page(`Delete app ${a.id}`, c.get("email"), html`
+${back("/apps", "All apps")}
+<form method="post" action="/apps/${a.id}/delete" class="card overflow-hidden">
+<div class="card-head"><h2 class="card-title">Delete ${a.id}?</h2></div>
+<div class="card-body grid gap-4 text-sm text-slate-700">
+<p>${a.name ? html`<b>${a.name}</b>, ` : ""}persona ${pill(a.persona, "brand")}${a.sandbox ? html` ${pill("sandbox", "warn")}` : ""}, created by ${a.created_by} on ${day(a.created_at)}. Last check-in: ${last ? `${day(last)} UTC (${ago(last)})` : "never"}.</p>
+<p>Its client secrets are revoked at once, so whatever uses this app (a portal's <code class="code">APP_CLIENT_ID</code>) stops getting tokens within 15 minutes, when its cached token expires. This can't be undone; the audit log keeps the record. To pause an app instead, set it to suspended under Edit.</p>
+${field("Type the app ID to confirm", html`<input class="input" type="text" name="confirm" required autocomplete="off" placeholder="${a.id}">`)}
+</div>
+<div class="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-6 py-4"><a class="btn" href="/apps">Cancel</a><button class="btn btn-danger">Delete app</button></div>
+</form>`));
+});
 app.post("/apps/:id/delete", async (c) => {
   const r = reg(c);
   const a = await r.getClient(c.req.param("id"));
-  if (!a || a.type !== "app" || !a.sandbox) throw new RegistryError(404, "Only sandbox apps can be deleted. Suspend other apps instead.");
+  if (!a || a.type !== "app") throw new RegistryError(404, "App not found");
+  if ((await form(c)).get("confirm") !== a.id) throw new RegistryError(400, `Type ${a.id} to confirm the deletion.`);
   await r.deleteClient(a.id, c.get("email"));
   return c.redirect("/apps", 303);
 });

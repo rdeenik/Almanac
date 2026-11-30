@@ -129,6 +129,11 @@ export class Registry {
     await this.sql.run("DELETE FROM clients WHERE id = ?", id);
     await this.audit(actor, "client.delete", id, { type: c.type, sandbox: c.sandbox });
   }
+  /** Last check-in per app or service: the latest use of any of its credentials (tokens, registration). */
+  async lastSeen(): Promise<Record<string, string>> {
+    const rows = await this.sql.all<{ subject_id: string; at: string }>("SELECT subject_id, MAX(last_used_at) AS at FROM credentials WHERE last_used_at IS NOT NULL GROUP BY subject_id");
+    return Object.fromEntries(rows.map((r) => [r.subject_id, r.at]));
+  }
   async revokeCredential(id: string, actor: string) {
     const c = await this.sql.first<Credential>("SELECT * FROM credentials WHERE id = ?", id);
     if (!c) throw new RegistryError(404, "Credential not found");
