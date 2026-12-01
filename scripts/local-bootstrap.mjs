@@ -91,7 +91,7 @@ export async function bootstrapLocal({ root, stateDir }) {
     "services/tco-service": svc("sales.tco", 8793),
     "services/proposal-service": { ...svc("sales.proposal", 8794), TOKEN_ENDPOINT: `${platform}/oauth/token`, PROPOSAL_PORTAL_URL: L(8804), PROPOSAL_SHARE_SECRET: s.proposalShare },
     "portals/proposal-portal": { ...portal("portal.proposal"), PROPOSAL_SHARE_SECRET: s.proposalShare },
-    "portals/partner-portal": portal("portal.partner"),
+    "portals/partner-portal": { ...portal("portal.partner"), DEV_ACCESS_EMAIL: "dev@localhost", ALLOWED_EMAILS: "dev@localhost" },
     "portals/seller-portal": { ...portal("portal.seller"), DEV_ACCESS_EMAIL: "dev@localhost", ALLOWED_EMAILS: "dev@localhost" },
   };
   for (const [d, v] of Object.entries(vars)) writeDevVars(resolve(root, d), v);

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { verifyToken } from "@purplestar/auth";
 import { createApp } from "../src/app.js";
 import { tco } from "../src/tco.js";
-import { setup as quoteSetup, ISS } from "../../quote-service/test/helpers.js";
+import { setup as quoteSetup, ISS, describeGet } from "../../quote-service/test/helpers.js";
 import type { QuoteReader } from "../src/quote-client.js";
 import { UpstreamError } from "../src/quote-client.js";
 
@@ -79,11 +79,16 @@ describe("tco /a2ui", () => {
     expect(s).not.toContain("discount");
   });
 
-  it("serves manifest, health and examples without a token", async () => {
+  it("serves manifest and examples only to Almanac's discovery token; health to anyone", async () => {
     const t = await setup();
-    const m = await (await t.app.request("/.well-known/service-manifest.json")).json();
+    expect((await t.app.request("/health")).status).toBe(200);
+    expect((await t.app.request("/.well-known/service-manifest.json")).status).toBe(401);
+    const m = await (await describeGet(t.app, "/.well-known/service-manifest.json", "sales.tco")).json();
     expect(m).toMatchObject({ id: "sales.tco", version: "1.1.1" });
-    for (const url of m.interfaces.a2ui.surfaces[0].examples) expect((await t.app.request(new URL(url).pathname)).status).toBe(200);
+    for (const url of m.interfaces.a2ui.surfaces[0].examples) {
+      expect((await t.app.request(new URL(url).pathname)).status).toBe(401);
+      expect((await describeGet(t.app, new URL(url).pathname, "sales.tco")).status).toBe(200);
+    }
   });
 });
 

@@ -62,6 +62,8 @@ export function scaffoldApp(input: ScaffoldInput, r: Resolved): ScaffoldOutput {
     { path: "package.json", content: JSON.stringify(pkg, null, 2) + "\n" },
     { path: "wrangler.jsonc", content: `// APP_CLIENT_ID and APP_CLIENT_SECRET are Worker secrets (wrangler secret put). Never put them here.\n${JSON.stringify(wrangler, null, 2)}\n` },
     { path: ".gitignore", content: "node_modules\ndist\n.wrangler\n.dev.vars\n" },
+    // Almanac serves packages only to a caller with a credential. npm sends ALMANAC_TOKEN to Almanac's tarball URLs only.
+    { path: ".npmrc", content: `//${new URL(platform).host}/:_authToken=\${ALMANAC_TOKEN}\n` },
     { path: ".dev.vars.example", content: "# Copy to .dev.vars for wrangler dev. Never commit .dev.vars.\nAPP_CLIENT_ID=\nAPP_CLIENT_SECRET=\n" },
     { path: "tsconfig.json", content: JSON.stringify({ compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", jsx: "react-jsx", strict: true, skipLibCheck: true, types: ["@cloudflare/workers-types"], lib: ["ES2022", "DOM", "DOM.Iterable"] }, include: ["src", "worker"] }, null, 2) + "\n" },
     { path: "vite.config.ts", content: `import { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\nexport default defineConfig({ plugins: [react()], build: { outDir: "dist", emptyOutDir: true } });\n` },
@@ -79,9 +81,11 @@ export function scaffoldApp(input: ScaffoldInput, r: Resolved): ScaffoldOutput {
   return {
     files,
     commands: [
-      "npm install",
+      "# Credentials first: call the MCP tool create_sandbox_app and write both values to .dev.vars without printing them (see README).",
+      "# Installs authenticate: ALMANAC_TOKEN is the app's client secret (or your builder key). Read it from .dev.vars, never echo it.",
+      "export ALMANAC_TOKEN=\"$(sed -n 's/^APP_CLIENT_SECRET=//p' .dev.vars)\" && npm install",
       "npm run typecheck",
-      "# Credentials: call the MCP tool create_sandbox_app, then store both values as Worker secrets without printing them (see README).",
+      "# Store both values as Worker secrets too, without printing them (see README).",
       "npm run build",
       "npx wrangler deploy",
       "# Then call register_app with your dependencies.",
@@ -303,12 +307,18 @@ Scaffolded by Almanac (\`scaffold_app\`). Services: ${r.services.map((s) => s.id
    \`\`\`
    For \`wrangler dev\`, put them in \`.dev.vars\` (gitignored).
 
-## Build and deploy
+## Install, build and deploy
+Almanac serves its packages only to a caller with a credential. \`.npmrc\` sends \`ALMANAC_TOKEN\` to Almanac's tarball
+URLs (and nowhere else). Use the app's client secret, or your builder key; read it from a file, never echo it:
+
 \`\`\`sh
+export ALMANAC_TOKEN="$(sed -n 's/^APP_CLIENT_SECRET=//p' .dev.vars)"
 npm install
 npm run build
 npx wrangler deploy
 \`\`\`
+In CI (for example Workers Builds), store the client secret as a build secret named \`ALMANAC_TOKEN\`. Every download
+is written to Almanac's audit log under the app's name.
 
 ## Rules
 - The browser calls only \`/bff/*\`. Service URLs, tokens and secrets stay in the Worker.

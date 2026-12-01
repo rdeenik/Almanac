@@ -40,21 +40,17 @@ async function main() {
   const c = config();
   const base = c.almanac.replace(/\/$/, "");
   const manifestUrl = `${c.publicUrl.replace(/\/$/, "")}/.well-known/service-manifest.json`;
-  const manifest = await retry(async () => {
-    const r = await fetch(manifestUrl, { signal: AbortSignal.timeout(10_000) });
-    if (!r.ok) throw new Error(`manifest ${r.status}`);
-    return (await r.json()) as { id: string; version: string };
-  });
-  console.log(`[register] ${c.id}: manifest ${manifest.id} ${manifest.version} at ${manifestUrl}`);
-  if (manifest.id !== c.id) throw new Error(`The deployed manifest is ${manifest.id}, not ${c.id}`);
-
-  const existing = await fetch(`${base}/api/v1/services/${c.id}/versions/${manifest.version}`);
-  if (existing.ok) console.log(`[register] ${c.id} ${manifest.version} is already registered; sending again (identical content is a no-op)`);
-
-  const res = await fetch(`${base}/api/v1/services/${c.id}/versions`, {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${c.key}` },
-    body: JSON.stringify({ manifestUrl }),
+  // The manifest is served only to Almanac (with its discovery token), so Almanac reads it; this script only asks.
+  // Right after a deploy the new version can take a few seconds to serve everywhere: retry while Almanac can't read it.
+  console.log(`[register] ${c.id}: asking Almanac to read ${manifestUrl}`);
+  const res = await retry(async () => {
+    const r = await fetch(`${base}/api/v1/services/${c.id}/versions`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${c.key}` },
+      body: JSON.stringify({ manifestUrl }),
+    });
+    if (r.status >= 500 || r.status === 429) throw new Error(`Almanac answered ${r.status}`);
+    return r;
   });
   const report = (await res.json().catch(() => ({}))) as { accepted?: boolean; errors?: string[]; warnings?: string[]; compatibleRenderers?: string[]; interfaces?: { type: string; level: string; ok: boolean; summary: string }[]; message?: string };
   console.log(`[register] HTTP ${res.status}${res.status === 200 ? " (already registered, unchanged)" : res.status === 201 ? " (registered)" : ""}`);

@@ -1,6 +1,6 @@
 // MCP server at /mcp (Streamable HTTP, stateless). Every call needs a signed-in builder: an OAuth access token from
 // the builder sign-in (oauth.ts) or, for agents without a browser, the builder key (Authorization: Bearer bld_...).
-// Tool arguments and results are never logged.
+// Tool arguments and results are never logged; the audit log records who connected and which tool or skill they used.
 import { createMcpHandler, getMcpAuthContext } from "agents/mcp/server";
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
@@ -236,13 +236,33 @@ function buildServer(env: Env, ctx: ExecutionContext): McpServer {
  * Every call is authenticated before it gets here (OAuth sign-in or builder key, see oauth.ts). The builder is checked
  * again on each call, so suspending a builder ends their MCP sessions at once, whatever tokens they still hold.
  */
-export async function handleMcp(req: Request, env: Env, ctx: ExecutionContext, props: { builderId?: string } | undefined): Promise<Response> {
+export async function handleMcp(req: Request, env: Env, ctx: ExecutionContext, props: { builderId?: string; via?: string } | undefined): Promise<Response> {
   const builderId = props?.builderId ?? null;
   const b = builderId ? await depsFor(env).registry.getBuilder(builderId) : null;
   if (!b || b.status !== "active") {
     const meta = `${base(env)}/.well-known/oauth-protected-resource/mcp`;
     return Response.json({ error: "invalid_token", message: "This builder is suspended or no longer exists. Ask an Almanac admin." }, { status: 401, headers: { "www-authenticate": `Bearer realm="almanac", error="invalid_token", resource_metadata="${meta}"` } });
   }
+  await auditCall(req, env, b.id, props?.via ?? "oauth");
   const handler = createMcpHandler(() => buildServer(env, ctx), { route: "/mcp", corsOptions: false, authContext: { props: { builderId } } });
   return handler(req, env, ctx);
+}
+
+/**
+ * Agents check in: a session start (initialize), every tool call and every skill read is written to the audit log
+ * with the builder, the method and the tool or resource name. Never the arguments or results.
+ */
+async function auditCall(req: Request, env: Env, builderId: string, via: string) {
+  if (req.method !== "POST") return;
+  let msgs: unknown;
+  try { msgs = await req.clone().json(); } catch { return; }
+  const registry = depsFor(env).registry;
+  for (const m of (Array.isArray(msgs) ? msgs : [msgs]).slice(0, 20) as { method?: unknown; params?: { name?: unknown; uri?: unknown } }[]) {
+    const method = typeof m?.method === "string" ? m.method : null;
+    const entry = method === "initialize" ? { action: "mcp.connect", name: null }
+      : method === "tools/call" ? { action: "mcp.tool", name: m.params?.name }
+      : method === "resources/read" ? { action: "mcp.resource", name: m.params?.uri }
+      : null;
+    if (entry) await registry.audit(`builder:${builderId}`, entry.action, typeof entry.name === "string" ? entry.name.slice(0, 100) : null, { via });
+  }
 }

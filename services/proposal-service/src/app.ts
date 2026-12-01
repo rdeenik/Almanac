@@ -1,7 +1,7 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import { A2uiRequest, DEMO_OPPORTUNITIES, PROPOSAL_ACTIONS, QuoteId, WORKLOADS, type AccessTokenClaims } from "@purplestar/contracts";
+import { A2uiRequest, DEMO_OPPORTUNITIES, PROPOSAL_ACTIONS, QuoteId, WORKLOADS, type AccessTokenClaims, DESCRIBE_SCOPE } from "@purplestar/contracts";
 import { parseBearer, wwwAuthenticate, scopesOf, signShareToken, type VerifyResult } from "@purplestar/auth";
 import { proposalMessages } from "./surface.js";
 import { UpstreamError, type Upstreams, type CustomerQuote } from "./clients.js";
@@ -35,10 +35,17 @@ export function createApp(deps: Deps) {
     return r.claims;
   };
 
+  // Discovery files (manifest, OpenAPI, examples) go only to Almanac, with its short-lived discovery token.
+  const describe = async (c: Context, next: () => Promise<void>) => {
+    const r = await deps.verify(c.req.raw, DESCRIBE_SCOPE);
+    if (!r.ok) return c.json({ error: r.error, message: r.description }, r.status, { "www-authenticate": wwwAuthenticate(r) });
+    await next();
+  };
+
   app.get("/health", (c) => c.json({ ok: true, version: PROPOSAL_VERSION }));
-  app.get("/.well-known/service-manifest.json", (c) => c.json(manifest(deps.config)));
-  app.get("/examples/:name{[a-z0-9-]+\\.json}", (c) => {
-    const name = c.req.param("name").replace(/\.json$/, "");
+  app.get("/.well-known/service-manifest.json", describe, (c) => c.json(manifest(deps.config)));
+  app.get("/examples/:name{[a-z0-9-]+\\.json}", describe, (c) => {
+    const name = (c.req.param("name") ?? "").replace(/\.json$/, "");
     if (!EXAMPLE_NAMES.includes(name)) return c.json({ error: "not_found" }, 404);
     const q: CustomerQuote = { id: "Q-1042", name: "Northwind refresh quote", opportunityId: "006-8KX2", capacityTb: 350, termMonths: 36, workload: "vmware", status: "draft", product: { title: "PurpleBlock", tag: "//Stor65", rackUnits: 3 }, price: { listMonthly: 4900, listTotal: 176400, netMonthly: 3430, netTotal: 123480 } };
     const m = manifest(deps.config);

@@ -1,6 +1,7 @@
 // Outbound fetches Almanac makes on a service's behalf (manifests, examples, OpenAPI, agent cards, health).
 // In-account services are reached through service bindings; anything else goes over HTTPS after a private-range check.
-// Every fetch has a 5 second timeout and a 256 KB limit. No credentials are ever sent.
+// Every fetch has a 5 second timeout and a 256 KB limit. The only credential ever sent is Almanac's own 60-second
+// discovery token for the service whose allowed host is read (added by the registry, platform/api/src/describe.ts).
 
 export const FETCH_TIMEOUT_MS = 5000;
 export const FETCH_MAX_BYTES = 256 * 1024;

@@ -36,11 +36,17 @@
       "service": "sales-proposal"
     }
   ],
+  // Behind Cloudflare Access on workers.dev; preview URLs off so there is no unprotected address.
+  "workers_dev": true,
+  "preview_urls": false,
   "vars": {
     "APP_ID": "portal.partner",
     "PLATFORM_URL": "https://almanac-registry.rdeenik.workers.dev",
     "TOKEN_ENDPOINT": "https://almanac-registry.rdeenik.workers.dev/oauth/token",
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    // This BFF holds partner credentials: every /bff/* call needs a Cloudflare Access login on the ALLOWED_EMAILS
+    // allowlist (secrets: ACCESS_TEAM_DOMAIN, ACCESS_AUD, ALLOWED_EMAILS). See docs/SETUP.md.
+    "ACCESS_REQUIRED": "true"
   },
   "observability": {
     "enabled": true

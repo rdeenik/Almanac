@@ -43,7 +43,7 @@ almanac-admin (Cloudflare Access) ──► same D1 `almanac`
 - Secrets are 32 random bytes, base64url, with a prefix, and shown once. Only the SHA-256 hash and the first 8 characters are stored. Rotation keeps the old secret valid until the new one is first used (max 24h); a credential's first use revokes older ones of the same subject and type.
 - `POST /oauth/token`: client credentials, HTTP Basic, ES256 JWT, 15 min. Claims: `iss sub aud scope persona iat exp jti` plus `kid`. **The persona is fixed per client.**
 - Services verify signature, `iss`, `exp`, their ID in `aud` and the scope. 401 if missing or invalid, 403 for scope or persona. **No CORS headers.**
-- Public, no credential: catalogs, packages, skills, tokens, service docs (pages and REST). **The MCP server is never anonymous**: every call needs a signed-in builder (OAuth) or a builder key.
+- **Nothing is anonymous** except `/health`, JWKS, OAuth metadata, `/oauth/token` and `/oauth/register`. Site pages, REST, catalogs, packages, skills and schemas need a caller (`platform/api/src/principal.ts`: builder key, registration key, client secret, Almanac token, or a builder's Cloudflare Access session for reads); MCP needs a signed-in builder or a builder key. Services serve their manifest, OpenAPI and examples only to Almanac's 60-second discovery token (`service:describe`, `platform/api/src/describe.ts`). Partner and seller portals both need an Access login. Every download, API call, page view, MCP session/tool and token is audited.
 
 ## Key implementation decisions
 

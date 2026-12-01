@@ -1,6 +1,6 @@
 import { jwtVerify, createLocalJWKSet, decodeProtectedHeader, errors, type JSONWebKeySet } from "jose";
 import type { AccessTokenClaims } from "@purplestar/contracts";
-import { PERSONAS } from "@purplestar/contracts";
+import { PERSONAS, DESCRIBE_SCOPE } from "@purplestar/contracts";
 import { parseBearer } from "./secrets.js";
 
 export type VerifyResult =
@@ -128,7 +128,10 @@ export async function verifyJwt(token: string, opts: VerifyOptions): Promise<Ver
     claims.aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud as string];
     if (!PERSONAS.includes(claims.persona)) return fail(403, "insufficient_scope", "Unknown persona");
     if (opts.personas && !opts.personas.includes(claims.persona)) return fail(403, "insufficient_scope", "Persona not served");
-    if (opts.requiredScope && !String(claims.scope ?? "").split(" ").includes(opts.requiredScope)) {
+    // A discovery token (Almanac reading a manifest) opens the discovery files and nothing else.
+    const scopes = String(claims.scope ?? "").split(" ");
+    if (scopes.includes(DESCRIBE_SCOPE) && opts.requiredScope !== DESCRIBE_SCOPE) return fail(403, "insufficient_scope", "A discovery token can only read discovery files");
+    if (opts.requiredScope && !scopes.includes(opts.requiredScope)) {
       return fail(403, "insufficient_scope", `Missing scope ${opts.requiredScope}`);
     }
     return { ok: true, claims };

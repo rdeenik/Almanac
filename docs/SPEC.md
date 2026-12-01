@@ -77,21 +77,20 @@ Almanac is the prototype's token issuer, using the OAuth 2.0 client credentials 
 
 | From | To | How |
 |---|---|---|
-| Browser | Its own portal | Public pages. The browser calls only `/bff/*` on its own origin. No token or secret reaches the browser |
+| Browser | Its own portal | Cloudflare Access sign-in. The browser calls only `/bff/*` on its own origin. No token or secret reaches the browser |
 | Portal backend | Service | The portal Worker gets a token with its client secret, caches it, and calls the service with `Authorization: Bearer`. Use a service binding for services in this account, and HTTPS for anything else |
 | Agent service | Quote service | Service binding. The agent forwards the caller's token, which already lists `sales.quote` in its audience, so the quote service sees the original app and persona. Note in code that a real build uses token exchange (on-behalf-of) instead |
 | Service | Almanac | Registration with the `svc_` key. Token verification uses cached JWKS, refreshed every 10 minutes or on an unknown `kid` |
-| Builder's agent | Almanac MCP and REST | Public read tools need nothing. Write tools need `Authorization: Bearer <bld_…>` |
+| Builder's agent | Almanac MCP and REST | Everything needs a caller: a signed-in builder (MCP OAuth), a builder key, or (REST and downloads) an app's or service's credential. See SECURITY.md |
 | Admin | Admin pages | Cloudflare Access, plus a JWT check and email allowlist in code |
 
 Services **verify every request**: signature against Almanac's JWKS, `iss`, `exp`, that their own service ID is in `aud`, and that the needed scope is present. Missing or invalid tokens get 401. Wrong scope or persona gets 403. Services send **no CORS headers**, so browsers can't call them directly.
 
 ### What's public, and why
 
-So that any Claude instance can discover and learn the platform, these stay **open with no credential**, because all data is illustrative:
-- Catalogs, packages, skills, design tokens, public service docs and the service list.
+Almanac is reachable from the internet, but nothing on it is anonymous (decided 2026-12-01): site pages, REST, catalogs, packages, skills and schemas need a caller, and services serve their discovery files only to Almanac's discovery token. Open: `/health`, JWKS, OAuth metadata, `/oauth/token`, `/oauth/register`. Every download, API call, page view, MCP session and tool call, and token is audited (SECURITY.md, Audit log).
 
-The MCP server is **not** public: every MCP call needs a signed-in builder. MCP clients that support OAuth (Claude Code, claude.ai connectors and others) follow the `401` to Almanac's sign-in (Cloudflare Access email, then consent) and get an access token; agents without a browser send the builder key as a bearer header instead.
+The MCP server is **not** public either: every MCP call needs a signed-in builder. MCP clients that support OAuth (Claude Code, claude.ai connectors and others) follow the `401` to Almanac's sign-in (Cloudflare Access email, then consent) and get an access token; agents without a browser send the builder key as a bearer header instead.
 
 ### Abuse protection
 
@@ -328,7 +327,7 @@ Search indexes surfaces, actions, OpenAPI operations, MCP tools and A2A skills t
 
 Catalogs, packages, design tokens and skills are files in the repo, not rows.
 
-### REST read (no credential, illustrative data only; note that reads go behind SSO before any real data)
+### REST read (needs a caller: builder key, app or service credential, Almanac token, or a builder's Access session)
 - `GET /api/v1/services?q=&persona=&interface=&catalog=`
 - `GET /api/v1/services/:id` and `GET /api/v1/services/:id/versions/:version`
 - `GET /api/v1/catalogs`, `GET /api/v1/catalogs/:name`, `GET /api/v1/packages`
@@ -779,7 +778,7 @@ Keep the version in one place and use it for the manifest and `/health`.
 
 ## Step 6. Validate before registering
 
-1. `POST {{PLATFORM_URL}}/api/v1/validate/manifest` with your manifest. No key needed.
+1. `POST {{PLATFORM_URL}}/api/v1/validate/manifest` with your manifest and your registration key as the bearer.
 2. `POST {{PLATFORM_URL}}/api/v1/validate/payload` with each example and your declared catalogs.
 3. Fix every error. Treat warnings as errors unless the user says otherwise.
 

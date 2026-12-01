@@ -1,7 +1,7 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import { A2uiRequest, TCO_ACTIONS, QuoteId, type AccessTokenClaims, type Persona } from "@purplestar/contracts";
+import { A2uiRequest, TCO_ACTIONS, QuoteId, type AccessTokenClaims, type Persona, DESCRIBE_SCOPE } from "@purplestar/contracts";
 import { parseBearer, wwwAuthenticate, scopesOf, type VerifyResult } from "@purplestar/auth";
 import { tcoMessages, DEFAULT_PICK, validPick, type Pick } from "./surface.js";
 import { COMPETITORS } from "./tco.js";
@@ -41,10 +41,17 @@ export function createApp(deps: Deps) {
     return r.claims;
   };
 
+  // Discovery files (manifest, OpenAPI, examples) go only to Almanac, with its short-lived discovery token.
+  const describe = async (c: Context, next: () => Promise<void>) => {
+    const r = await deps.verify(c.req.raw, DESCRIBE_SCOPE);
+    if (!r.ok) return c.json({ error: r.error, message: r.description }, r.status, { "www-authenticate": wwwAuthenticate(r) });
+    await next();
+  };
+
   app.get("/health", (c) => c.json({ ok: true, version: TCO_VERSION }));
-  app.get("/.well-known/service-manifest.json", (c) => c.json(manifest(deps.config)));
-  app.get("/examples/:name{[a-z0-9-]+\\.json}", (c) => {
-    const name = c.req.param("name").replace(/\.json$/, "");
+  app.get("/.well-known/service-manifest.json", describe, (c) => c.json(manifest(deps.config)));
+  app.get("/examples/:name{[a-z0-9-]+\\.json}", describe, (c) => {
+    const name = (c.req.param("name") ?? "").replace(/\.json$/, "");
     if (!EXAMPLE_NAMES.includes(name)) return c.json({ error: "not_found" }, 404);
     const m0 = manifest(deps.config);
     if (name === "tco-elements-partner") {

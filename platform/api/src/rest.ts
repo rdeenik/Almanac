@@ -1,18 +1,18 @@
-// REST API /api/v1. Reads need no credential (illustrative data only; reads go behind SSO before real data).
+// REST API /api/v1. Every route needs a caller (requireCaller("api") in index.ts sets c.var.principal and writes the
+// audit entry); the write routes below also check what kind of caller it is.
 import { Hono, type Context } from "hono";
-import { parseBearer } from "@purplestar/auth";
 import {
   Registry, ServiceStore, d1Sql, assetsFileSource, substitute, createSafeFetch, parseBindingMap,
   evaluateManifest, registerVersion, resolve, validateApp, listServices, capabilitiesOf, loadDeclaredCatalogs, validatePayload, parseCatalogRef,
-  verifyBuilder, createSandboxApp, deleteSandboxApp, setAppDependencies, mayManageApp, RegistryError,
+  createSandboxApp, deleteSandboxApp, setAppDependencies, mayManageApp, RegistryError,
   type RegistrationDeps, type Manifest,
 } from "@almanac/core";
-import { verifyOwnToken } from "./keys.js";
 import type { Env } from "./env.js";
 import { frozenFor } from "./files-routes.js";
-import { rateLimit, clientIp } from "./middleware.js";
+import { describingFetch } from "./describe.js";
+import { rateLimit, clientIp, type Vars } from "./middleware.js";
 
-type H = { Bindings: Env };
+type H = { Bindings: Env; Variables: Vars };
 export const rest = new Hono<H>();
 const base = (env: Env) => env.PLATFORM_URL.replace(/\/$/, "");
 const SERVICE_ID = /^[a-z][a-z0-9]*\.[a-z][a-z0-9-]*$/;
@@ -22,11 +22,13 @@ const HEALTH_STALE_MS = 5 * 60_000;
 export function depsFor(env: Env): RegistrationDeps & { store: ServiceStore } {
   const sql = d1Sql(env.DB);
   const development = env.ENVIRONMENT === "development";
+  const registry = new Registry(sql);
   return {
-    registry: new Registry(sql),
+    registry,
     store: new ServiceStore(sql),
     frozen: frozenFor(env),
-    fetch: createSafeFetch({ bindings: parseBindingMap(env.SERVICE_BINDINGS, env as unknown as Record<string, unknown>), development }),
+    // Reads of a service's discovery files carry Almanac's discovery token for that service (describe.ts).
+    fetch: describingFetch(env, registry, createSafeFetch({ bindings: parseBindingMap(env.SERVICE_BINDINGS, env as unknown as Record<string, unknown>), development })),
     issuer: base(env),
     development,
     schema: {},
@@ -186,77 +188,70 @@ rest.post("/validate/app", writeLimit, async (c) => {
 });
 
 // ---- registration (service registration key) ----
+const forbidden = (c: Context<H>, message: string) => c.json({ error: "forbidden", message }, 403);
+/** The caller is this service, with its registration key. Same answer for a wrong key and another service's key. */
+const isRegistrar = (c: Context<H>, id: string) => { const p = c.var.principal; return p.kind === "service" && p.via === "registration-key" && p.id === id; };
+
 rest.post("/services/:id/versions", writeLimit, async (c) => {
   const id = c.req.param("id");
-  const secret = parseBearer(c.req.header("authorization"));
+  if (!isRegistrar(c, id)) return forbidden(c, `Only ${id}'s registration key can register its versions`);
   const d = await withSchema(c.env, depsFor(c.env));
-  const cred = secret ? await d.registry.verifyCredential(secret, ["service_registration"], id) : null;
-  // Same answer for a missing key, a wrong key and another service's key.
-  if (!cred) return c.json({ error: "unauthorized", message: `A valid registration key for ${id} is required` }, 401, { "www-authenticate": 'Bearer realm="almanac"' });
   const svc = await d.registry.getService(id);
-  if (!svc || svc.status !== "active") return c.json({ error: "forbidden", message: `Service ${id} is not active` }, 403);
+  if (!svc || svc.status !== "active") return forbidden(c, `Service ${id} is not active`);
   const b = await body<{ manifestUrl?: string }>(c);
   if (!b?.manifestUrl) return bad(c, 'Send { "manifestUrl": "https://<allowed host>/.well-known/service-manifest.json" }');
-  const r = await registerVersion(svc, b.manifestUrl, d, cred.prefix);
+  const r = await registerVersion(svc, b.manifestUrl, d, c.var.principal.actor);
   return c.json(r.report, r.status);
 });
 
 rest.patch("/services/:id/versions/:version", writeLimit, async (c) => {
   const id = c.req.param("id"), version = c.req.param("version");
-  const secret = parseBearer(c.req.header("authorization"));
+  if (!isRegistrar(c, id)) return forbidden(c, `Only ${id}'s registration key can change its versions`);
   const d = depsFor(c.env);
-  const cred = secret ? await d.registry.verifyCredential(secret, ["service_registration"], id) : null;
-  if (!cred) return c.json({ error: "unauthorized", message: `A valid registration key for ${id} is required` }, 401, { "www-authenticate": 'Bearer realm="almanac"' });
   const b = await body<{ status?: string; replacement?: string }>(c);
   if (!b || b.status !== "deprecated" || Object.keys(b).some((k) => k !== "status" && k !== "replacement")) return bad(c, 'Only { "status": "deprecated", "replacement": "<version>" } is accepted');
   const r = await d.store.deprecate(id, version, b.replacement ?? null);
   if (!r.changes) return bad(c, `${id} ${version} is not an active version`, 404);
-  await d.registry.audit(cred.prefix, "service.deprecate", id, { version, replacement: b.replacement ?? null });
+  await d.registry.audit(c.var.principal.actor, "service.deprecate", id, { version, replacement: b.replacement ?? null });
   return c.json({ id, version, status: "deprecated", replacement: b.replacement ?? null });
 });
 
 // ---- builder self-service ----
-const unauthorized = (c: Context<H>, what: string) => c.json({ error: "unauthorized", message: `${what} is required` }, 401, { "www-authenticate": 'Bearer realm="almanac"' });
 const registryError = (c: Context<H>, e: unknown) => {
   if (e instanceof RegistryError) return c.json({ error: e.status === 404 ? "not_found" : e.status === 429 ? "limit_reached" : "invalid_request", message: e.message }, e.status);
   throw e;
 };
+/** A builder with their key (writes never come from a browser session). */
+const keyBuilder = (c: Context<H>) => { const p = c.var.principal; return p.kind === "builder" && p.via === "key" ? p.id : null; };
 
 rest.post("/sandbox-apps", writeLimit, async (c) => {
+  const builderId = keyBuilder(c);
+  if (!builderId) return forbidden(c, "Creating a sandbox app needs a builder key (Authorization: Bearer bld_...)");
   const d = depsFor(c.env);
-  const builder = await verifyBuilder(d.registry, parseBearer(c.req.header("authorization")));
-  if (!builder) return unauthorized(c, "A builder key (Authorization: Bearer bld_...)");
   const b = await body<{ name?: string; services?: string[] }>(c);
   try {
-    const app = await createSandboxApp(d.registry, d.store, builder.builderId, { name: String(b?.name ?? ""), services: Array.isArray(b?.services) ? b!.services : [] });
+    const app = await createSandboxApp(d.registry, d.store, builderId, { name: String(b?.name ?? ""), services: Array.isArray(b?.services) ? b!.services : [] });
     // The secret appears in this response once. It is never logged.
     return c.json({ ...app, tokenEndpoint: `${base(c.env)}/oauth/token`, store: ["npx wrangler secret put APP_CLIENT_ID", "npx wrangler secret put APP_CLIENT_SECRET"] }, 201, { "cache-control": "no-store" });
   } catch (e) { return registryError(c, e); }
 });
 
 rest.delete("/sandbox-apps/:id", writeLimit, async (c) => {
-  const d = depsFor(c.env);
-  const builder = await verifyBuilder(d.registry, parseBearer(c.req.header("authorization")));
-  if (!builder) return unauthorized(c, "A builder key (Authorization: Bearer bld_...)");
-  try { return c.json(await deleteSandboxApp(d.registry, builder.builderId, c.req.param("id"))); } catch (e) { return registryError(c, e); }
+  const builderId = keyBuilder(c);
+  if (!builderId) return forbidden(c, "Deleting a sandbox app needs a builder key (Authorization: Bearer bld_...)");
+  try { return c.json(await deleteSandboxApp(depsFor(c.env).registry, builderId, c.req.param("id"))); } catch (e) { return registryError(c, e); }
 });
 
 rest.put("/apps/:id/dependencies", writeLimit, async (c) => {
   const appId = c.req.param("id");
   const d = depsFor(c.env);
-  const secret = parseBearer(c.req.header("authorization"));
-  // Either the app's own access token, or the builder key that created the app.
-  let who: { appSub?: string; builderId?: string } = {};
-  if (secret?.startsWith("bld_")) { const b = await verifyBuilder(d.registry, secret); if (b) who = { builderId: b.builderId }; }
-  else if (secret) {
-    const t = await verifyOwnToken(c.env, secret);
-    if (t) who = { appSub: t.sub };
-  }
-  if (!who.appSub && !who.builderId) return unauthorized(c, "The app's access token or the builder key that created it");
-  if (!(await mayManageApp(d.registry, appId, who))) return c.json({ error: "forbidden", message: `You can't change ${appId}'s dependencies` }, 403);
+  // The app itself (its access token or client secret), or the builder key that created it.
+  const p = c.var.principal;
+  const who = p.kind === "builder" && p.via === "key" ? { builderId: p.id } : p.kind === "app" ? { appSub: `app:${p.id}` } : {};
+  if (!(await mayManageApp(d.registry, appId, who))) return forbidden(c, `You can't change ${appId}'s dependencies`);
   const b = await body<{ services?: { id: string; range?: string }[]; renderer?: string; tokens?: string; theme?: string }>(c);
   try {
-    return c.json(await setAppDependencies(d.registry, d.store, appId, { services: b?.services ?? [], renderer: b?.renderer, tokens: b?.tokens, theme: b?.theme }, who.builderId ? `builder:${who.builderId}` : who.appSub!));
+    return c.json(await setAppDependencies(d.registry, d.store, appId, { services: b?.services ?? [], renderer: b?.renderer, tokens: b?.tokens, theme: b?.theme }, p.actor));
   } catch (e) { return registryError(c, e); }
 });
 

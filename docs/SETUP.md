@@ -88,11 +88,11 @@ npx wrangler secret put ACCESS_AUD --config platform/admin/wrangler.jsonc
 
 `ADMIN_EMAILS` is a comma-separated list, for example `you@example.com`. Then open https://almanac-admin.rdeenik.workers.dev, sign in, and you should see the admin overview. Anyone else gets a 403 page.
 
-## 6b. Protect the seller portal with Cloudflare Access
+## 6b. Protect the seller and partner portals with Cloudflare Access
 
-The seller portal's backend holds seller credentials (margin, submit, demo reset), so only allowlisted people may use it. This is a browser login only: agents, services and MCP never go through it. The partner portal stays public for the demo; it only sees partner pricing.
+Each portal's backend holds that portal's credentials (the seller's: margin, submit, demo reset; the partner's: partner pricing, quotes, proposals), so only allowlisted people may use it. This is a browser login only: agents, services and MCP never go through it. Do the steps below for `seller-portal`, then again for `partner-portal` (replace the name in each command); each portal gets its own Access application and allowlist.
 
-1. Dashboard → **Workers & Pages** → `seller-portal` → **Settings** → **Domains & Routes**. On the `workers.dev` row, enable **Cloudflare Access** (preview URLs are off in `wrangler.jsonc`).
+1. Dashboard → **Workers & Pages** → `seller-portal` → **Settings** → **Domains & Routes**. On the `workers.dev` row, enable **Cloudflare Access** (preview URLs are off in `wrangler.jsonc`). Or create a self-hosted Access application for `<portal>.rdeenik.workers.dev` with the "Cloudflare account members" policy (how `partner-portal` was done on 2026-12-01).
 2. **Manage Cloudflare Access**: under **Policies**, allow only your email address. Copy the **Application Audience (AUD) tag**.
 3. Store three secrets on the seller portal. Run each command and paste the value at the prompt:
 
@@ -108,7 +108,7 @@ npx wrangler secret put ACCESS_AUD --config portals/seller-portal/wrangler.jsonc
 npx wrangler secret put ALLOWED_EMAILS --config portals/seller-portal/wrangler.jsonc
 ```
 
-`ACCESS_TEAM_DOMAIN` is the same team domain as the admin's. `ALLOWED_EMAILS` is a comma-separated list. Until all three are set, the seller portal's `/bff/*` answers 403 (it fails closed). Open https://seller-portal.rdeenik.workers.dev, sign in, and the portal works as before.
+`ACCESS_TEAM_DOMAIN` is the same team domain as the admin's. `ALLOWED_EMAILS` is a comma-separated list. Until all three are set, the portal's `/bff/*` answers 403 (it fails closed). Open https://seller-portal.rdeenik.workers.dev (or https://partner-portal.rdeenik.workers.dev), sign in, and the portal works as before.
 
 ## 6c. Builder sign-in for the MCP server (Cloudflare Access)
 
@@ -120,6 +120,15 @@ Every MCP call needs a signed-in builder. The sign-in page, `https://almanac-reg
 4. Builders connect with `claude mcp add --transport http almanac https://almanac-registry.rdeenik.workers.dev/mcp`, then `/mcp` → Authenticate. To end someone's access, suspend the builder in the admin.
 
 The grants live in the `OAUTH_KV` namespace (`wrangler kv namespace create OAUTH_KV`, ID in `platform/api/wrangler.jsonc`).
+
+## 6d. Sign-in for the registry site; machine paths check credentials in code
+
+Nothing on the registry is anonymous. People read the site after a Cloudflare Access login; agents, builds, apps and services send a credential, which the Worker checks (an Access login page would break npm and MCP clients). Two more Access applications on the registry host:
+
+1. **"Almanac registry"**: self-hosted, hostname `almanac-registry.rdeenik.workers.dev`, no path (done 2026-12-01). Policy "Almanac builders" (the same emails as 6c). Copy its **AUD tag** into `ACCESS_AUD_WEB` in `platform/api/wrangler.jsonc` (public) and deploy. The Worker checks the Access JWT again, and the email must belong to an active builder; the site's own API calls carry the `CF_Authorization` cookie (reads only).
+2. **"Almanac registry machine paths"**: self-hosted, same hostname, one destination per path: `api`, `mcp`, `oauth/token`, `oauth/register`, `.well-known`, `packages`, `a2ui`, `skills`, `schemas`, `health`. Policy **Bypass**, include **Everyone** (done 2026-12-01). Access steps aside on these paths; the Worker still refuses every request without a valid credential (401). `oauth/authorize` keeps its own application (6c), which is more specific.
+
+To give someone the site, add them as a builder in the admin and to the policy emails. Builds that install Almanac packages need `ALMANAC_TOKEN` (an app's client secret, a service's registration key or a builder key) as a build secret; `.npmrc` sends it only to the registry host.
 
 ## 7. Connect each Worker to Workers Builds
 

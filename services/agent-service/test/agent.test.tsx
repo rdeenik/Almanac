@@ -5,7 +5,7 @@ import { createRenderer } from "@purplestar/a2ui-react";
 import { CATALOG_IDS } from "@purplestar/contracts";
 import { createApp } from "../src/app.js";
 import { parseIntent, matchOpportunity } from "../src/intent.js";
-import { setup as quoteSetup, ISS } from "../../quote-service/test/helpers.js";
+import { setup as quoteSetup, ISS, describeGet } from "../../quote-service/test/helpers.js";
 import type { QuoteClient } from "../src/quote-client.js";
 
 async function setup() {
@@ -166,10 +166,11 @@ describe("agent /a2ui", () => {
     r.process(w);
     for (let i = 0; i < 4; i++) { w = await (await t.post(press(w, "next"), token)).json(); r.process(w); }
     for (const text of ["compare terms for 500 TB", "hello"]) r.process(await (await t.post({ text }, token)).json() as never);
-    const m = await (await t.app.request("/.well-known/service-manifest.json")).json();
+    expect((await t.app.request("/.well-known/service-manifest.json")).status).toBe(401);
+    const m = await (await describeGet(t.app, "/.well-known/service-manifest.json", "sales.agent")).json();
     expect(m.version).toBe("2.1.0");
     for (const url of m.interfaces.a2ui.surfaces[0].examples) {
-      const ex = await (await t.app.request(new URL(url).pathname)).json();
+      const ex = await (await describeGet(t.app, new URL(url).pathname, "sales.agent")).json();
       r.process(ex.messages);
       if (ex.persona === "partner") expect(JSON.stringify(ex).toLowerCase()).not.toContain("margin");
     }

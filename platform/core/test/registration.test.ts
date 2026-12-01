@@ -6,7 +6,7 @@ import { THEMES } from "../../../packages/tokens/src/core.js";
 import { Registry, ServiceStore, Frozen, createSafeFetch, evaluateManifest, registerVersion, resolve, listServices, substitute, isPrivateAddress, type RegistrationDeps } from "../src/index.js";
 import { memorySql } from "../src/memory-sql.js";
 import { fsFileSource } from "../src/fs-files.js";
-import { setup, ISS } from "../../../services/quote-service/test/helpers.js";
+import { setup, ISS, describeToken } from "../../../services/quote-service/test/helpers.js";
 
 const root = resolvePath(__dirname, "../../..");
 const schema = JSON.parse(substitute(readFileSync(resolvePath(root, "schemas/service-manifest.schema.json"), "utf8"), "https://almanac.test"));
@@ -20,7 +20,9 @@ async function build(powerSpace = false) {
   const sql = memorySql();
   reg = new Registry(sql);
   store = new ServiceStore(sql);
-  const bindings = new Map<string, Fetcher>([["sales-quote.test", { fetch: (r: Request) => quote.app.fetch(r) } as unknown as Fetcher]]);
+  // The registry adds its discovery token to reads of a service's host (platform/api describe.ts); do the same here.
+  const asAlmanac = async (r: Request) => { const h = new Headers(r.headers); h.set("authorization", `Bearer ${await describeToken("sales.quote")}`); return quote.app.fetch(new Request(r, { headers: h })); };
+  const bindings = new Map<string, Fetcher>([["sales-quote.test", { fetch: asAlmanac } as unknown as Fetcher]]);
   deps = { registry: reg, store, frozen: new Frozen(fsFileSource(root), "https://almanac.test"), fetch: createSafeFetch({ bindings, development: false, resolve: async () => ["104.16.0.1"] }), issuer: ISS, development: false, schema };
   await reg.createService({ id: "sales.quote", name: "Quote", domain: "sales", owner_team: "CPQ", contact_email: "cpq@example.com", allowed_host: "sales-quote.test" }, "admin");
   await reg.createService({ id: "sales.agent", name: "Agent", domain: "sales", owner_team: "AI", contact_email: "ai@example.com", allowed_host: "sales-agent.test" }, "admin");
@@ -57,7 +59,7 @@ describe("registration", () => {
     const r = await registerVersion(await svc("sales.agent"), MANIFEST, deps, "svc_test");
     expect(r.status).toBe(422);
     expect(r.report.errors[0]).toMatch(/must be on sales.agent's allowed host/);
-    const inline = await evaluateManifest("sales.agent", { manifest: await (await quote.app.request("/.well-known/service-manifest.json")).json() }, deps);
+    const inline = await evaluateManifest("sales.agent", { manifest: await (await quote.describeGet("/.well-known/service-manifest.json")).json() }, deps);
     expect(inline.report.errors.join("\n")).toMatch(/Manifest id sales.quote does not match sales.agent/);
   });
 

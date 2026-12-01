@@ -1,7 +1,7 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import { A2uiRequest, AGENT_ACTIONS, DEMO_OPPORTUNITIES, CAPACITIES_TB, TERMS_MONTHS, cfgToQuoteFields, completeCfg, type AccessTokenClaims, type DemoOpportunity } from "@purplestar/contracts";
+import { A2uiRequest, AGENT_ACTIONS, DEMO_OPPORTUNITIES, CAPACITIES_TB, TERMS_MONTHS, cfgToQuoteFields, completeCfg, type AccessTokenClaims, type DemoOpportunity, DESCRIBE_SCOPE } from "@purplestar/contracts";
 import { parseBearer, wwwAuthenticate, type VerifyResult } from "@purplestar/auth";
 import { fromLlm, matchOpportunity, parseIntent, sliderCapacity, type Intent, type LlmIntent } from "./intent.js";
 import { HELP, STEP_IDS, compareReply, createdReply, fieldsStep, opportunityStep, summaryStep, textReply, type StepId } from "./replies.js";
@@ -41,10 +41,17 @@ export function createApp(deps: Deps) {
     return r.claims;
   };
 
+  // Discovery files (manifest, OpenAPI, examples) go only to Almanac, with its short-lived discovery token.
+  const describe = async (c: Context, next: () => Promise<void>) => {
+    const r = await deps.verify(c.req.raw, DESCRIBE_SCOPE);
+    if (!r.ok) return c.json({ error: r.error, message: r.description }, r.status, { "www-authenticate": wwwAuthenticate(r) });
+    await next();
+  };
+
   app.get("/health", (c) => c.json({ ok: true, version: AGENT_VERSION }));
-  app.get("/.well-known/service-manifest.json", (c) => c.json(manifest(deps.config)));
-  app.get("/examples/:name{[a-z0-9-]+\\.json}", (c) => {
-    const name = c.req.param("name").replace(/\.json$/, "");
+  app.get("/.well-known/service-manifest.json", describe, (c) => c.json(manifest(deps.config)));
+  app.get("/examples/:name{[a-z0-9-]+\\.json}", describe, (c) => {
+    const name = (c.req.param("name") ?? "").replace(/\.json$/, "");
     if (!EXAMPLE_NAMES.includes(name)) return c.json({ error: "not_found" }, 404);
     const catalogs = manifest(deps.config).interfaces.a2ui.catalogs.map((x) => `${x.id}@${x.minVersion}`);
     return c.json({ name, catalogs, ...exampleMessages(name) });

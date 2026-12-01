@@ -4,7 +4,8 @@
 // active builder. The builder approves the client and the client gets a short-lived access token (plus a refresh
 // token). Headless agents can still send their builder key (Authorization: Bearer bld_...) instead.
 // Nothing at /mcp is anonymous. The library (@cloudflare/workers-oauth-provider) stores grants in OAUTH_KV, hashed.
-import { OAuthProvider, AuthorizationError, CimdFetchError, type OAuthHelpers } from "@cloudflare/workers-oauth-provider";
+// Every token the library issues (code exchange, refresh) re-checks the builder and is written to the audit log.
+import { OAuthProvider, OAuthError, AuthorizationError, CimdFetchError, type OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import type { Hono } from "hono";
 import { accessIdentity } from "@purplestar/auth";
 import { verifyBuilder } from "@almanac/core";
@@ -53,7 +54,7 @@ const page = (title: string, body: string, status = 200, headers?: Headers) => {
 };
 
 /** GET and POST /oauth/authorize, on the registry's own Hono app (the provider's defaultHandler). */
-export function mountAuthorize(app: Hono<{ Bindings: Env }>) {
+export function mountAuthorize<E extends { Bindings: Env }>(app: Hono<E>) {
   const fail = (e: unknown) => {
     if (e instanceof AuthorizationError && e.redirectTo) return Response.redirect(e.redirectTo, 302);
     if (e instanceof AuthorizationError || e instanceof CimdFetchError) {
@@ -126,6 +127,18 @@ export function providerFor(env: Env, opts: { api: (req: Request, env: Env, ctx:
     accessTokenTTL: ACCESS_TTL,
     refreshTokenTTL: REFRESH_TTL,
     resourceMetadata: { resource: `${iss}/mcp`, authorization_servers: [iss], resource_name: "Almanac MCP" },
+    // Code exchange and refresh: the builder must still be active (a suspended builder's grant is revoked), and every
+    // issued token is audited.
+    tokenExchangeCallback: async ({ grantType, props, clientId, env: e }) => {
+      const p = props as BuilderProps;
+      const registry = depsFor(e as Env).registry;
+      const b = p?.builderId ? await registry.getBuilder(p.builderId) : null;
+      if (!b || b.status !== "active") {
+        await registry.audit(`builder:${p?.builderId ?? "unknown"}`, "mcp.token.refused", p?.builderId ?? null, { grant: grantType, client: clientId });
+        throw new OAuthError("invalid_grant", { description: "This builder is suspended or no longer exists. Ask an Almanac admin." });
+      }
+      await registry.audit(`builder:${b.id}`, "mcp.token", b.id, { grant: grantType, client: clientId });
+    },
     // The fallback for agents without a browser: a builder key as the bearer token.
     resolveExternalToken: async ({ token, env: e }) => {
       if (!token.startsWith("bld_")) return null;

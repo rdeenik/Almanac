@@ -89,7 +89,7 @@ export function Home() {
         </div>
       </section>
 
-      <p className="text-center text-sm text-slate-400">Prototype: all data is illustrative. The MCP server needs a builder sign-in; the catalog, package and service pages are public for now and go behind SSO before any real data.</p>
+      <p className="text-center text-sm text-slate-400">Prototype: all data is illustrative. Almanac is for signed-in builders: these pages, the MCP server, the REST API and every download need a sign-in or a credential, and each use is written to the audit log.</p>
     </div>
   );
 }

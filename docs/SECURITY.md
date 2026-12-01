@@ -1,15 +1,15 @@
 # Security model
 
-Real protection with no interactive login anywhere except the admin pages. Agents, services, portals and builders authenticate with credentials and short-lived tokens. All data in this prototype is illustrative.
+Almanac is reachable from the internet by design, and nothing on it is anonymous: every download, read, build step and use needs a credential or a sign-in, and is written to the audit log. People sign in through Cloudflare Access; agents, services, portals and builds use credentials and short-lived tokens. All data in this prototype is illustrative.
 
 ## Principals and credentials
 
 | Principal | Credential | Prefix | Issued by | Used for |
 |---|---|---|---|---|
 | Admin (a person) | Cloudflare Access login and an allowlisted email | none | Cloudflare | Admin pages and admin API only |
-| Builder (a person and their agents) | Builder sign-in (Cloudflare Access email, then an OAuth access token for their MCP client), or a builder key for agents without a browser | `bld_` (key only) | Admin pages (builder record, key) | The Almanac MCP server (every tool), sandbox apps, app registration |
-| App (portal or other consumer) | Client ID and client secret | `app_` | Admin pages, or self-service sandbox with a builder key | Exchanged for access tokens to call services |
-| Service | Registration key, plus its own client ID and secret | `svc_` and `app_` | Admin pages, when the service is created | Registering versions; calling other services |
+| Builder (a person and their agents) | Builder sign-in (Cloudflare Access email, then an OAuth access token for their MCP client), or a builder key for agents without a browser | `bld_` (key only) | Admin pages (builder record, key) | The Almanac MCP server (every tool), the registry site, REST and downloads, sandbox apps, app registration |
+| App (portal or other consumer) | Client ID and client secret | `app_` | Admin pages, or self-service sandbox with a builder key | Exchanged for access tokens to call services; the secret (or a token) also authenticates the app's package installs |
+| Service | Registration key, plus its own client ID and secret | `svc_` and `app_` | Admin pages, when the service is created | Registering versions; validation and downloads in its build; calling other services |
 
 - Every secret is 32 random bytes, base64url, with its prefix. It is shown **once**.
 - Almanac stores only the SHA-256 hash and the first 8 characters (for display and audit).
@@ -31,17 +31,18 @@ Almanac is the prototype's token issuer (OAuth 2.0 client credentials).
 
 | From | To | How |
 |---|---|---|
-| Browser | Its own portal | Public pages. The browser calls only `/bff/*` on its own origin. No token, secret or service URL reaches the browser (checked by `npm run smoke:live`). CSP `connect-src 'self'` |
+| Browser | Its own portal | Cloudflare Access sign-in (partner and seller portals; the proposal page uses a capability link, below). The browser calls only `/bff/*` on its own origin. No token, secret or service URL reaches the browser (checked by `npm run smoke:live`). CSP `connect-src 'self'` |
 | Portal BFF | Service | Client credentials → token, cached until 60 s before expiry (single flight). Service binding in the account. Only `authorization` and `content-type` are forwarded; nothing the browser sends (cookies, persona headers) reaches the service. Actions are only forwarded to the service that owns them |
 | Agent service | Quote service | Service binding. The agent forwards the caller's token, which already lists `sales.quote` in its audience, so the quote service sees the original app and persona. A production build uses token exchange (on-behalf-of) instead |
 | Service | Almanac | Registration with the `svc_` key, which only registers its own service. Token verification uses cached JWKS (refresh every 10 minutes or on an unknown `kid`; cached keys are kept if Almanac is down) |
 | Builder's agent | Almanac MCP | **Every call needs a signed-in builder.** No credential gets `401` with `WWW-Authenticate: Bearer resource_metadata=…` (RFC 9728), which MCP clients follow to Almanac's sign-in: dynamic client registration, authorization code with PKCE (S256), `/oauth/authorize` behind a Cloudflare Access application (email code) whose email must belong to an active builder, a consent page (client name, redirect host, a warning for local apps; no framing, single-use form handle), then an access token (1 hour) and refresh token (30 days), stored hashed in KV (`@cloudflare/workers-oauth-provider` 1.2.4). Agents without a browser send `Authorization: Bearer bld_…` instead; an invalid key gets 401. The builder is checked on every call, so suspending a builder ends their sessions at once |
-| Builder's agent | Almanac REST | Discovery reads are public (below). Writes need the builder key |
+| Builder's agent, build, app or service | Almanac REST and downloads | **Every request needs a caller** (`platform/api/src/principal.ts`): `Authorization: Bearer` with a builder key, a service's registration key, an app's (or service's) client secret, or an access token Almanac issued; or, for people in a browser, the Cloudflare Access session of an active builder (`CF_Authorization` cookie, reads only, so a cross-site request can't change anything). A bearer credential that fails is refused; it never falls back to the cookie. Suspended builders, apps and services are refused. Writes check the kind of caller too: registration only with that service's key, sandbox apps only with a builder key, dependencies only by the app or the builder who created it. Responses are `private` (never in a shared cache). npm installs send `ALMANAC_TOKEN` through `.npmrc` (`//<host>/:_authToken=${ALMANAC_TOKEN}`), which npm sends only to that host |
+| Almanac | A service's discovery files | Manifest, OpenAPI and examples are served only to Almanac's **discovery token**: subject `almanac:registry`, audience that one service, scope `service:describe` only, 60 seconds, sent only to the service's allowed host. `verifyToken` refuses a token with `service:describe` on every other route, and app tokens don't carry the scope. `/health` stays open (status and version only) |
 | Admin | Admin pages | Cloudflare Access on the workers.dev URL (preview URLs off), plus in code: the `Cf-Access-Jwt-Assertion` JWT (team JWKS, issuer, audience) and the `ADMIN_EMAILS` allowlist. State-changing requests must come from the admin's own origin (CSRF) |
 | Customer (anyone with the link) | Proposal portal | A capability URL: `/proposals/<quoteId>?t=<exp>.<sig>`, where `sig` is HMAC-SHA256 over `proposal:<quoteId>:<exp>` with `PROPOSAL_SHARE_SECRET`, a 32-byte secret held only by `sales.proposal` (signs) and `proposal-portal` (verifies). Valid 30 days, compared in constant time. A missing, expired, altered or other quote's token gets the same 404, checked before anything is read. The page is sent with `Referrer-Policy: no-referrer`, `Cache-Control: private, no-store`, `X-Robots-Tag: noindex` and a CSP of `default-src 'none'` (inline styles and `data:` images only). Rotating the secret (`scripts/set-share-secret.ts`) revokes every link |
 | Proposal portal | `sales.proposal` | Service binding with the portal's **own** app client: persona `customer`, scope `proposal:read`, audience `sales.proposal` only. The portal refuses a token with any other persona. `GET /proposals/:id/data` answers only customer-persona callers, and `sales.proposal` reads the quote and TCO with its own customer credentials, so no partner price, discount or margin can reach the page |
 | `sales.proposal` | `sales.quote` (store the link) | `proposal.create` stores the link on the quote with the **caller's** token (`POST /quotes/:id/proposal`, `quote:write`, https URLs only), so the caller's own permission decides |
-| Seller (a person) | Seller portal | Cloudflare Access on the workers.dev URL (preview URLs off), plus in code on every `/bff/*` call: the same Access JWT check (shared with the admin, in `@purplestar/auth`) and the `ALLOWED_EMAILS` allowlist. Fails closed when Access isn't configured. The local dev bypass works only with `ENVIRONMENT=development` on localhost. The partner portal is public for the demo (partner pricing only) |
+| Seller (a person) | Seller portal | Cloudflare Access on the workers.dev URL (preview URLs off), plus in code on every `/bff/*` call: the same Access JWT check (shared with the admin, in `@purplestar/auth`) and the `ALLOWED_EMAILS` allowlist. Fails closed when Access isn't configured. The local dev bypass works only with `ENVIRONMENT=development` on localhost. **The partner portal works the same way** (its own Access application and allowlist) |
 
 **Portal BFF writes.** Every `/bff/*` POST must be `content-type: application/json`, and is refused when `Sec-Fetch-Site` is `cross-site` or `Origin` is present and isn't the portal's own origin. So a page on another site can't drive a portal's credentials with a `text/plain` form post (which needs no CORS preflight). `demo:reset` is on the seller client only, behind the seller Access login.
 
@@ -49,15 +50,28 @@ Services verify every request: signature, `iss`, `exp`, their own ID in `aud`, a
 
 Permissions are enforced in the service: fields a persona may not see (discount, margin, partner price) are removed before the response is built. Callers without `quote:write` get a read-only surface.
 
-## What is public, and why
+## What is open, and why
 
-So installs and discovery work, these need no credential (all data is illustrative): catalogs, packages, skills, design tokens, service docs and the service list, over the public pages and REST. The MCP server is not public: every MCP call needs a signed-in builder or a builder key. Before any real data, the public reads go behind SSO too.
+Only what a client needs before it can have a credential: `/health` (status and version), the JWKS and OAuth metadata (`/.well-known/*`), the token endpoint, MCP client registration (`/oauth/register`, rate limited), and each service's `/health`. The builder sign-in page sits behind its own Cloudflare Access application. Everything else (site pages, REST, catalogs, packages, skills, schemas, MCP, portals, service discovery files) needs a caller.
+
+## Audit log
+
+Every check-in is written to the audit log (admin → Audit, filter by actor, action or subject), with the caller, never a secret, a token or a tool's arguments or results:
+
+| Who | Actions |
+|---|---|
+| Agents (MCP) | `mcp.authorize` (sign-in and consent), `mcp.token` (each code exchange and refresh; `mcp.token.refused` for a suspended builder, whose grant is then revoked), `mcp.connect` (session start), `mcp.tool` (tool name), `mcp.resource` (skill read) |
+| Builds and installs | `download` (catalog, package tarball, skill, schema: path and caller), `credential.use` (which secret, by prefix) |
+| Apps and services | `token.issue` / `token.refused` (every access token: the app's check-in, at least every 15 minutes while in use), `service.register` (and `service.register.rejected`), `api.read` / `api.call` (REST, with path) |
+| People | `web.view` (registry page views by builder), plus Cloudflare Access's own login log; admin actions as before |
+
+Each check-in also updates the credential's `last_used_at`, shown as "Last check-in" on the admin's Services and Apps pages.
 
 The local dev bypass for the admin works only when `ENVIRONMENT=development`, `DEV_ADMIN_EMAIL` is set **and** the host is localhost. A unit test proves it is off in the deployed configuration.
 
 ## Outbound fetches by Almanac
 
-Manifests, example payloads, OpenAPI documents, agent cards and health URLs are fetched only from the service's **allowed host** (set by an admin). In-account services are reached through service bindings. Anything else must be HTTPS, must not be an IP literal or a private name, and must not resolve (DNS over HTTPS) to a private range. Redirects are not followed. 5 second timeout, 256 KB limit, no credentials sent.
+Manifests, example payloads, OpenAPI documents, agent cards and health URLs are fetched only from the service's **allowed host** (set by an admin). In-account services are reached through service bindings. Anything else must be HTTPS, must not be an IP literal or a private name, and must not resolve (DNS over HTTPS) to a private range. Redirects are not followed. 5 second timeout, 256 KB limit. The only credential sent is the 60-second discovery token for that service (above).
 
 ## Abuse protection
 

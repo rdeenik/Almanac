@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-/** Same-origin reads of the public REST API. No credentials. */
+/** Same-origin reads of the REST API. The browser's Cloudflare Access session (a cookie) signs them; reads only. */
 export function useApi<T>(path: string | null): { data: T | null; error: string | null; loading: boolean } {
   const [state, set] = useState<{ data: T | null; error: string | null; loading: boolean }>({ data: null, error: null, loading: !!path });
   useEffect(() => {

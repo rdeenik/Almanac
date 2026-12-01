@@ -12,7 +12,7 @@ export function Packages() {
   return (
     <section>
       <PageHeader eyebrow="Frozen tarballs" title="Packages">
-        A published version never changes. Ask <Code>POST /api/v1/resolve</Code> (or the MCP <Code>resolve</Code> tool) for the exact versions your services need, rather than picking by hand.
+        A published version never changes. Ask <Code>POST /api/v1/resolve</Code> (or the MCP <Code>resolve</Code> tool) for the exact versions your services need, rather than picking by hand. Downloads need a credential: add <Code>//{location.host}/:_authToken=${"{"}ALMANAC_TOKEN{"}"}</Code> to the app's <Code>.npmrc</Code>, with the app's client secret or your builder key in <Code>ALMANAC_TOKEN</Code>.
       </PageHeader>
       {loading && <Loading />}
       {error && <ErrorNote>{error}</ErrorNote>}

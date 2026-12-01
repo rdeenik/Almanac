@@ -18,9 +18,11 @@ export interface Env {
   ALMANAC_SIGNING_KEY_PREVIOUS?: string;
   /** MCP builder sign-in: OAuth grants and tokens (hashed) of @cloudflare/workers-oauth-provider. */
   OAUTH_KV: KVNamespace;
-  /** Cloudflare Access in front of /mcp/authorize: team domain and that application's AUD tag (both public values). */
+  /** Cloudflare Access in front of /oauth/authorize: team domain and that application's AUD tag (both public values). */
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD_MCP?: string;
+  /** The Access application in front of the registry's own pages (people in a browser). Public value. */
+  ACCESS_AUD_WEB?: string;
   /** Local dev only (ENVIRONMENT=development on localhost): the builder email the sign-in page assumes. */
   DEV_BUILDER_EMAIL?: string;
 }

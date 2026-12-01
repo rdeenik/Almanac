@@ -56,11 +56,13 @@ If your service calls another service, get a token from `{{PLATFORM_URL}}/oauth/
 
 | Endpoint | Auth | Purpose |
 |---|---|---|
-| `GET /.well-known/service-manifest.json` | Public | Your manifest (step 4) |
+| `GET /.well-known/service-manifest.json` | Discovery token | Your manifest (step 4) |
 | `GET /health` | Public | 200 with `{ "ok": true, "version": "<semver>" }` |
 | `POST /a2ui` | Token | Open requests and user actions, returns A2UI server messages |
-| `GET /examples/<name>.json` | Public | Example payloads listed in the manifest, one per surface and persona |
-| `GET /openapi.json` | Public | If you list an `api` interface |
+| `GET /examples/<name>.json` | Discovery token | Example payloads listed in the manifest, one per surface and persona |
+| `GET /openapi.json` | Discovery token | If you list an `api` interface |
+
+**Discovery files go only to Almanac.** Almanac reads them with its own token: subject `almanac:registry`, your service ID in `aud`, scope `service:describe` only, valid 60 seconds. Verify it like any token, with `service:describe` as the required scope. And refuse a token carrying `service:describe` on every other route (`@purplestar/auth` `verifyToken` does both). Builders see your manifest and examples through Almanac.
 
 Notes.
 - Call `get_catalog` on `{{PLATFORM_URL}}/mcp` or `GET {{PLATFORM_URL}}/api/v1/catalogs/<name>` for every component, its props and usage instructions. Follow the A2UI message format exactly.
@@ -141,7 +143,7 @@ Keep the version in one place and use it for the manifest and `/health`.
 
 ## Step 6. Validate before registering
 
-1. `POST {{PLATFORM_URL}}/api/v1/validate/manifest` with your manifest. No key needed.
+1. `POST {{PLATFORM_URL}}/api/v1/validate/manifest` with your manifest, sent with your registration key (or a builder key) as `Authorization: Bearer`. Every Almanac request needs a credential.
 2. `POST {{PLATFORM_URL}}/api/v1/validate/payload` with each example and your declared catalogs.
 3. Fix every error. Treat warnings as errors unless the user says otherwise.
 
@@ -157,22 +159,18 @@ const base = process.env.ALMANAC_URL!;
 const id = process.env.ALMANAC_SERVICE_ID!;
 const key = process.env.ALMANAC_REGISTRATION_KEY!;
 const publicUrl = process.env.PUBLIC_URL!;
-const version = SERVICE_VERSION; // the same constant /health returns
-
-const existing = await fetch(`${base}/api/v1/services/${id}/versions/${version}`);
-if (existing.status === 404) {
-  const res = await fetch(`${base}/api/v1/services/${id}/versions`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ manifestUrl: `${publicUrl}/.well-known/service-manifest.json` }),
-  });
-  const report = await res.json();
-  if (!report.accepted) {
-    console.error("Almanac registration rejected", report.errors);
-    process.exitCode = 1;
-  } else {
-    console.log("Almanac registration accepted", version, report.warnings);
-  }
+// Almanac reads the manifest itself (with its discovery token). Registering identical content again is a no-op (200).
+const res = await fetch(`${base}/api/v1/services/${id}/versions`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+  body: JSON.stringify({ manifestUrl: `${publicUrl}/.well-known/service-manifest.json` }),
+});
+const report = await res.json();
+if (res.status !== 200 && res.status !== 201) {
+  console.error("Almanac registration rejected", report.errors ?? report.message);
+  process.exitCode = 1;
+} else {
+  console.log("Almanac registration accepted", report.warnings);
 }
 ```
 
@@ -180,6 +178,7 @@ Rules for this code.
 - Never log the key, the `Authorization` header or the full request.
 - A failed registration fails the build step loudly, but the deployed service keeps running.
 - `PUBLIC_URL` must be the host the admin registered. Almanac rejects manifests from any other host.
+- If your service installs Almanac packages (tarball URLs), add `//<almanac host>/:_authToken=${ALMANAC_TOKEN}` to its `.npmrc` and set `ALMANAC_TOKEN` to the registration key in the build environment. Every download is audited under your service.
 
 Then confirm the service appears at `{{PLATFORM_URL}}/services/<id>` with the new version, every interface you listed, and a healthy status.
 

@@ -144,7 +144,7 @@ describe("POST /a2ui", () => {
     const open = async (t: Awaited<ReturnType<typeof setup>>) => JSON.stringify(await (await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042", step: 2 }), await t.tokenFor("partner"))).json());
     expect(await open(off)).not.toContain("StatRow");
     expect(await open(on)).toContain("StatRow");
-    const m = await (await on.app.request("/.well-known/service-manifest.json")).json();
+    const m = await (await on.describeGet("/.well-known/service-manifest.json")).json();
     expect(m.version).toBe("2.3.1");
     expect(m.interfaces.a2ui.catalogs).toEqual([{ id: expect.stringContaining("/a2ui/catalogs/sales/v2/catalog.json"), minVersion: "2.0" }]);
     expect((await (await on.app.request("/health")).json()).version).toBe("2.3.1");
@@ -171,13 +171,23 @@ describe("service-to-service and public endpoints", () => {
     expect((await t.post("/reset", {}, await t.tokenFor("seller"))).status).toBe(403);
     expect((await t.post("/reset", {}, await t.tokenFor("seller", ["quote:write", "demo:reset"]))).status).toBe(200);
   });
-  it("serves manifest, health, OpenAPI and examples without a token", async () => {
+  it("serves manifest, OpenAPI and examples only to Almanac's discovery token; health to anyone", async () => {
     const t = await setup();
-    const m = await (await t.app.request("/.well-known/service-manifest.json")).json();
+    expect((await t.app.request("/health")).status).toBe(200);
+    for (const path of ["/.well-known/service-manifest.json", "/openapi.json", "/examples/quote-builder-step1-partner.json"]) {
+      expect((await t.app.request(path)).status, path).toBe(401);
+      // An app token (even one for this service) doesn't open discovery files; another service's discovery token neither.
+      expect((await t.app.request(path, { headers: { authorization: `Bearer ${await t.tokenFor("seller")}` } })).status, path).toBe(403);
+      expect((await t.describeGet(path, "sales.agent")).status, path).toBe(401);
+    }
+    // A discovery token opens nothing else.
+    expect((await t.post("/a2ui", t.action("quote.open", { quoteId: "Q-1042" }), await t.describeToken())).status).toBe(403);
+    expect((await t.app.request("/quotes", { headers: { authorization: `Bearer ${await t.describeToken()}` } })).status).toBe(403);
+    const m = await (await t.describeGet("/.well-known/service-manifest.json")).json();
     expect(m).toMatchObject({ id: "sales.quote", version: "2.2.1", schemaVersion: "1" });
-    expect((await t.app.request("/openapi.json")).status).toBe(200);
+    expect((await t.describeGet("/openapi.json")).status).toBe(200);
     for (const url of m.interfaces.a2ui.surfaces[0].examples) {
-      const ex = await (await t.app.request(new URL(url).pathname)).json();
+      const ex = await (await t.describeGet(new URL(url).pathname)).json();
       expect(ex.messages.length).toBeGreaterThan(0);
       if (ex.persona !== "seller") expect(text(ex)).not.toContain("margin");
     }

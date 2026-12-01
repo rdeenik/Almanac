@@ -8,6 +8,8 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  // No preview URLs: Access covers only the workers.dev hostname.
+  "preview_urls": false,
   "assets": {
     "directory": "./dist-assets",
     "binding": "ASSETS",
@@ -80,6 +82,8 @@
     // everyone while the AUD is still a placeholder.
     "ACCESS_TEAM_DOMAIN": "https://sweet-wind-bc3f.cloudflareaccess.com",
     "ACCESS_AUD_MCP": "89339340d685032907cf5c70d6f2d004e99da7a7d87825814397407436ec05a7",
+    // The "Almanac registry" Access application (the site pages). Machine paths bypass Access and check credentials in code.
+    "ACCESS_AUD_WEB": "a21318893f32e15279dd5e352727d1088407ea8e08452cf03c6750d6ab8f496f",
     "SERVICE_BINDINGS": "sales-quote.rdeenik.workers.dev=SALES_QUOTE,sales-agent.rdeenik.workers.dev=SALES_AGENT,sales-tco.rdeenik.workers.dev=SALES_TCO,sales-proposal.rdeenik.workers.dev=SALES_PROPOSAL"
   },
   "observability": {

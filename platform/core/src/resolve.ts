@@ -103,6 +103,8 @@ export async function resolve(req: ResolveRequest, d: ResolveDeps): Promise<Reso
       "@purplestar/tokens": { version: tv, tarball: t.tarball, integrity: t.integrity },
     },
     install: `npm install ${r.tarball} ${t.tarball} ${peers.join(" ")}`,
+    // Tarballs need a credential: npm sends ALMANAC_TOKEN only to Almanac's host with this .npmrc line.
+    npmrc: `//${new URL(r.tarball).host}/:_authToken=\${ALMANAC_TOKEN}`,
     rendererSetup: rendererSnippet(catalogs, theme),
     auth: { tokenEndpoint: `${issuer}/oauth/token`, issuer, jwksUrl: `${issuer}/.well-known/jwks.json`, grant: "client_credentials", clientAuth: "HTTP Basic", scopes, audiences: picked.map((p) => p.m.id) },
     notes: [

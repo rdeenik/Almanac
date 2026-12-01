@@ -20,3 +20,12 @@ export const TOKEN_TTL_SECONDS = 15 * 60;
 export const TOKEN_REFRESH_MARGIN_SECONDS = 60;
 
 export const SECRET_PREFIXES = { builder: "bld", app: "app", service: "svc" } as const;
+
+/**
+ * Almanac reads a service's discovery files (manifest, OpenAPI, examples) with a 60-second token that carries only
+ * this scope, its own subject and the service's ID as audience. Services serve those files to this scope only, and
+ * refuse a token with this scope everywhere else.
+ */
+export const DESCRIBE_SCOPE = "service:describe";
+export const ALMANAC_SUBJECT = "almanac:registry";
+export const DESCRIBE_TOKEN_TTL_SECONDS = 60;

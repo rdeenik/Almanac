@@ -343,7 +343,8 @@ app.get("/audit", async (c) => {
   const rows = (await reg(c).listAudit(q ? 1000 : 300)).filter((r) => !q || `${r.actor} ${r.action} ${r.subject ?? ""}`.toLowerCase().includes(q)).slice(0, 300);
   return c.html(page("Audit log", c.get("email"), html`
 <form method="get" action="/audit" class="card flex flex-col gap-3 p-3 sm:flex-row"><input class="input flex-1" type="search" name="q" value="${q}" placeholder="Filter by actor, action or subject" aria-label="Filter"><button class="btn btn-primary">Filter</button></form>
-${intro("Every admin action, every credential use, token issuance and registration.")}
+${intro("Every admin action and every check-in: agents (mcp.*), builds and installs (download), apps and services (token.issue, api.*, service.register), page views (web.view) and credential use.")}
+<p class="flex flex-wrap gap-2 text-sm">${[["All", ""], ["Agents", "mcp."], ["Downloads", "download"], ["Tokens", "token."], ["API", "api."], ["Registrations", "service.register"], ["Page views", "web.view"], ["Refusals", "refused"]].map(([label, f]) => html`<a class="btn${f === q ? " btn-primary" : ""}" href="/audit${f ? `?q=${encodeURIComponent(f)}` : ""}">${label}</a>`)}</p>
 ${table(["When", "Actor", "Action", "Subject", "Details"], rows.map((r) => html`<tr><td class="whitespace-nowrap text-slate-500">${r.at.slice(0, 19).replace("T", " ")}</td><td><code class="code">${r.actor}</code></td><td class="font-medium text-slate-800">${r.action}</td><td>${r.subject ?? ""}</td><td class="max-w-md break-all font-mono text-xs text-slate-500">${r.details ?? ""}</td></tr>`), "No matching entries.")}`));
 });
 

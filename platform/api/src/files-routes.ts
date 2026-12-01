@@ -1,15 +1,17 @@
-// Frozen files: catalogs, package tarballs and indexes, skills, the manifest schema.
+// Frozen files: catalogs, package tarballs and indexes, skills, the manifest schema. Every route here needs a caller
+// (requireCaller("download") in index.ts), so responses are private: no shared cache may keep them.
 import { Hono } from "hono";
 import { assetsFileSource, substitute, Frozen } from "@almanac/core";
 import type { Env } from "./env.js";
 import { zip } from "./zip.js";
+import type { Vars } from "./middleware.js";
 
-type H = { Bindings: Env };
+type H = { Bindings: Env; Variables: Vars };
 export const files = new Hono<H>();
 const base = (env: Env) => env.PLATFORM_URL.replace(/\/$/, "");
 export const frozenFor = (env: Env) => new Frozen(assetsFileSource(env.ASSETS), base(env));
-const IMMUTABLE = "public, max-age=31536000, immutable";
-const SHORT = "public, max-age=300";
+const IMMUTABLE = "private, max-age=31536000, immutable";
+const SHORT = "private, max-age=300";
 const json = (body: unknown, cache: string) => new Response(JSON.stringify(body, null, 2), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache } });
 
 // Raw staged files carry the {{PLATFORM_URL}} token; they are only served through the routes below.

@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { CATALOG_IDS } from "@purplestar/contracts";
 import { Frozen, loadDeclaredCatalogs, validatePayload, parseCatalogRef } from "../src/index.js";
 import { fsFileSource } from "../src/fs-files.js";
-import { setup } from "../../../services/quote-service/test/helpers.js";
+import { setup, describeGet } from "../../../services/quote-service/test/helpers.js";
 
 const frozen = new Frozen(fsFileSource(resolve(__dirname, "../../..")), "https://almanac.test");
 const load = (refs: string[]) => loadDeclaredCatalogs(frozen, refs.map((r) => parseCatalogRef(r)!));
@@ -12,7 +12,7 @@ describe("validate payload", () => {
   it("accepts every quote service example", async () => {
     const { app } = await setup({ powerSpace: true });
     for (const step of [1, 2, 3]) for (const p of ["partner", "seller", "customer"]) {
-      const ex = await (await app.request(`/examples/quote-builder-step${step}-${p}.json`)).json() as { messages: unknown[]; catalogs: string[] };
+      const ex = await (await describeGet(app, `/examples/quote-builder-step${step}-${p}.json`, "sales.quote")).json() as { messages: unknown[]; catalogs: string[] };
       expect(ex.catalogs).toEqual([`${CATALOG_IDS.salesV2}@2.0`]);
       const { docs, errors } = await load(ex.catalogs);
       expect(errors).toEqual([]);
@@ -85,7 +85,7 @@ describe("TCO and proposal service examples", () => {
     const { createApp: tcoApp } = await import("../../../services/tco-service/src/app.js");
     const { createApp: proposalApp } = await import("../../../services/proposal-service/src/app.js");
     const cfg = { publicUrl: "https://x.test", tokenIssuer: "https://almanac.test" };
-    const verify = async () => ({ ok: false }) as never;
+    const verify = async () => ({ ok: true, claims: {} }) as never; // discovery files only check that a token verified
     const apps = [
       tcoApp({ verify, quotes: { get: async () => { throw new Error("unused"); } }, config: { ...cfg, serviceId: "sales.tco" } }),
       proposalApp({ verify, upstreams: {} as never, config: { ...cfg, serviceId: "sales.proposal" } }),

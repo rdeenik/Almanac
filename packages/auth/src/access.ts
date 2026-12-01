@@ -15,6 +15,23 @@ export interface AccessSettings {
   devEmail?: string;
   /** Wording for refusals, for example "Almanac admin" or "seller portal". */
   what?: string;
+  /**
+   * Also accept the CF_Authorization cookie. Only for read requests on paths Access doesn't sit in front of (a site's
+   * own API calls): a cookie rides along on cross-site requests, so never use it to authorize a change.
+   */
+  cookie?: boolean;
+}
+
+/** The Access JWT from the header Access adds, or (when allowed) from the CF_Authorization cookie. */
+function accessJwt(req: Request, cookie: boolean | undefined): string | null {
+  const h = req.headers.get("cf-access-jwt-assertion");
+  if (h) return h;
+  if (!cookie) return null;
+  for (const part of (req.headers.get("cookie") ?? "").split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === "CF_Authorization" && v.length) return v.join("=");
+  }
+  return null;
 }
 
 export type AccessIdentity = { ok: true; email: string; via: "access" | "dev-bypass" } | { ok: false; status: 403; reason: string; email?: string };
@@ -35,7 +52,7 @@ export async function accessIdentity(req: Request, s: AccessSettings, getKey?: J
   const url = new URL(req.url);
   const what = s.what ?? "this app";
   if (accessDevBypassActive(s, url)) return { ok: true, email: s.devEmail!.trim().toLowerCase(), via: "dev-bypass" };
-  const jwt = req.headers.get("cf-access-jwt-assertion");
+  const jwt = accessJwt(req, s.cookie);
   if (!jwt) return { ok: false, status: 403, reason: "No Cloudflare Access session. Sign in through Cloudflare Access." };
   if (!s.teamDomain?.startsWith("https://") || !s.aud || s.aud.startsWith("<")) {
     return { ok: false, status: 403, reason: `Access is not configured for ${what} (ACCESS_TEAM_DOMAIN / ACCESS_AUD).` };

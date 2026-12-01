@@ -27,7 +27,7 @@ You use Almanac while you build. At runtime your app calls services directly, wi
 1. Connect the MCP server at `{{PLATFORM_URL}}/mcp` (Streamable HTTP). **Every MCP call needs a signed-in Almanac builder.** Two ways:
    - **Sign in (preferred).** Add the server without a header. Your MCP client gets a `401` that points to Almanac's sign-in and opens it in the user's browser (in Claude Code: `/mcp`, then Authenticate). The user signs in with their builder email through Cloudflare Access and clicks Allow. You never see a secret.
    - **Builder key (agents without a browser).** If the environment variable `ALMANAC_BUILDER_KEY` is set, send it as `Authorization: Bearer` on the connection instead.
-2. If neither works, stop and ask the user to sign in, or to get builder access from an Almanac admin. Never ask them to paste a key into chat. The REST endpoints at the end of this file are a read-only fallback for discovery (catalogs, packages and services are public); writes need the builder key there.
+2. If neither works, stop and ask the user to sign in, or to get builder access from an Almanac admin. Never ask them to paste a key into chat. The REST endpoints at the end of this file are a fallback with the same rules: nothing on Almanac is anonymous, so every request sends `Authorization: Bearer $ALMANAC_BUILDER_KEY`. Every call, download and sign-in is written to Almanac's audit log.
 
 ## Workflow
 
@@ -40,7 +40,9 @@ Call `get_service` for each candidate. Read its interfaces, surfaces, inputs, ou
 ### 3. Resolve versions
 Call `resolve` with the chosen services and the theme (`helix`, `command-center`, `classic`, or ask the user). Use exactly what it returns.
 - If it reports a conflict, show it to the user with the options it gives. Don't pick versions by hand.
-- Run the install command it returns. Packages install from tarball URLs of the form `{{PLATFORM_URL}}/packages/purplestar-a2ui-react/<version>.tgz`; always take the versions from `resolve`, never from this example.
+- Packages install from tarball URLs of the form `{{PLATFORM_URL}}/packages/purplestar-a2ui-react/<version>.tgz`; always take the versions from `resolve`, never from this example.
+- **Downloads need a credential.** Put the `npmrc` line `resolve` returns in the app's `.npmrc` (`//<almanac host>/:_authToken=${ALMANAC_TOKEN}`), so npm sends `ALMANAC_TOKEN` to Almanac and nowhere else. `ALMANAC_TOKEN` is the app's client secret (step 5) or the builder key. Set it from a file, never print it: `export ALMANAC_TOKEN="$(sed -n 's/^APP_CLIENT_SECRET=//p' .dev.vars)"`. In CI (for example Workers Builds), store the app's client secret as a build secret named `ALMANAC_TOKEN`.
+- Then run the install command it returns. Get the credentials (step 5) first if the app has none yet.
 
 ### 4. Scaffold
 For a new app, call `scaffold_app` and write the files it returns. They include:
@@ -49,7 +51,7 @@ For a new app, call `scaffold_app` and write the files it returns. They include:
 - **Theme.** The theme CSS from `@purplestar/tokens`.
 
 ### 5. Get credentials
-Call `create_sandbox_app` (needs the builder key) with the app name and services. It returns a client ID and secret **once**, plus the exact commands to store them. Run those commands immediately so the values go straight into the app's secrets (`APP_CLIENT_ID`, `APP_CLIENT_SECRET`). Don't echo, log or repeat them.
+Call `create_sandbox_app` with the app name and services. It returns a client ID and secret **once**, plus the exact commands to store them. Run those commands immediately so the values go straight into the app's secrets (`APP_CLIENT_ID`, `APP_CLIENT_SECRET`) and into `.dev.vars` for local work. Don't echo, log or repeat them. The client secret is also the app's `ALMANAC_TOKEN` for package installs (step 3).
 
 Sandbox apps get the `customer` persona and read scopes only. If the app needs another persona or write access, tell the user an Almanac admin has to promote the app.
 
@@ -81,6 +83,7 @@ Call `resolve` again. If versions changed, read the changes on `{{PLATFORM_URL}}
 | Service unreachable | The service is down | Show a clear retry message |
 
 ## REST fallback
+Every request needs `Authorization: Bearer $ALMANAC_BUILDER_KEY` (an app may also use its own access token or client secret).
 - `GET {{PLATFORM_URL}}/api/v1/services?q=<text>&persona=<persona>`
 - `GET {{PLATFORM_URL}}/api/v1/services/<id>`
 - `GET {{PLATFORM_URL}}/api/v1/catalogs/<name>`

@@ -1,14 +1,14 @@
 import { Hono } from "hono";
 import { Registry, d1Sql, handleTokenRequest, authServerMetadata, oauthError } from "@almanac/core";
 import type { Env } from "./env.js";
-import { bodyLimit, rateLimit, clientIp } from "./middleware.js";
+import { bodyLimit, rateLimit, clientIp, requireCaller, type Vars } from "./middleware.js";
 import { signingKey, jwks } from "./keys.js";
 import { files } from "./files-routes.js";
 import { rest } from "./rest.js";
 import { handleMcp } from "./mcp.js";
 import { mountAuthorize, providerFor } from "./oauth.js";
 
-type H = { Bindings: Env };
+type H = { Bindings: Env; Variables: Vars };
 const app = new Hono<H>();
 const issuer = (env: Env) => env.PLATFORM_URL.replace(/\/$/, "");
 export const registryFor = (env: Env) => new Registry(d1Sql(env.DB));
@@ -37,14 +37,20 @@ app.get("/.well-known/oauth-authorization-server", (c) => c.json(authServerMetad
 app.use("/oauth/authorize", rateLimit((e) => e.RL_TOKEN, (r) => `authz:${clientIp(r)}`));
 mountAuthorize(app);
 
-// ---- REST API and frozen files ----
-app.use("/api/*", rateLimit((e) => e.RL_PUBLIC, (r) => `pub:${clientIp(r)}`));
+// ---- everything below needs a caller (principal.ts) and is written to the audit log ----
+const publicLimit = rateLimit((e) => e.RL_PUBLIC, (r) => `pub:${clientIp(r)}`);
+
+// REST API
+app.use("/api/*", publicLimit, requireCaller("api"));
 app.route("/api/v1", rest);
 app.all("/api/*", (c) => c.json({ error: "not_found" }, 404));
+
+// Frozen files: catalogs, package tarballs, skills, schemas
+for (const p of ["/a2ui/*", "/packages/*", "/skills/*", "/schemas/*"]) app.use(p, publicLimit, requireCaller("download"));
 app.route("/", files);
 
-// ---- static site (SPA) ----
-app.all("*", rateLimit((e) => e.RL_PUBLIC, (r) => `pub:${clientIp(r)}`), (c) => c.env.ASSETS.fetch(c.req.raw));
+// The registry's own pages (SPA): people signed in through Cloudflare Access
+app.all("*", publicLimit, requireCaller("web"), (c) => c.env.ASSETS.fetch(c.req.raw));
 
 /** Grant type of a token request, read from a copy so the body stays intact for whoever handles it. */
 async function grantType(req: Request) {
@@ -60,6 +66,10 @@ export default {
     // One authorization server, one token endpoint: apps use client credentials (Almanac's ES256 tokens); MCP clients
     // use the authorization-code and refresh grants (the provider's tokens).
     if (url.pathname === "/oauth/token" && (await grantType(req)) === "client_credentials") return app.fetch(req, env, ctx);
+    // The provider's own endpoints (client registration, code and refresh grants) are rate limited like the token endpoint.
+    if ((url.pathname === "/oauth/register" || url.pathname === "/oauth/token") && env.RL_TOKEN && !(await env.RL_TOKEN.limit({ key: `oauth:${clientIp(req)}` })).success) {
+      return Response.json({ error: "rate_limited", message: "Too many requests. Slow down and retry shortly." }, { status: 429, headers: { "retry-after": "30" } });
+    }
     const provider = providerFor(env, {
       api: async (r, e, c) => {
         const limited = e.RL_PUBLIC ? !(await e.RL_PUBLIC.limit({ key: `mcp:${clientIp(r)}` })).success : false;

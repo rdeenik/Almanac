@@ -4,7 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 /** 64 KB. */
 export const MAX_BODY_BYTES = 64 * 1024;
 import { z } from "zod";
-import { A2uiRequest, QUOTE_ACTIONS, QuoteId, OpportunityId, CAPACITIES_TB, TERMS_MONTHS, WORKLOADS, FIELDS, fieldByKey, fieldByQuoteKey, parseFieldValue, type AccessTokenClaims, type QuoteAction, type Persona } from "@purplestar/contracts";
+import { A2uiRequest, QUOTE_ACTIONS, QuoteId, OpportunityId, CAPACITIES_TB, TERMS_MONTHS, WORKLOADS, FIELDS, fieldByKey, fieldByQuoteKey, parseFieldValue, type AccessTokenClaims, type QuoteAction, type Persona, DESCRIBE_SCOPE } from "@purplestar/contracts";
 import type { VerifyResult } from "@purplestar/auth";
 import { wwwAuthenticate, scopesOf, parseBearer } from "@purplestar/auth";
 import { price, priceForPersona } from "./pricing.js";
@@ -116,11 +116,18 @@ export function createApp(deps: Deps) {
   };
 
   // ---------- public ----------
+  // Discovery files (manifest, OpenAPI, examples) go only to Almanac, with its short-lived discovery token.
+  const describe = async (c: Context, next: () => Promise<void>) => {
+    const r = await deps.verify(c.req.raw, DESCRIBE_SCOPE);
+    if (!r.ok) return c.json({ error: r.error, message: r.description }, r.status, { "www-authenticate": wwwAuthenticate(r) });
+    await next();
+  };
+
   app.get("/health", (c) => c.json({ ok: true, version: serviceVersion(deps.config.powerSpace) }));
-  app.get("/.well-known/service-manifest.json", (c) => c.json(manifest(deps.config)));
-  app.get("/openapi.json", (c) => c.json(openapi(deps.config.publicUrl, deps.config.powerSpace)));
-  app.get("/examples/:name{[a-z0-9-]+\\.json}", (c) => {
-    const name = c.req.param("name").replace(/\.json$/, "");
+  app.get("/.well-known/service-manifest.json", describe, (c) => c.json(manifest(deps.config)));
+  app.get("/openapi.json", describe, (c) => c.json(openapi(deps.config.publicUrl, deps.config.powerSpace)));
+  app.get("/examples/:name{[a-z0-9-]+\\.json}", describe, (c) => {
+    const name = (c.req.param("name") ?? "").replace(/\.json$/, "");
     if (!EXAMPLE_NAMES.includes(name)) return c.json({ error: "not_found" }, 404);
     const [, step, persona] = /step(\d)-(\w+)$/.exec(name)!;
     const q = { ...seedQuote("2026-01-01T00:00:00.000Z"), step: Number(step) };
