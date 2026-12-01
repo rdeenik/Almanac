@@ -1,5 +1,5 @@
 {
-  "$description": "Helix: the default light theme. Warm cloud white with Pure Orange, Antonio display type, soft cards and roomy spacing (partner portal).",
+  "$description": "Helix: the default light theme. Warm cloud white with the brand orange, Antonio display type, soft cards and roomy spacing (partner portal).",
   "$extensions": {
     "purplestar": {
       "name": "Helix",
@@ -43,7 +43,7 @@
     },
     "primary": {
       "$type": "color",
-      "$value": "{color.pure-orange}"
+      "$value": "{color.brand-orange}"
     },
     "primary-strong": {
       "$type": "color",

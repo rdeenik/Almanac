@@ -1,5 +1,5 @@
 // MCP validate_app: static checks on what an app shares about itself, plus the compatibility check.
-import { tokens as TOKENS, COMPAT_V1 } from "@purplestar/tokens";
+import { tokens as TOKENS, ALIASES } from "@purplestar/tokens";
 import { validateApp, type ResolveDeps } from "./resolve.js";
 
 export type Severity = "error" | "warning" | "info";
@@ -66,11 +66,11 @@ export async function checkApp(files: AppFiles, d: ResolveDeps & { serviceHosts:
   }
 
   // ---- tokens: only customizable ones may be overridden ----
-  const theme = (files.theme ?? "pure1") as keyof typeof TOKENS;
-  const known = TOKENS[theme] ?? TOKENS.pure1;
+  const theme = (files.theme ?? "classic") as keyof typeof TOKENS;
+  const known = TOKENS[theme] ?? TOKENS.classic;
   for (const [k, v] of Object.entries(files.tokenOverrides ?? {})) {
-    // 1.x names (--ps-color-accent, ...) resolve through the compatibility layer to the 2.x token they use.
-    const viaCompat = /^var\((--ps-theme-[a-z0-9-]+)\)$/.exec(COMPAT_V1[k] ?? "")?.[1];
+    // Alias names (--ps-color-accent, ...) resolve to the semantic token they stand for.
+    const viaCompat = /^var\((--ps-theme-[a-z0-9-]+)\)$/.exec(ALIASES[k] ?? "")?.[1];
     const t = known.find((x) => x.cssVar === k || x.name === k || `--ps-${x.name.replace(/\./g, "-")}` === k || (viaCompat && x.cssVar === viaCompat));
     if (!t) add("error", "unknown-token", `${k} is not a PurpleStar token`);
     else if (!t.customizable) add("error", "locked-token", `${t.name} is a locked base token. Only tokens marked customizable may be overridden.`);

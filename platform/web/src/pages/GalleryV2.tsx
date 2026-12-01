@@ -6,7 +6,7 @@ import quoteExamples from "@purplestar/catalogs/examples/quote/examples.json";
 import agentExamples from "@purplestar/catalogs/examples/quote-agent/examples.json";
 
 type Example = { title: string; messages: Record<string, unknown>[] };
-const THEMES = ["helix", "command-center", "pure1", "proposal"] as const;
+const THEMES = ["helix", "command-center", "classic", "proposal"] as const;
 const materialize = (e: Example[]) => JSON.parse(JSON.stringify(e).split("{{PLATFORM_URL}}").join(PLATFORM_URL)) as Example[];
 const EXAMPLES = [...materialize(quoteExamples as Example[]), ...materialize(agentExamples as Example[])];
 
@@ -45,7 +45,7 @@ export function GalleryV2() {
       <nav className="mb-6 flex flex-wrap gap-1.5">{names.map((n) => <a key={n} href={`#v2-${n}`} className="badge hover:bg-violet-50 hover:text-violet-700">{n}</a>)}</nav>
       <div className="space-y-6">
         {names.map((n) => {
-          const meta = (doc.components[n] as { description?: string; metadata?: { extensions?: { everpure?: { instructions?: string } } } });
+          const meta = (doc.components[n] as { description?: string; metadata?: { extensions?: { purplestar?: { instructions?: string } } } });
           const example = EXAMPLES.find((e) => e.title === n);
           return (
             <article key={n} id={`v2-${n}`} className="card scroll-mt-24">
@@ -56,7 +56,7 @@ export function GalleryV2() {
               <div className="grid gap-6 p-5 lg:grid-cols-2">
                 <div className="min-w-0 space-y-4">
                   <p className="text-sm text-slate-700">{meta.description}</p>
-                  {meta.metadata?.extensions?.everpure?.instructions && <div className="callout callout-info"><strong>Agent instructions.</strong> {meta.metadata.extensions.everpure.instructions}</div>}
+                  {meta.metadata?.extensions?.purplestar?.instructions && <div className="callout callout-info"><strong>Agent instructions.</strong> {meta.metadata.extensions.purplestar.instructions}</div>}
                   <div className="table-wrap"><table className="tbl"><thead><tr><th>Property</th><th>Description</th></tr></thead>
                     <tbody>{props(doc, n).map((p) => <tr key={p.name}><td className="whitespace-nowrap"><code className="code">{p.name}</code>{p.required ? <span className="text-rose-600"> *</span> : null}</td><td className="text-xs text-slate-600">{p.description}</td></tr>)}</tbody></table></div>
                 </div>

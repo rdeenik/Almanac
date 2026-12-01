@@ -1,13 +1,13 @@
 {
   "name": "@purplestar/tokens",
   "versions": {
-    "3.0.0": {
-      "tarball": "{{PLATFORM_URL}}/packages/purplestar-tokens/3.0.0.tgz",
-      "sha256": "fb5444f382ac5e2bb35da5c1779f77d278dc5ecf9f597c8fb8a221fc4fbcf25d",
-      "integrity": "sha512-T2/Zfw7LShkhM2+AEh+nbb/Q42V8PzvOnIJrChIJQekaTJmQBSPL1o2nunvWDEhXGICMN/IQm2bCAq9jI0sbLg==",
+    "1.0.0": {
+      "tarball": "{{PLATFORM_URL}}/packages/purplestar-tokens/1.0.0.tgz",
+      "sha256": "126dca05c0f6b81bb1905cf3230496e8ad0ed8a480f3dea84211e45be604af74",
+      "integrity": "sha512-DBiQLMrnL3KmCjkXNzRYkfs04guoF1jz92/lmN4vj2LzCVGdgUWetVG5pLUbNt4J+tmfxi1cBRe6SmSL3VEsfA==",
       "peerDependencies": {},
-      "releasedAt": "2026-11-30T15:44:06.909Z"
+      "releasedAt": "2026-12-01T14:31:06.399Z"
     }
   },
-  "latest": "3.0.0"
+  "latest": "1.0.0"
 }

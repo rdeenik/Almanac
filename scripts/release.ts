@@ -61,8 +61,8 @@ export function planRelease(opts: { bumps?: Record<string, string>; now?: string
   for (const src of CATALOG_SOURCES) {
     const text = readFileSync(join(root, src.file), "utf8");
     const doc = JSON.parse(text);
-    const version: string = doc.metadata?.extensions?.everpure?.version;
-    if (!/^\d+\.\d+$/.test(version ?? "")) { errors.push(`${src.file}: metadata.extensions.everpure.version must be "major.minor"`); continue; }
+    const version: string = doc.metadata?.extensions?.purplestar?.version;
+    if (!/^\d+\.\d+$/.test(version ?? "")) { errors.push(`${src.file}: metadata.extensions.purplestar.version must be "major.minor"`); continue; }
     if (Number(version.split(".")[0]) !== src.major) { errors.push(`${src.file}: version ${version} is not in major v${src.major}`); continue; }
     if (!String(doc.catalogId).includes(TOKEN)) { errors.push(`${src.file}: catalogId must use the ${TOKEN} token so the frozen file is host-independent`); continue; }
     const canonical = JSON.stringify(doc, null, 2) + "\n";

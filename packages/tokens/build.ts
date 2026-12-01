@@ -1,10 +1,10 @@
-// @purplestar/tokens 2.x build. DTCG sources (tokens/base.tokens.json palette + tokens/themes/*.tokens.json semantic
+// @purplestar/tokens build. DTCG sources (tokens/base.tokens.json palette + tokens/themes/*.tokens.json semantic
 // themes) become:
 //   dist/css/themes.css      palette on :root, every theme scoped to .ps-theme-<id> / [data-ps-theme="<id>"],
 //                            mapped onto the upstream --a2ui-* variables, plus --chart-* variables
 //   dist/css/fonts.css       @font-face rules for the self-hosted fonts in dist/fonts (OFL licences included)
-//   dist/css/compat-v1.css   the 1.x variable names (--ps-color-bg, ...) defined from the new semantic tokens
-//   dist/css/<theme>.css     fonts + themes + compat (drop-in replacement for the 1.x per-theme files)
+//   dist/css/aliases.css     short alias variables (--ps-color-bg, ...) defined from the semantic tokens; the renderer's core/v1 and sales/v1 components use them
+//   dist/css/<theme>.css     fonts + themes + aliases, for one theme
 //   dist/css/all.css         same, every theme
 //   dist/index.js(.d.ts)     resolved tokens for Almanac (design page, get_design_tokens, validate_app)
 //   dist/chart-themes.js     typed chart themes (@purplestar/tokens/chart-themes)
@@ -116,8 +116,8 @@ const A2UI_MAP: Record<string, string> = {
   "--a2ui-font-size-m": v("font-size"), "--a2ui-font-family-title": v("type-family-display"), "--a2ui-font-family-monospace": v("type-family-mono"),
 };
 
-/** The 1.x variable names, defined from the 2.x semantic tokens. Documented in README.md. */
-export const COMPAT_V1: Record<string, string> = {
+/** Short alias names, defined from the semantic tokens. Documented in README.md. */
+export const ALIASES: Record<string, string> = {
   "--ps-color-bg": v("background"), "--ps-color-surface": v("surface"), "--ps-color-surface-2": v("surface-muted"),
   "--ps-color-text": v("text"), "--ps-color-text-muted": v("text-muted"), "--ps-color-border": v("border"),
   "--ps-color-accent": v("action-bg"), "--ps-color-accent-contrast": v("action-fg"),
@@ -135,11 +135,11 @@ export const COMPAT_V1: Record<string, string> = {
   "--ps-density-control-height": v("sizing-control-height"), "--ps-density-row-padding": v("sizing-cell-pad"),
   "--ps-density-gap": `calc(${v("density")} * 1.5)`,
 };
-// Every 1.x token must have a mapping.
+// Every alias in tokens/aliases.source.json must have a mapping.
 {
-  const v1 = flatten(read("tokens-v1/base.json")).map((t) => cssVar(t.path));
-  const missing = v1.filter((n) => !(n in COMPAT_V1));
-  if (missing.length) throw new Error(`compat-v1 misses ${missing.join(", ")}`);
+  const v1 = flatten(read("tokens/aliases.source.json")).map((t) => cssVar(t.path));
+  const missing = v1.filter((n) => !(n in ALIASES));
+  if (missing.length) throw new Error(`aliases miss ${missing.join(", ")}`);
 }
 
 const selector = (id: string) => (id === "helix" ? `:root, .ps-theme-helix, [data-ps-theme="helix"]` : `.ps-theme-${id}, [data-ps-theme="${id}"]`);
@@ -155,7 +155,7 @@ for (const th of built) {
 themesCss += `\n${themed}, [data-ps-theme] {\n  background: var(--ps-theme-background);\n  color: var(--ps-theme-text);\n  font-family: var(--ps-theme-type-family-body);\n  font-size: var(--ps-theme-font-size);\n}\n`;
 themesCss += `\n:where(${themed}, [data-ps-theme]) :focus-visible {\n  outline: var(--ps-theme-focus-width) solid var(--ps-theme-focus-ring);\n  outline-offset: var(--ps-theme-focus-offset);\n}\n`;
 
-const compatCss = `/* @purplestar/tokens compat-v1: the 1.x variable names, defined from the 2.x semantic tokens. Generated. */\n:root, ${themed}, [data-ps-theme] {\n${Object.entries(COMPAT_V1).map(([k, val]) => `  ${k}: ${val};`).join("\n")}\n}\n`;
+const aliasCss = `/* @purplestar/tokens aliases: short variable names, defined from the semantic tokens. Generated. */\n:root, ${themed}, [data-ps-theme] {\n${Object.entries(ALIASES).map(([k, val]) => `  ${k}: ${val};`).join("\n")}\n}\n`;
 
 // ---------- fonts ----------
 const FONT_PACKAGES: Record<string, { pkg: string; weights: number[] }> = {
@@ -185,14 +185,14 @@ const facesFor = (fams: Set<string>) => fontFaces(fontFiles.filter((f) => fams.h
 // ---------- write ----------
 const header = `/* @purplestar/tokens ${read("package.json").version}. Generated; do not edit. */\n`;
 writeFileSync(resolve(here, "dist/css/themes.css"), themesCss);
-writeFileSync(resolve(here, "dist/css/compat-v1.css"), compatCss);
+writeFileSync(resolve(here, "dist/css/aliases.css"), aliasCss);
 writeFileSync(resolve(here, "dist/css/fonts.css"), header + fontFaces(fontFiles, "../fonts/"));
 for (const th of built) {
-  // Per-theme file: palette, every theme's variables (so nested theme switches work), this theme's fonts, compat.
-  writeFileSync(resolve(here, `dist/css/${th.id}.css`), header + facesFor(familiesOf(th)) + themesCss + compatCss);
-  writeFileSync(resolve(here, `dist/css/${th.id}-vars.css`), header + themesCss + compatCss);
+  // Per-theme file: palette, every theme's variables (so nested theme switches work), this theme's fonts, aliases.
+  writeFileSync(resolve(here, `dist/css/${th.id}.css`), header + facesFor(familiesOf(th)) + themesCss + aliasCss);
+  writeFileSync(resolve(here, `dist/css/${th.id}-vars.css`), header + themesCss + aliasCss);
 }
-writeFileSync(resolve(here, "dist/css/all.css"), header + fontFaces(fontFiles, "../fonts/") + themesCss + compatCss);
+writeFileSync(resolve(here, "dist/css/all.css"), header + fontFaces(fontFiles, "../fonts/") + themesCss + aliasCss);
 
 const version = read("package.json").version;
 const themesOut = built.map(({ tokens, ...th }) => ({ ...th, tokens: tokens.map(({ css: _css, ...t }) => t) }));
@@ -208,7 +208,7 @@ const resolved = Object.fromEntries(built.map((th) => [th.id, th.tokens.map((t) 
 const meta = Object.fromEntries(built.map((th) => [th.id, { name: th.name, scheme: th.scheme, description: th.description }]));
 writeFileSync(resolve(here, "dist/index.js"),
   `export const TOKENS_VERSION = ${JSON.stringify(version)};\nexport const THEMES = ${JSON.stringify(THEMES)};\nexport const THEME_META = ${JSON.stringify(meta)};\n` +
-  `export const base = ${JSON.stringify(baseTokens)};\nexport const tokens = ${JSON.stringify(resolved)};\nexport const COMPAT_V1 = ${JSON.stringify(COMPAT_V1)};\n` +
+  `export const base = ${JSON.stringify(baseTokens)};\nexport const tokens = ${JSON.stringify(resolved)};\nexport const ALIASES = ${JSON.stringify(ALIASES)};\n` +
   `export { CHART_THEMES, CHART_THEME_IDS } from "./chart-themes.js";\n` +
   `export const cssVar = (name) => "var(--ps-" + name.replace(/\\./g, "-") + ")";\n`);
 writeFileSync(resolve(here, "dist/index.d.ts"),
@@ -217,7 +217,7 @@ writeFileSync(resolve(here, "dist/index.d.ts"),
   `export interface BaseToken { name: string; cssVar: string; type: string; value: string; group: string; description: string | null; customizable: false }\n` +
   `export declare const TOKENS_VERSION: string;\nexport declare const THEMES: Theme[];\n` +
   `export declare const THEME_META: Record<Theme, { name: string; scheme: "light" | "dark"; description: string }>;\n` +
-  `export declare const base: BaseToken[];\nexport declare const tokens: Record<Theme, ResolvedToken[]>;\nexport declare const COMPAT_V1: Record<string, string>;\n` +
+  `export declare const base: BaseToken[];\nexport declare const tokens: Record<Theme, ResolvedToken[]>;\nexport declare const ALIASES: Record<string, string>;\n` +
   `export { CHART_THEMES, CHART_THEME_IDS, type ChartTheme, type ChartThemeId } from "./chart-themes.js";\n` +
   `export declare const cssVar: (name: string) => string;\n`);
 console.log(`[tokens] ${version}: ${baseTokens.length} palette tokens, ${built.length} themes x ${built[0].tokens.length} semantic tokens, ${fontFiles.length} font files, contrast OK`);

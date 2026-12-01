@@ -4,43 +4,43 @@
       "name": "core",
       "major": 1,
       "version": "1.0",
-      "sha256": "e3c60ba453e1fb83fc6bcb828223861b85412290edfe4f9c108b20f8dcb3feba",
-      "frozenAt": "2026-11-26T23:58:59.056Z"
+      "sha256": "1ee5d3297f15c414cbc4d68549b4171901cf5f8a53a19fd998bb7001d9848813",
+      "frozenAt": "2026-12-01T14:31:06.399Z"
     },
     {
       "name": "core",
       "major": 1,
       "version": "1.1",
-      "sha256": "12c9c53bd58aff371b068dcc6eafa1bb713e5e9824816dfc8edb44587aaea2f9",
-      "frozenAt": "2026-11-29T22:17:56.784Z"
+      "sha256": "1a29b40697b197583f0b348da1ace48e0f0a8f66239cd05f559ef17c94585e6e",
+      "frozenAt": "2026-12-01T14:31:06.399Z"
     },
     {
       "name": "sales",
       "major": 1,
       "version": "1.0",
-      "sha256": "c1ba806caafd66cd61b4da0ce096b952176ed8dd030bead20e09d3a451c67fcf",
-      "frozenAt": "2026-11-26T23:58:59.056Z"
+      "sha256": "c331db66375ebcfcd9c60f1380c58575ffd414d90d11c457375d56d759773b26",
+      "frozenAt": "2026-12-01T14:31:06.399Z"
     },
     {
       "name": "sales",
       "major": 1,
       "version": "1.1",
-      "sha256": "ff127645a17e84b5dbc2a2a89b30b3f23f171270fa4d298f3aac0d98be6bb3b0",
-      "frozenAt": "2026-11-26T23:58:59.056Z"
+      "sha256": "6af3616729db8f431eabf6a0d4a78e0e4136ecbc2b6c121a38b42e47a0cc9339",
+      "frozenAt": "2026-12-01T14:31:06.399Z"
     },
     {
       "name": "sales",
       "major": 1,
       "version": "1.2",
-      "sha256": "539d01b5e9ba148a46d22cbda2a371bc1fe074eab0cc7f3a3e514f364050dacf",
-      "frozenAt": "2026-11-29T01:59:20.110Z"
+      "sha256": "7c6253cf8e40cbae38e19209bfb2a679a0d0dd58eec40a16f6a80b83ede5f9c3",
+      "frozenAt": "2026-12-01T14:31:06.399Z"
     },
     {
       "name": "sales",
       "major": 2,
       "version": "2.0",
-      "sha256": "57de9efb7eaa7d86d5ceb26beabba3824ca52dae836e25f97b4df9232708b6c7",
-      "frozenAt": "2026-11-29T22:17:56.784Z"
+      "sha256": "83fb1560f61c5cf8768025dea1f8c83d99ff621c3ac14d1d3ae88145752312ce",
+      "frozenAt": "2026-12-01T14:31:06.399Z"
     }
   ]
 }

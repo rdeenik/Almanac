@@ -1,8 +1,8 @@
 {
-  "$description": "Pure1: crisp, neutral light theme for customer-facing portals.",
+  "$description": "Classic: crisp, neutral light theme for customer-facing portals.",
   "$extensions": {
     "purplestar": {
-      "name": "Pure1",
+      "name": "Classic",
       "scheme": "light"
     }
   },
@@ -43,7 +43,7 @@
     },
     "primary": {
       "$type": "color",
-      "$value": "{color.pure-orange}"
+      "$value": "{color.brand-orange}"
     },
     "primary-strong": {
       "$type": "color",

@@ -140,7 +140,7 @@ export function validatePayload(messages: unknown, docs: Map<string, CatalogDoc>
 }
 
 const shortName = (id: string) => { const p = parseCatalogId(id); return p ? `${p.name}/v${p.major}` : id; };
-const version = (d: CatalogDoc) => d.metadata?.extensions?.everpure?.version ?? "?";
+const version = (d: CatalogDoc) => d.metadata?.extensions?.purplestar?.version ?? "?";
 
 function childRefs(c: Record<string, unknown>): string[] {
   const out: string[] = [];

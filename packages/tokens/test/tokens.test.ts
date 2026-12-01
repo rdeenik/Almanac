@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { tokens, THEMES, base, COMPAT_V1 } from "../dist/index.js";
+import { tokens, THEMES, base, ALIASES } from "../dist/index.js";
 // @ts-expect-error plain ESM helper
 import { checkThemes, ratio } from "../scripts/check-contrast.mjs";
 
 const css = (f: string) => readFileSync(new URL(`../dist/css/${f}`, import.meta.url), "utf8");
 
-describe("@purplestar/tokens 2.x", () => {
+describe("@purplestar/tokens", () => {
   it("has four themes with an identical semantic token set", () => {
-    expect(THEMES).toEqual(["helix", "command-center", "pure1", "proposal"]);
+    expect(THEMES).toEqual(["helix", "command-center", "classic", "proposal"]);
     const names = (t: string) => tokens[t as keyof typeof tokens].map((x) => x.name).sort().join();
     for (const t of THEMES) expect(names(t)).toBe(names("helix"));
     expect(base.length).toBeGreaterThan(40);
@@ -29,13 +29,13 @@ describe("@purplestar/tokens 2.x", () => {
     expect(t).toContain("--chart-series-1: var(--ps-theme-chart-series-1)");
   });
 
-  it("compat-v1 defines every 1.x variable from the new semantic tokens", () => {
-    const c = css("compat-v1.css");
+  it("aliases.css defines every alias from the semantic tokens", () => {
+    const c = css("aliases.css");
     for (const name of ["--ps-color-bg", "--ps-color-accent", "--ps-space-3", "--ps-radius-md", "--ps-font-family-base", "--ps-color-bar"]) {
-      expect(COMPAT_V1[name]).toBeTruthy();
+      expect(ALIASES[name]).toBeTruthy();
       expect(c).toContain(`${name}:`);
     }
-    expect(COMPAT_V1["--ps-color-bg"]).toBe("var(--ps-theme-background)");
+    expect(ALIASES["--ps-color-bg"]).toBe("var(--ps-theme-background)");
     expect(css("helix.css")).toContain("--ps-color-accent: var(--ps-theme-action-bg)");
   });
 

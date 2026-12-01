@@ -2,7 +2,7 @@
   "$description": "brand base tokens. Locked: apps must not override these.",
   "color": {
     "$type": "color",
-    "pure-orange": {
+    "brand-orange": {
       "$value": "#ff7023",
       "$description": "Brand primary. CTAs, active states."
     },

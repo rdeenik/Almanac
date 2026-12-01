@@ -47,7 +47,7 @@ export type ResolveResult =
 export async function resolve(req: ResolveRequest, d: ResolveDeps): Promise<ResolveResult> {
   const aliases = d.aliases ?? {};
   if (!req.services?.length) return { ok: false, error: "invalid_request", message: "List at least one service: { services: [{ id, version? }] }" };
-  const theme = req.theme ?? "pure1";
+  const theme = req.theme ?? "classic";
   if (!(THEME_NAMES as readonly string[]).includes(theme)) return { ok: false, error: "invalid_request", message: `Unknown theme ${theme}. Themes: ${THEME_NAMES.join(", ")}` };
 
   // 1. Pick versions.

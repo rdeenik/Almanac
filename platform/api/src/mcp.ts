@@ -18,7 +18,7 @@ const base = (env: Env) => env.PLATFORM_URL.replace(/\/$/, "");
 const SKILLS = ["build-with-purplestar-services", "publish-a-purplestar-service"] as const;
 const ok = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v, null, 2) }] });
 const fail = (message: string) => ({ isError: true, content: [{ type: "text" as const, text: message }] });
-const Theme = z.enum(THEME_NAMES).default("pure1");
+const Theme = z.enum(THEME_NAMES).default("classic");
 const ServiceRef = z.object({ id: z.string().describe("Service ID, for example sales.quote"), version: z.string().optional().describe("Exact version; omit for the latest active") });
 
 function buildServer(env: Env, ctx: ExecutionContext): McpServer {
@@ -90,12 +90,12 @@ function buildServer(env: Env, ctx: ExecutionContext): McpServer {
     const doc = await frozen.catalog(name, major, version);
     if (!doc) return fail(`${name} has no version ${version}. Versions: ${all.map((c) => c.version).join(", ")}`);
     return ok({
-      catalogId: doc.catalogId, version: doc.metadata?.extensions?.everpure?.version, protocolVersion: doc.protocolVersion, instructions: doc.instructions,
+      catalogId: doc.catalogId, version: doc.metadata?.extensions?.purplestar?.version, protocolVersion: doc.protocolVersion, instructions: doc.instructions,
       versions: all.map((c) => c.version),
       components: Object.fromEntries(Object.entries(doc.components).map(([n, def]) => {
         const props = Object.assign({}, ...(def.allOf ?? []).map((p) => p.properties ?? {}));
         delete (props as Record<string, unknown>).component;
-        return [n, { description: def.description, instructions: def.metadata?.extensions?.everpure?.instructions, since: def.metadata?.extensions?.everpure?.since, required: (def.allOf ?? []).flatMap((p) => p.required ?? []).filter((r) => r !== "component"), allowedChildren: def.allowedChildren ?? null, props }];
+        return [n, { description: def.description, instructions: def.metadata?.extensions?.purplestar?.instructions, since: def.metadata?.extensions?.purplestar?.since, required: (def.allOf ?? []).flatMap((p) => p.required ?? []).filter((r) => r !== "component"), allowedChildren: def.allowedChildren ?? null, props }];
       })),
       rules: ["Component IDs are UAX #31 identifiers (letters, digits, underscore).", "Set \"@catalogId\" on a component that is not in the surface's default catalog.", "Bind data with { \"@path\": \"/json/pointer\" }.", "Never send styling; apps theme with tokens."],
     });
@@ -112,7 +112,7 @@ function buildServer(env: Env, ctx: ExecutionContext): McpServer {
     for (const c of await frozen.catalogs()) if (!catalog || c.name === catalog) groups.set(c.name, Math.max(groups.get(c.name) ?? 0, c.major));
     for (const [name, major] of groups) {
       const doc = await frozen.catalog(name, major);
-      for (const [n, def] of Object.entries(doc?.components ?? {})) out.push({ component: n, catalog: `${name}/v${major}`, catalogId: doc!.catalogId, since: def.metadata?.extensions?.everpure?.since, usage: def.metadata?.extensions?.everpure?.instructions ?? def.description, gallery: `${base(env)}/components#${n}` });
+      for (const [n, def] of Object.entries(doc?.components ?? {})) out.push({ component: n, catalog: `${name}/v${major}`, catalogId: doc!.catalogId, since: def.metadata?.extensions?.purplestar?.since, usage: def.metadata?.extensions?.purplestar?.instructions ?? def.description, gallery: `${base(env)}/components#${n}` });
     }
     return ok({ theme, components: out });
   });
@@ -222,11 +222,9 @@ function buildServer(env: Env, ctx: ExecutionContext): McpServer {
   }
 
   // ---------- skills as resources ----------
-  // Old names (before the PurpleStar rename) stay as aliases of the renamed skills.
-  const aliases: [string, string][] = [["build-with-everpure-services", SKILLS[0]], ["publish-an-everpure-service", SKILLS[1]]];
-  for (const [name, file] of [...SKILLS.map((n) => [n, n] as [string, string]), ...aliases]) {
-    server.registerResource(name, `skill://${name}`, { title: name, description: name === file ? `The ${name} skill (SKILL.md)` : `Old name of ${file} (same SKILL.md)`, mimeType: "text/markdown" }, async (uri) => {
-      const t = await assetsFileSource(env.ASSETS).text(`skills/${file}/SKILL.md`);
+  for (const name of SKILLS) {
+    server.registerResource(name, `skill://${name}`, { title: name, description: `The ${name} skill (SKILL.md)`, mimeType: "text/markdown" }, async (uri) => {
+      const t = await assetsFileSource(env.ASSETS).text(`skills/${name}/SKILL.md`);
       return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: t ? substitute(t, base(env)) : "Skill not found." }] };
     });
   }

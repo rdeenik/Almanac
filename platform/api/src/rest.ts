@@ -111,12 +111,12 @@ rest.get("/catalogs/:name", async (c) => {
     const doc = (await frozen.catalog(name, major))!;
     const versions = list.filter((x) => x.major === major).map((x) => x.version);
     out.push({
-      id: doc.catalogId, major, latest: doc.metadata?.extensions?.everpure?.version, versions, instructions: doc.instructions,
+      id: doc.catalogId, major, latest: doc.metadata?.extensions?.purplestar?.version, versions, instructions: doc.instructions,
       components: Object.entries(doc.components).map(([cname, def]) => {
         const props = Object.assign({}, ...(def.allOf ?? []).map((p) => p.properties ?? {})) as Record<string, { description?: string; $ref?: string; type?: string; enum?: unknown[] }>;
         const required = (def.allOf ?? []).flatMap((p) => p.required ?? []);
         return {
-          name: cname, description: def.description, instructions: def.metadata?.extensions?.everpure?.instructions, since: def.metadata?.extensions?.everpure?.since ?? null,
+          name: cname, description: def.description, instructions: def.metadata?.extensions?.purplestar?.instructions, since: def.metadata?.extensions?.purplestar?.since ?? null,
           props: Object.entries(props).filter(([p]) => p !== "component").map(([p, s]) => ({ name: p, required: required.includes(p), type: s.$ref ? s.$ref.split("/").pop() : s.type ?? (s.enum ? "enum" : "any"), enum: s.enum, description: s.description })),
           checkable: (def.allOf ?? []).some((p) => (p as { $ref?: string }).$ref?.endsWith("/Checkable")),
         };
@@ -138,7 +138,7 @@ const writeLimit = rateLimit((e) => e.RL_WRITE, (r) => `w:${clientIp(r)}`);
 
 rest.post("/resolve", writeLimit, async (c) => {
   const b = await body<{ services?: { id: string; version?: string }[]; theme?: string }>(c);
-  if (!b || !Array.isArray(b.services)) return bad(c, 'Send { "services": [{ "id": "sales.quote" }], "theme": "pure1" }');
+  if (!b || !Array.isArray(b.services)) return bad(c, 'Send { "services": [{ "id": "sales.quote" }], "theme": "classic" }');
   const d = depsFor(c.env);
   const r = await resolve({ services: b.services.slice(0, 20), theme: b.theme }, { store: d.store, frozen: d.frozen, linkBase: base(c.env) });
   return c.json(r, r.ok ? 200 : r.error === "conflict" ? 409 : r.error === "not_found" ? 404 : 400);
@@ -179,7 +179,7 @@ async function idFromUrl(env: Env, url: string) {
 
 rest.post("/validate/app", writeLimit, async (c) => {
   const b = await body<{ renderer?: string; tokens?: string; theme?: string; services?: { id: string; version?: string }[] }>(c);
-  if (!b?.renderer || !Array.isArray(b.services)) return bad(c, 'Send { "renderer": "1.0.0", "tokens": "1.0.0", "theme": "pure1", "services": [{ "id": "sales.quote" }] }');
+  if (!b?.renderer || !Array.isArray(b.services)) return bad(c, 'Send { "renderer": "1.0.0", "tokens": "1.0.0", "theme": "classic", "services": [{ "id": "sales.quote" }] }');
   const d = depsFor(c.env);
   const r = await validateApp({ renderer: b.renderer, tokens: b.tokens, theme: b.theme, services: b.services.slice(0, 20) }, { store: d.store, frozen: d.frozen, linkBase: base(c.env) });
   return c.json(r, r.ok ? 200 : 422);

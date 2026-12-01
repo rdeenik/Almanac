@@ -5,7 +5,7 @@ import { CATALOG_IDS } from "@purplestar/contracts";
 import { PageHeader } from "../ui.js";
 import { GalleryV2 } from "./GalleryV2.js";
 
-const THEMES = ["helix", "command-center", "pure1"] as const;
+const THEMES = ["helix", "command-center", "classic"] as const;
 
 function SampleCell({ sample, theme, renderer }: { sample: ComponentSample; theme: string; renderer: "full" | "sales-1.0" }) {
   const id = `${sample.component}-${theme}-${renderer}`;

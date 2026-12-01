@@ -175,7 +175,7 @@ almanac/
   portals/
     partner-portal/           # theme helix, persona partner
     seller-portal/            # theme command-center, persona seller
-    customer-portal/          # theme pure1, built in phase 9 from the skill only
+    customer-portal/          # theme classic, built in phase 9 from the skill only
   a2ui/catalogs/              # published catalog versions, frozen, served as-is
   published/                  # published package tarballs, frozen, served as-is
   schemas/
@@ -220,10 +220,10 @@ Partner and seller portals consume `@purplestar/a2ui-react` and `@purplestar/tok
 - **Parity test:** compare catalog JSON with what `@purplestar/a2ui-react` implements (IDs, protocol version, component and function names, allowed children), not raw JSON strings.
 
 ### Tokens (`@purplestar/tokens`)
-W3C DTCG token files, built to CSS variables per theme. Base PurpleStar tokens are locked. Tokens apps may change carry `$extensions.everpure.customizable: true`. Tokens cover color, font family, radius, spacing and density. Nothing else differs between portals' rendering code.
+W3C DTCG token files, built to CSS variables per theme. Base PurpleStar tokens are locked. Tokens apps may change carry `$extensions.purplestar.customizable: true`. Tokens cover color, font family, radius, spacing and density. Nothing else differs between portals' rendering code.
 - `helix` (partner portal): light, teal accent, soft 8px corners, roomy spacing.
 - `command-center` (seller portal): dark, amber accent, 3px corners, dense spacing.
-- `pure1` (customer portal): light, neutral, PurpleStar orange accent, 6px corners, medium density.
+- `classic` (customer portal): light, neutral, PurpleStar orange accent, 6px corners, medium density.
 
 ### Renderer (`@purplestar/a2ui-react`)
 Peer-depends on `react`, `@a2ui/react`, `@a2ui/web_core`. Exports `createRenderer({ catalogs, catalogAliases, theme, onAction })`, the custom components and an `UnknownComponent` fallback that renders a visible "Needs a newer catalog" placeholder instead of crashing. Declares coverage in `package.json` under `"a2ui": { "catalogs": { "<catalogId>": "<highest minor>" } }`.
@@ -580,7 +580,7 @@ Call `search_services` with the capability the user asked for, and the persona i
 Call `get_service` for each candidate. Read its interfaces, surfaces, inputs, outcomes, actions, the scopes each action needs, personas and example payloads. Check the service supports the persona your app serves. If a service is deprecated, use its replacement.
 
 ### 3. Resolve versions
-Call `resolve` with the chosen services and the theme (`helix`, `command-center`, `pure1`, or ask the user). Use exactly what it returns.
+Call `resolve` with the chosen services and the theme (`helix`, `command-center`, `classic`, or ask the user). Use exactly what it returns.
 - If it reports a conflict, show it to the user with the options it gives. Don't pick versions by hand.
 - Run the install command it returns. Packages install from tarball URLs, for example `npm install {{PLATFORM_URL}}/packages/purplestar-a2ui-react/1.0.0.tgz`.
 
@@ -626,7 +626,7 @@ Call `resolve` again. If versions changed, read the changes on `{{PLATFORM_URL}}
 - `GET {{PLATFORM_URL}}/api/v1/services?q=<text>&persona=<persona>`
 - `GET {{PLATFORM_URL}}/api/v1/services/<id>`
 - `GET {{PLATFORM_URL}}/api/v1/catalogs/<name>`
-- `POST {{PLATFORM_URL}}/api/v1/resolve` with `{ "services": [{ "id": "sales.quote" }], "theme": "pure1" }`
+- `POST {{PLATFORM_URL}}/api/v1/resolve` with `{ "services": [{ "id": "sales.quote" }], "theme": "classic" }`
 - `POST {{PLATFORM_URL}}/api/v1/validate/payload` and `/api/v1/validate/app`
 - `POST {{PLATFORM_URL}}/api/v1/sandbox-apps` with `Authorization: Bearer $ALMANAC_BUILDER_KEY`
 - `PUT {{PLATFORM_URL}}/api/v1/apps/<appId>/dependencies` with `Authorization: Bearer $ALMANAC_BUILDER_KEY`
@@ -851,7 +851,7 @@ Checked against the package typings and bundled JSON schemas in `@a2ui/web_core@
 - **Bindings:** `{ "@path": "/json/pointer" }`. Function calls: `{ "@call": "<name>", "args": {...} }`. `Child` is a component ID, and `ChildList` is either an array of IDs or `{ componentId, path }` (a template).
 - **Action** is `{ event: { name, context?, userMessage? } }` or `{ functionCall: {...} }`.
 - **Catalog document fields:** `$schema`, `$id`, `protocolVersion`, `title`, `description`, `catalogId` (required), `metadata.extensions`, `instructions` (catalog-level markdown), `components` (name → JSON Schema plus `allowedParents`, `allowedChildren` and `metadata.extensions`), `functions` (name → `{ @call, args }` schema plus `returnType`, `allowedCallers`), `$defs` (`anyComponent`, `anyFunction`, leaf types).
-- **Per-component instructions:** a v1.0 `ComponentDefinition` has no `instructions` field. **Decision:** each component's agent guidance goes in its JSON Schema `description`, and the same text goes in `metadata.extensions.everpure.instructions` with the PurpleStar-specific data. Extension keys must be UAX #31 identifiers (no dots), so all PurpleStar data sits under one `everpure` key.
+- **Per-component instructions:** a v1.0 `ComponentDefinition` has no `instructions` field. **Decision:** each component's agent guidance goes in its JSON Schema `description`, and the same text goes in `metadata.extensions.purplestar.instructions` with the PurpleStar-specific data. Extension keys must be UAX #31 identifiers (no dots), so all PurpleStar data sits under one `purplestar` key.
 - **Basic catalog name clash:** the v1.0 basic catalog already has a `ChoicePicker` (`options`, `value` as a DynamicStringList, `variant`, `displayStyle: chips`). `sales/v1` still defines its own `ChoicePicker` as the spec asks. It can be told apart by `@catalogId`, and on a shared surface the sales one wins only where `@catalogId` names `sales/v1`.
 - **React API:** `MessageProcessor` (from `@a2ui/web_core`) is built with `new MessageProcessor(catalogs, actionHandler?, options?)`. Feed it with `processMessages(msgs)` and render with `<A2uiSurface surface={surfaceModel} />`. Custom components use `createComponentImplementation(api, ReactFC)`, where `api = { name, schema: zod, allowedParents?, allowedChildren? }` and the props come resolved, with setters for bound values and actions as callables. Catalogs are `new Catalog(id, "1.0", components, functions)`. Actions arrive at the `actionHandler` as an `ActionPayload { name, surfaceId, sourceComponentId, timestamp, context }`.
 - Since 0.15, `A2uiSurface` renders **nothing** for an unknown component type and reports it through `onError`. The spec's "Needs a newer catalog" placeholder therefore needs an adapter. `packages/a2ui-react` implements one (see the renderer notes in CLAUDE.md).
@@ -872,10 +872,10 @@ Checked against the package typings and bundled JSON schemas in `@a2ui/web_core@
 
 A second implementation of the same idea (the Replit "A2UI Platform") moved further on components and look. Almanac adopted its components and portal look without changing its architecture (Workers, BFFs, signed tokens, safe-fetch, release script). Hand-off: `docs/handoff/almanac-alignment/` (gitignored).
 
-- Both projects had published the same package names and versions with different contents, so everything new is a new version: `@purplestar/tokens` 2.0.0, `@purplestar/a2ui-react` 2.0.0/2.0.1, `core/v1` 1.1 (adds the nine missing A2UI basic components) and a new major **`sales/v2` 2.0** (the reference sales component set and property shapes, which are incompatible with `sales/v1`). Earlier frozen versions are byte-identical.
+- Package versions were reset to 1.0.0 under the PurpleStar name on 2026-12-01 (before any outside use; earlier tarballs deleted): `@purplestar/tokens` 1.0.0, `@purplestar/a2ui-react` 1.0.0. Catalogs: `core/v1` 1.1 (adds the nine missing A2UI basic components) and a new major **`sales/v2` 2.0** (the reference sales component set and property shapes, which are incompatible with `sales/v1`). Earlier frozen versions are byte-identical.
 - `sales/v2` is self-contained (it lists the basic components and functions), keeps Almanac's catalog ID format and keeps per-component agent instructions. The parity test compares each frozen catalog with the renderer's own `Catalog.toJson()`.
 - The renderer picks implementations by catalog ID and version; sales/v1 code is unchanged. Basic components come from `@a2ui/web_core` (Lit custom elements themed through `--a2ui-*`); Text gets a Markdown provider. Renderer tests that touch Lit use happy-dom with containers attached to `document.body`.
-- Tokens 2.0.0: palette on `:root`, four semantic themes scoped to `.ps-theme-<id>` (which also sets background and text, so it goes on the surface area, never page chrome), mapped to `--a2ui-*`, `--chart-*` and typed chart themes. The build fails on any WCAG AA regression or a theme with a different token set. Fonts are self-hosted (Antonio, Inter, JetBrains Mono, IBM Plex Sans Condensed). `compat-v1.css` maps the 1.x names; the portals no longer use it.
-- Quote flow 2.0.0: Catalog (ProductGrid), Configure (ProductHeader, Panels, Field, ChoicePickers, capacity Slider, CheckBox, StatGrid), Quote Builder (DataTable BOM, capacity OptionTable, StatGrid, PriceSummary, SummaryCardList, Dialog, ActionBar). Persona rules unchanged and enforced in the service. Exit and the breadcrumb send `portal.openOpportunities`; Export > Create proposal sends `proposal.create`.
-- TCO and proposal are real services (not stored examples). The reference TCO chart is an image served by the service; Almanac renders TCO as figures and a table instead, so browsers still never call a service.
+- Tokens 1.0.0: palette on `:root`, four semantic themes scoped to `.ps-theme-<id>` (which also sets background and text, so it goes on the surface area, never page chrome), mapped to `--a2ui-*`, `--chart-*` and typed chart themes. The build fails on any WCAG AA regression or a theme with a different token set. Fonts are self-hosted (Antonio, Inter, JetBrains Mono, IBM Plex Sans Condensed). `aliases.css` defines short names (`--ps-color-*`, `--ps-space-*`, ...) that the renderer's core/v1 and sales/v1 components use.
+- Quote flow (see section 8 for the current 2.2 layout): Catalog, Configure and Quote Builder on sales/v2. Persona rules unchanged and enforced in the service. Exit and the breadcrumb send `portal.openOpportunities`; Export > Create proposal sends `proposal.create`.
+- TCO and proposal are real services (not stored examples). The TCO chart is an SVG data URI built by the TCO service (section 8), so browsers still never call a service.
 - Skipped on purpose: the reference registry shell (Almanac keeps its own registry and admin design), Replit auth, generated API hooks, `X-Demo-Persona`.

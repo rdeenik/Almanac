@@ -1,8 +1,8 @@
 {
   "name": "@purplestar/tokens",
-  "version": "3.0.0",
+  "version": "1.0.0",
   "type": "module",
-  "description": "Design tokens (W3C DTCG): a palette and four semantic themes (helix, command-center, pure1, proposal) built to CSS variables, upstream --a2ui-* mappings, chart themes, self-hosted fonts and a 1.x compatibility layer.",
+  "description": "Design tokens (W3C DTCG): a palette and four semantic themes (helix, command-center, classic, proposal) built to CSS variables, upstream --a2ui-* mappings, chart themes, self-hosted fonts, aliases for the core/v1 and sales/v1 components.",
   "files": [
     "dist",
     "tokens",
@@ -36,6 +36,6 @@
     "@fontsource/jetbrains-mono": "^5.3.0"
   },
   "purplestar": {
-    "changes": "3.0.0: renamed from @everpure/tokens 2.0.0 for the PurpleStar brand. Same tokens and themes; every CSS name moves from the ep prefix to ps (--ps-theme-*, .ps-theme-<id>, [data-ps-theme]). 2.0.0: new token architecture. A palette plus four semantic themes (helix, command-center, pure1, proposal) as --ps-theme-* variables scoped to .ps-theme-<id>, mapped onto the upstream --a2ui-* variables, with --chart-* variables and typed chart themes. A WCAG AA contrast gate runs at build time. Fonts: Antonio, Inter, JetBrains Mono and IBM Plex Sans Condensed, self-hosted. css/compat-v1.css keeps the 1.x variable names working."
+    "changes": "1.0.0: first PurpleStar release. A palette plus four semantic themes (helix, command-center, classic, proposal) as --ps-theme-* variables scoped to .ps-theme-<id> and [data-ps-theme], mapped onto the upstream --a2ui-* variables; a brand color for the PurpleStar mark; --chart-* variables and typed chart themes; short alias variables (css/aliases.css) for the core/v1 and sales/v1 components. A WCAG AA contrast gate runs at build time. Fonts: Antonio, Inter, JetBrains Mono and IBM Plex Sans Condensed, self-hosted."
   }
 }

@@ -38,7 +38,7 @@ Call `search_services` with the capability the user asked for, and the persona i
 Call `get_service` for each candidate. Read its interfaces, surfaces, inputs, outcomes, actions, the scopes each action needs, personas and example payloads. Check the service supports the persona your app serves. If a service is deprecated, use its replacement.
 
 ### 3. Resolve versions
-Call `resolve` with the chosen services and the theme (`helix`, `command-center`, `pure1`, or ask the user). Use exactly what it returns.
+Call `resolve` with the chosen services and the theme (`helix`, `command-center`, `classic`, or ask the user). Use exactly what it returns.
 - If it reports a conflict, show it to the user with the options it gives. Don't pick versions by hand.
 - Run the install command it returns. Packages install from tarball URLs of the form `{{PLATFORM_URL}}/packages/purplestar-a2ui-react/<version>.tgz`; always take the versions from `resolve`, never from this example.
 
@@ -84,7 +84,7 @@ Call `resolve` again. If versions changed, read the changes on `{{PLATFORM_URL}}
 - `GET {{PLATFORM_URL}}/api/v1/services?q=<text>&persona=<persona>`
 - `GET {{PLATFORM_URL}}/api/v1/services/<id>`
 - `GET {{PLATFORM_URL}}/api/v1/catalogs/<name>`
-- `POST {{PLATFORM_URL}}/api/v1/resolve` with `{ "services": [{ "id": "sales.quote" }], "theme": "pure1" }`
+- `POST {{PLATFORM_URL}}/api/v1/resolve` with `{ "services": [{ "id": "sales.quote" }], "theme": "classic" }`
 - `POST {{PLATFORM_URL}}/api/v1/validate/payload` and `/api/v1/validate/app`
 - `POST {{PLATFORM_URL}}/api/v1/sandbox-apps` with `Authorization: Bearer $ALMANAC_BUILDER_KEY`
 - `PUT {{PLATFORM_URL}}/api/v1/apps/<appId>/dependencies` with `Authorization: Bearer $ALMANAC_BUILDER_KEY`

@@ -63,7 +63,7 @@ The flag set by `deploy:quote` lasts until the next Workers Build of `sales-quot
 
 1. In **B**, compare the option table in the chat (moment 2) with the term and option tables elsewhere: same component (`OptionTable` from `sales/v2`), same row shape, same selection behaviour. On step 2 of a quote, the **Installation Services** table is the same component again, wired to the quote.
 2. In **C**, open **Components**. The `sales/v2` tab lists every component with its agent instructions ("Use for…, do not use for…"), its properties and a live preview in each of the four themes. Click the preview buttons: actions are logged on the page, never sent.
-3. Optional: the portal footer lists what the app renders, `@purplestar/a2ui-react` 2.0.1 and catalogs `core/v1`, `sales/v1` and `sales/v2`.
+3. Optional: the portal footer lists what the app renders, `@purplestar/a2ui-react` 1.0.0 and catalogs `core/v1`, `sales/v1` and `sales/v2`.
 
 ## 5. TCO and the customer proposal
 

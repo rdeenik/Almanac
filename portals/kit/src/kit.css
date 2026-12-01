@@ -1,4 +1,4 @@
-/* Shared by every portal: short aliases for the @purplestar/tokens 2.x theme variables (so portal CSS stays readable),
+/* Shared by every portal: short aliases for the @purplestar/tokens theme variables (so portal CSS stays readable),
    plus the hosted surfaces and chat. Theme variables only: no colors here. */
 [data-ps-theme] {
   --k-bg: var(--ps-theme-background);

@@ -29,7 +29,7 @@ describe("catalog <-> renderer parity", () => {
       });
       it("gives every component agent instructions and keeps extension keys valid", () => {
         for (const [name, def] of Object.entries(doc.components)) {
-          expect(def.metadata?.extensions?.everpure?.instructions, name).toBeTruthy();
+          expect(def.metadata?.extensions?.purplestar?.instructions, name).toBeTruthy();
           for (const k of Object.keys(def.metadata?.extensions ?? {})) expect(k.startsWith("a2ui_")).toBe(false);
         }
       });

@@ -12,7 +12,7 @@ export type CatalogDoc = {
   title?: string;
   description?: string;
   instructions?: string;
-  metadata?: { extensions?: { everpure?: { version: string; [k: string]: unknown } } };
+  metadata?: { extensions?: { purplestar?: { version: string; [k: string]: unknown } } };
   components: Record<string, ComponentDef>;
   functions?: Record<string, unknown>;
   $defs?: Record<string, unknown>;
@@ -23,7 +23,7 @@ export type ComponentDef = {
   allowedChildren?: string[];
   allowedParents?: string[];
   allOf?: { properties?: Record<string, unknown>; required?: string[] }[];
-  metadata?: { extensions?: { everpure?: { instructions?: string; since?: string } } };
+  metadata?: { extensions?: { purplestar?: { instructions?: string; since?: string } } };
 };
 
 /** Catalog sources with `{{PLATFORM_URL}}` templates. Frozen copies live in a2ui/catalogs/. */
@@ -41,7 +41,7 @@ export function materialize<T>(doc: T, platformUrl: string = PLATFORM_URL): T {
   return JSON.parse(JSON.stringify(doc).split(PLATFORM_URL_TOKEN).join(platformUrl.replace(/\/$/, "")));
 }
 
-export const versionOf = (doc: CatalogDoc) => doc.metadata?.extensions?.everpure?.version ?? "0.0";
+export const versionOf = (doc: CatalogDoc) => doc.metadata?.extensions?.purplestar?.version ?? "0.0";
 
 /** Compare "1.10" > "1.9". */
 export function compareVersions(a: string, b: string): number {

@@ -98,7 +98,7 @@ describe("core/v1 1.1 and Markdown", () => {
         { id: "a", component: "Text", text: "First tab" },
         { id: "b", component: "Text", text: "Second tab" },
       ] } },
-    ], "pure1");
+    ], "classic");
     expect(el.querySelector(".ps-unknown")).toBeNull();
     expect(el.textContent).toContain("Hello");
   });

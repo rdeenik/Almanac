@@ -41,13 +41,6 @@ mountAuthorize(app);
 app.use("/api/*", rateLimit((e) => e.RL_PUBLIC, (r) => `pub:${clientIp(r)}`));
 app.route("/api/v1", rest);
 app.all("/api/*", (c) => c.json({ error: "not_found" }, 404));
-// Skills were renamed with the PurpleStar brand: old links (already installed elsewhere) keep working.
-const RENAMED_SKILLS: Record<string, string> = { "build-with-everpure-services": "build-with-purplestar-services", "publish-an-everpure-service": "publish-a-purplestar-service" };
-app.get("/skills/:old{build-with-everpure-services|publish-an-everpure-service}/*", (c) => {
-  const u = new URL(c.req.url);
-  u.pathname = u.pathname.replace(`/skills/${c.req.param("old")}/`, `/skills/${RENAMED_SKILLS[c.req.param("old")]}/`);
-  return c.redirect(u.toString(), 301);
-});
 app.route("/", files);
 
 // ---- static site (SPA) ----

@@ -22,7 +22,7 @@ check("…and changes no file", before === after);
 // ---- catalogs ----
 const cat = await get("/a2ui/catalogs/sales/v1/catalog.json");
 const catDoc = JSON.parse(cat.text);
-check("catalog ID URL serves the latest minor", cat.status === 200 && catDoc.metadata.extensions.everpure.version === "1.2");
+check("catalog ID URL serves the latest minor", cat.status === 200 && catDoc.metadata.extensions.purplestar.version === "1.2");
 check("catalog carries its canonical ID (not the serving host)", catDoc.catalogId === `${CANON}/a2ui/catalogs/sales/v1/catalog.json`, catDoc.catalogId);
 const v10 = JSON.parse((await get("/a2ui/catalogs/sales/v1/1.0/catalog.json")).text);
 check("a frozen version is served as is", !("StatRow" in v10.components) && "OptionTable" in v10.components);
@@ -72,13 +72,13 @@ const inside = await post("/api/v1/validate/payload", { catalogs: [`${core}@1.0`
 check("…and accepts it with sales 1.1 declared", inside.status === 200 && inside.body.ok);
 const man = await post("/api/v1/validate/manifest", { manifestUrl: "http://localhost:8791/.well-known/service-manifest.json" });
 check("validate/manifest dry run of a registered version", man.status === 200 && man.body.dryRun && man.body.warnings[0]?.includes("no-op"));
-const app = await post("/api/v1/validate/app", { renderer: "1.0.0", tokens: "1.0.0", theme: "pure1", services: [{ id: "sales.quote" }, { id: "sales.agent" }] });
+const app = await post("/api/v1/validate/app", { renderer: "1.0.0", tokens: "1.0.0", theme: "classic", services: [{ id: "sales.quote" }, { id: "sales.agent" }] });
 check("validate/app accepts renderer 1.0.0 for both services", app.status === 200 && app.body.ok);
 const appBad = await post("/api/v1/validate/app", { renderer: "0.9.0", theme: "neon", services: [{ id: "sales.quote" }] });
 check("validate/app rejects an unpublished renderer and unknown theme", appBad.status === 422 && appBad.body.errors.length === 2);
 
 // ---- resolve ----
-const res = await post("/api/v1/resolve", { services: [{ id: "sales.quote" }, { id: "sales.agent" }], theme: "pure1" });
+const res = await post("/api/v1/resolve", { services: [{ id: "sales.quote" }, { id: "sales.agent" }], theme: "classic" });
 check("resolve returns tarball URLs and an install command", res.status === 200 && res.body.install.includes(`${A}/packages/purplestar-a2ui-react/1.0.0.tgz`) && res.body.install.includes("purplestar-tokens/1.0.0.tgz"));
 check("resolve returns scopes, endpoints and the token endpoint", res.body.auth.tokenEndpoint === `${A}/oauth/token` && res.body.services.every((s) => s.interfaces.a2ui.endpoint));
 const missing = await post("/api/v1/resolve", { services: [{ id: "sales.proposal" }] });

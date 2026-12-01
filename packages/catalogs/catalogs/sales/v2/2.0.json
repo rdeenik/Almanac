@@ -7,7 +7,7 @@
   "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v2/catalog.json",
   "metadata": {
     "extensions": {
-      "everpure": {
+      "purplestar": {
         "version": "2.0",
         "owner": "sales",
         "status": "published",
@@ -47,7 +47,7 @@
       "description": "Displays text with light Markdown.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for headings, labels and short copy. Do not use it to show validation errors; put messages in the input's checks.",
             "since": "2.0"
           }
@@ -104,7 +104,7 @@
       "description": "Shows an image from a URL.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for product images, logos and avatars. Always set accessibility.label. Not for icons; use Icon.",
             "since": "2.0"
           }
@@ -212,7 +212,7 @@
       "description": "Shows a named icon.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use inside buttons or next to labels. Do not use icons as the only label of an action unless asked.",
             "since": "2.0"
           }
@@ -244,7 +244,7 @@
       "description": "Plays a video from a URL.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use only when the service owns the media. Avoid in dense forms.",
             "since": "2.0"
           }
@@ -276,7 +276,7 @@
       "description": "Plays an audio file.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for recorded content only.",
             "since": "2.0"
           }
@@ -329,7 +329,7 @@
       "description": "Lays children out horizontally.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for side-by-side controls or label/value pairs. Use Column for vertical stacks.",
             "since": "2.0"
           }
@@ -382,7 +382,7 @@
       "description": "Lays children out vertically.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Default layout container. Use as the root of most surfaces.",
             "since": "2.0"
           }
@@ -430,7 +430,7 @@
       "description": "Repeats a template for each item of a data array.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for lists bound to the data model. For comparing options with columns use sales OptionTable instead.",
             "since": "2.0"
           }
@@ -458,7 +458,7 @@
       "description": "Groups content on a raised surface.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use to group one logical unit. Do not nest cards more than one level.",
             "since": "2.0"
           }
@@ -505,7 +505,7 @@
       "description": "Switches between titled child panels.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for parallel views of the same object, not for sequential steps (use Stepper).",
             "since": "2.0"
           }
@@ -538,7 +538,7 @@
       "description": "Shows content in a dialog opened by an entry point.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use sparingly, for confirmations and details. Never put a whole flow in a modal.",
             "since": "2.0"
           }
@@ -570,7 +570,7 @@
       "description": "A thin separator line.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use between groups of content in a Column or Row.",
             "since": "2.0"
           }
@@ -620,7 +620,7 @@
       "description": "A clickable action.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use a Text child for the label. Use variant primary for the single main action of a step.",
             "since": "2.0"
           }
@@ -676,7 +676,7 @@
       "description": "Single- or multi-line text input bound to the data model.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for free text and numbers. Put validation in checks with a message.",
             "since": "2.0"
           }
@@ -778,7 +778,7 @@
       "description": "Date and/or time input bound to the data model.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for dates and times; set enableDate/enableTime as needed.",
             "since": "2.0"
           }
@@ -896,7 +896,7 @@
       "description": "Shows progress through a multi-step flow.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use at the top of a multi-step surface such as a quote builder, with current bound to the step index the service controls. Do not use it for tabs or navigation between unrelated views.",
             "since": "2.0"
           }
@@ -1073,7 +1073,7 @@
       "description": "Picker for single or multiple choices, shown as cards, chips or a dropdown.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "updatedIn": "1.2",
             "instructions": "Use for configuration choices. display cards (default) when each option needs a short explanation (capacity tiers, terms, add-ons); chips for short filters; select for long single-choice lists. mode single for exclusive choices, multiple for add-ons. Bind value to a string array. Bind disabled to lock the choice. For numeric comparisons use OptionTable. This replaces the core ChoicePicker in the sales catalog.",
             "since": "2.0"
@@ -1244,7 +1244,7 @@
       "description": "Comparison table of options with an optional single selection.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "updatedIn": "1.2",
             "instructions": "Use when users compare options across several attributes (price, capacity, term). Bind rows and selected to the data model. Set selectable true to show a radio column. Rows can be flat objects or { id, cells }. Not for long data lists or editing; use DataTable for read-only line items.",
             "since": "2.0"
@@ -1365,7 +1365,7 @@
       "description": "Read-only price breakdown and total.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "updatedIn": "1.2",
             "instructions": "Use at the end of a pricing step. All amounts come from the service; the component never computes prices. Lines give amount (formatted with currency) or a preformatted value string. Set emphasis last to bold a final subtotal line. total stays required. Put the submit Button in child.",
             "since": "2.0"
@@ -1415,7 +1415,7 @@
       "description": "Row of key figures with optional trend deltas.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for 2 to 5 headline numbers with trend deltas at the top of a summary or dashboard surface. For labelled values without trends (quote terms, specifications) use StatGrid. Not for tables of data.",
             "since": "2.0"
           }
@@ -1482,7 +1482,7 @@
       "description": "Two-dimensional layout with explicit column widths.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use to place form fields or panels side by side, e.g. columns \"1fr 1fr\" or \"minmax(0, 1fr) 360px\". Collapses to one column on narrow screens. Use Row for a single line of controls and Column for stacks.",
             "since": "2.0"
           }
@@ -1562,7 +1562,7 @@
       "description": "Titled section that groups related content, optionally collapsible.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use to group one topic of a long form (product, subscription, services). Give it a title; set collapsible for optional sections. Do not nest panels more than one level.",
             "since": "2.0"
           }
@@ -1666,7 +1666,7 @@
       "description": "Breadcrumb trail showing where the user is.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use at the top of a full-page flow. The last item is the current page and has no action. Earlier items carry actions the host handles, e.g. portal navigation.",
             "since": "2.0"
           }
@@ -1828,7 +1828,7 @@
       "description": "Bottom bar of flow actions such as Back, Save and Next.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use once, at the bottom of a multi-step surface. Put Exit and Back at start, Save and the primary Next or Submit at end. Use at most one primary action. Give an action a menu for grouped options such as Export.",
             "since": "2.0"
           }
@@ -1930,7 +1930,7 @@
       "description": "Short status label.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for a status or a short tag next to a title (Draft, Approval required, Primary). Pick tone by meaning: positive, warning, danger, info or neutral. Keep labels to one or two words.",
             "since": "2.0"
           }
@@ -1985,7 +1985,7 @@
       "description": "Grid of labelled values such as quote terms or specifications.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for 4 to 12 label/value pairs such as quote totals, terms or specifications. Items may add a tag and a note. Values are preformatted by the service. For headline numbers with trends use StatRow.",
             "since": "2.0"
           }
@@ -2072,7 +2072,7 @@
       "description": "Read-only data table with optional collapsible groups.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for line items, adapters or schedules. Rows are { id, kind, cells }: group rows collapse the sub rows that follow. Values are preformatted by the service. For choosing between options use OptionTable.",
             "since": "2.0"
           }
@@ -2210,7 +2210,7 @@
       "description": "Selects a number in a range, with an optional unit and number input.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "replacesCore": true,
             "instructions": "Use for capacity, term or quantity when a range is natural. Set unit for the suffix and showInput true when users also need to type an exact value. Bind value to the data model; action fires when the user finishes. In sales 1.2 this replaces the core Slider and accepts every core prop (min, max, steps, @checks, weight).",
             "since": "2.0"
@@ -2350,7 +2350,7 @@
       "description": "Compact labelled input for text, numbers or dates.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for a single value in a form (quote name, expiry date, search). Bind value to the data model; action fires on blur or Enter, after the value is written. Use TextField when you need validation checks or multi-line text.",
             "since": "2.0"
           }
@@ -2461,7 +2461,7 @@
       "description": "A checkbox bound to a boolean, with an optional action.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "replacesCore": true,
             "instructions": "Use for a single yes/no choice. Bind value to a boolean; action fires after it changes. For several options use ChoicePicker. In sales 1.2 this replaces the core CheckBox and accepts every core prop (@checks, weight).",
             "since": "2.0"
@@ -2569,7 +2569,7 @@
       "description": "Product title with optional spec tiles and inline details.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use at the top of a product configuration panel or a quote line group. specs render as tiles, meta as an inline list. All values come from the service.",
             "since": "2.0"
           }
@@ -2845,7 +2845,7 @@
       "description": "Filterable grid of product cards with single selection.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for a product catalog step. Bind items to the service's product list and the filter props (query, skuType, family, line, generation, capacity, layout) to inputs elsewhere on the surface. Bind selected and set action to tell the service which product was picked. The grid filters only what the service sent.",
             "since": "2.0"
           }
@@ -2909,7 +2909,7 @@
       "description": "Stack of summary cards with grouped line items, e.g. one per site.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use in a side column to summarise what is configured, one card per site or bundle. Prices are preformatted by the service. selected highlights the card being edited.",
             "since": "2.0"
           }
@@ -3008,7 +3008,7 @@
       "description": "Button that opens a modal dialog with its children.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for secondary content that should not crowd the page, such as a TCO comparison or documents. label is the button text; count shows a small badge. Children render only while the dialog is open.",
             "since": "2.0"
           }

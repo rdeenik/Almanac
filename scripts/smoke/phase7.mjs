@@ -57,11 +57,11 @@ const svc = JSON.parse(text(await anon.callTool({ name: "get_service", arguments
 check("MCP get_service includes an example payload", Array.isArray(svc.examples?.["quote.builder"]?.messages) && svc.a2ui.actions["quote.open"] === "quote:read");
 const cat = JSON.parse(text(await anon.callTool({ name: "get_catalog", arguments: { name: "sales" } })));
 check("MCP get_catalog answers with instructions", cat.version === "1.2" && cat.components.OptionTable.instructions.length > 10);
-const tokensOut = JSON.parse(text(await anon.callTool({ name: "get_design_tokens", arguments: { theme: "pure1" } })));
+const tokensOut = JSON.parse(text(await anon.callTool({ name: "get_design_tokens", arguments: { theme: "classic" } })));
 check("MCP get_design_tokens marks customizable tokens", tokensOut.tokens.some((t) => t.customizable) && tokensOut.tokens.some((t) => !t.customizable));
-const res = JSON.parse(text(await anon.callTool({ name: "resolve", arguments: { services: [{ id: "sales.quote" }], theme: "pure1" } })));
+const res = JSON.parse(text(await anon.callTool({ name: "resolve", arguments: { services: [{ id: "sales.quote" }], theme: "classic" } })));
 check("MCP resolve returns tarball URLs", res.install?.includes("/packages/purplestar-a2ui-react/1.0.0.tgz"));
-const scaffold = JSON.parse(text(await anon.callTool({ name: "scaffold_app", arguments: { appName: "Customer portal", services: [{ id: "sales.quote" }], theme: "pure1" } })));
+const scaffold = JSON.parse(text(await anon.callTool({ name: "scaffold_app", arguments: { appName: "Customer portal", services: [{ id: "sales.quote" }], theme: "classic" } })));
 const files = Object.fromEntries(scaffold.files.map((f) => [f.path, f.content]));
 check("MCP scaffold_app returns an app with a BFF", !!files["worker/index.ts"] && files["package.json"].includes(".tgz") && !files["src/App.tsx"].includes("workers.dev"));
 const vp = JSON.parse(text(await anon.callTool({ name: "validate_payload", arguments: { catalogs: [`${cat.catalogId.replace("sales", "core")}@1.0`], messages: [{ version: "1.0", createSurface: { surfaceId: "s", catalogId: cat.catalogId.replace("sales", "core"), components: [{ id: "root", component: "OptionTable", rows: [], columns: [] }] } }] } })));
@@ -91,7 +91,7 @@ const openText = await open.text();
 check("…and sees Q-1042 read-only, with list and net price only", open.status === 200 && !openText.includes("quote.submit") && /net/i.test(openText) && !/margin|discount|partnerMonthly/i.test(openText));
 
 // ---- app dependencies ----
-const depByToken = await post(`/api/v1/apps/${sb.clientId}/dependencies`, { services: [{ id: "sales.quote", range: "^1.0.0" }], renderer: "1.0.0", tokens: "1.0.0", theme: "pure1" }, t.body.access_token, "PUT");
+const depByToken = await post(`/api/v1/apps/${sb.clientId}/dependencies`, { services: [{ id: "sales.quote", range: "^1.0.0" }], renderer: "1.0.0", tokens: "1.0.0", theme: "classic" }, t.body.access_token, "PUT");
 check("an app registers its dependencies with its own token", depByToken.status === 200, `${depByToken.status} ${depByToken.body.message ?? ""}`);
 const regErr = await builder.callTool({ name: "register_app", arguments: { appId: "portal.partner", dependencies: [{ id: "sales.quote" }] } }).catch((e) => ({ isError: true, content: [{ text: String(e) }] }));
 check("register_app refuses apps the builder didn't create", regErr.isError === true && /only register apps you created/.test(text(regErr)));

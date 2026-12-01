@@ -2,19 +2,19 @@
   "$schema": "https://a2ui.org/specification/v1_0/catalog_definition.json",
   "$id": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v1/1.2/catalog.json",
   "protocolVersion": "1.0",
-  "title": "Everpure sales",
+  "title": "PurpleStar sales",
   "description": "Quoting and sizing components. 1.1 adds StatRow. 1.2 adds Badge and OptionTable currentLabel.",
   "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/sales/v1/catalog.json",
   "metadata": {
     "extensions": {
-      "everpure": {
+      "purplestar": {
         "version": "1.2",
         "owner": "sales-domain",
         "status": "published"
       }
     }
   },
-  "instructions": "Everpure sales components for quoting and sizing. Combine with core/v1 for layout. Services send data and named actions; apps render and theme. Never send styling.",
+  "instructions": "PurpleStar sales components for quoting and sizing. Combine with core/v1 for layout. Services send data and named actions; apps render and theme. Never send styling.",
   "components": {
     "Stepper": {
       "type": "object",
@@ -47,7 +47,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use at the top of a multi-step flow to show progress. Not interactive: steps change through actions.",
             "since": "1.0"
           }
@@ -112,7 +112,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for picking capacity, term, workload or options from a short fixed list, shown as chips. Use the action for real changes (for example quote.setCapacity). For more than 8 options use OptionTable.",
             "since": "1.0"
           }
@@ -207,7 +207,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use to compare a few priced options side by side (capacity points, terms). Prices come from the service; never compute them in the app.",
             "since": "1.0"
           }
@@ -248,7 +248,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for the price breakdown on a review step. Only lines the persona may see are sent.",
             "since": "1.0"
           }
@@ -288,7 +288,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for one derived figure with a unit, for example estimated power (kW) or rack units. Not for prices.",
             "since": "1.1"
           }
@@ -330,7 +330,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for one short status next to a title, for example Draft, Submitted or Approved. Pick the tone from the state (info for in progress, success for done, warning for needs attention). Not for prices or long text.",
             "since": "1.2"
           }

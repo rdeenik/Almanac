@@ -1,6 +1,6 @@
 {
   "name": "@purplestar/a2ui-react",
-  "version": "3.0.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "A2UI React renderer: createRenderer, catalog components (core/v1, sales/v1 and sales/v2), UnknownComponent fallback.",
   "files": [
@@ -21,7 +21,7 @@
   "peerDependencies": {
     "@a2ui/react": "^0.16.1",
     "@a2ui/web_core": "^0.16.1",
-    "@purplestar/tokens": "^3.0.0",
+    "@purplestar/tokens": "^1.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
     "zod": "^3.25.76 || 4.6.7-compat.0"
@@ -54,6 +54,6 @@
     "@a2ui/markdown-it": "0.2.4"
   },
   "purplestar": {
-    "changes": "3.0.0: renamed from @everpure/a2ui-react 2.0.2 for the PurpleStar brand. Same components and behaviour; CSS classes move to the ps prefix (ps-a2ui, ps-theme-<id>, ps2-*) and it needs @purplestar/tokens 3.x. 2.0.2: the sales/v2 Stepper renders as tabs: a numbered dot (a check mark once done) and the label over an underline that marks the current step. Same props; styling only. 2.0.1: no code change. The package no longer pins its own zod for development; Almanac serves the Zod 3 API from zod 4.6.7 (GHSA-mrhx-c7xc-m3w5). 2.0.0: renders sales/v2 2.0 (self-contained: A2UI basic components plus Stepper, ChoicePicker, OptionTable, PriceSummary, StatRow, StatGrid, DataTable, Grid, Panel, Breadcrumbs, ActionBar, Dialog, Badge, Field, Slider, CheckBox, ProductHeader, ProductGrid, SummaryCardList) and core/v1 1.1 (adds Image, Icon, Video, AudioPlayer, Tabs, Modal, ChoicePicker, Slider, DateTimeInput), next to core/v1 1.0 and sales/v1 1.0-1.2. Surfaces get the ps-a2ui ps-theme-<id> wrapper and Markdown rendering. Needs @purplestar/tokens 2.x."
+    "changes": "1.0.0: first PurpleStar release. Renders the sales/v2 2.0 catalog (A2UI basic components plus Stepper, ChoicePicker, OptionTable, PriceSummary, StatRow, StatGrid, DataTable, Grid, Panel, Breadcrumbs, ActionBar, Dialog, Badge, Field, Slider, CheckBox, ProductHeader, ProductGrid, SummaryCardList), core/v1 1.0-1.1 and sales/v1 1.0-1.2. Surfaces get the ps-a2ui ps-theme-<id> wrapper and Markdown rendering; unknown components render as a visible placeholder. Needs @purplestar/tokens 1.x."
   }
 }

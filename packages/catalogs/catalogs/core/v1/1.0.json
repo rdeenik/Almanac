@@ -2,19 +2,19 @@
   "$schema": "https://a2ui.org/specification/v1_0/catalog_definition.json",
   "$id": "{{PLATFORM_URL}}/a2ui/catalogs/core/v1/1.0/catalog.json",
   "protocolVersion": "1.0",
-  "title": "Everpure core",
+  "title": "PurpleStar core",
   "description": "Layout, text and input components.",
   "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/core/v1/catalog.json",
   "metadata": {
     "extensions": {
-      "everpure": {
+      "purplestar": {
         "version": "1.0",
         "owner": "platform",
         "status": "published"
       }
     }
   },
-  "instructions": "Everpure core layout and input components, a subset of the A2UI v1.0 basic catalog. Use these for structure and text. Domain components come from domain catalogs such as sales/v1.",
+  "instructions": "PurpleStar core layout and input components, a subset of the A2UI v1.0 basic catalog. Use these for structure and text. Domain components come from domain catalogs such as sales/v1.",
   "components": {
     "Text": {
       "type": "object",
@@ -50,7 +50,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for labels, headings (Markdown #) and short paragraphs. Do not use for prices in a breakdown: use PriceSummary."
           }
         }
@@ -102,7 +102,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use to lay children out horizontally, for example a button bar."
           }
         }
@@ -154,7 +154,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use as the root of most surfaces and to stack sections vertically."
           }
         }
@@ -202,7 +202,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for a repeated set of similar items, usually with a template ChildList bound to a data array."
           }
         }
@@ -233,7 +233,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use to group one section visually. Put a Column inside for several children."
           }
         }
@@ -268,7 +268,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use sparingly between sections."
           }
         }
@@ -316,7 +316,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for actions the user takes. One primary button per surface. Actions are named intents such as quote.submit, never URLs."
           }
         }
@@ -367,7 +367,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for free text input bound to the data model. Never ask for secrets."
           }
         }
@@ -405,7 +405,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for a single yes or no choice bound to the data model."
           }
         }

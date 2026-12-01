@@ -7,8 +7,8 @@ import { catalogFor, COVERAGE, IMPLEMENTED } from "./coverage.js";
 import { injectPurpleStarStyles } from "./v2/styles.js";
 import { UnknownComponent, INTERNAL_CATALOG_ID } from "./components/unknown.js";
 
-export type Theme = "helix" | "command-center" | "pure1" | "proposal" | (string & {});
-export const THEMES = ["helix", "command-center", "pure1", "proposal"] as const;
+export type Theme = "helix" | "command-center" | "classic" | "proposal" | (string & {});
+export const THEMES = ["helix", "command-center", "classic", "proposal"] as const;
 export type ActionEvent = Pick<ActionPayload, "name" | "surfaceId" | "sourceComponentId" | "timestamp" | "context">;
 export type ActionResult = A2uiResponse | A2uiServerMessage[] | void;
 

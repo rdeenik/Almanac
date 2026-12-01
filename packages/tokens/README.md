@@ -3,7 +3,7 @@
 Design tokens in the W3C DTCG format, built to CSS variables.
 
 - `tokens/base.tokens.json`: the palette (`--ps-color-*`, `--ps-font-family-*`, `--ps-radius-*`, `--ps-space-*`) on `:root`.
-- `tokens/themes/<id>.tokens.json`: four semantic themes, `helix` (default), `command-center` (dark), `pure1` and `proposal`. Each defines the same `--ps-theme-*` variables, scoped to `.ps-theme-<id>` and `[data-ps-theme="<id>"]`. That class also sets the background, text color and body font, so put it on the area that renders surfaces, not on page chrome you style yourself.
+- `tokens/themes/<id>.tokens.json`: four semantic themes, `helix` (default), `command-center` (dark), `classic` and `proposal`. Each defines the same `--ps-theme-*` variables, scoped to `.ps-theme-<id>` and `[data-ps-theme="<id>"]`. That class also sets the background, text color and body font, so put it on the area that renders surfaces, not on page chrome you style yourself.
 - Each theme is mapped onto the upstream `--a2ui-*` variables, and its chart tokens are emitted as `--chart-*`. Typed chart themes: `import { CHART_THEMES } from "@purplestar/tokens/chart-themes"`.
 - Tokens marked `$extensions.purplestar.customizable` may be overridden by an app; all others are locked.
 
@@ -15,19 +15,19 @@ Design tokens in the W3C DTCG format, built to CSS variables.
 
 | Import | Contents |
 |---|---|
-| `css/<theme>.css` | that theme's fonts, every theme's variables and the 1.x compatibility layer |
-| `css/all.css` | all fonts, all themes, compatibility layer |
+| `css/<theme>.css` | that theme's fonts, every theme's variables and the aliases |
+| `css/all.css` | all fonts, all themes, aliases |
 | `css/themes.css` | variables only |
 | `css/fonts.css` | `@font-face` rules only |
-| `css/compat-v1.css` | the 1.x variable names (below) |
+| `css/aliases.css` | short alias variables (below) |
 
 Fonts are self-hosted in `dist/fonts` (latin subset), each with its OFL licence: Antonio (display), Inter (body), JetBrains Mono (labels and code) and IBM Plex Sans Condensed (command-center). The proposal theme uses installed system serif and sans fonts. Nothing loads fonts from a CDN.
 
-## Compatibility with 1.x variable names
+## Aliases
 
-`compat-v1.css` defines the 1.x names from the 2.x semantic tokens, so CSS written for 1.x keeps working inside any themed area.
+`aliases.css` defines short variable names from the semantic tokens. The renderer's core/v1 and sales/v1 components style themselves with them, and they work inside any themed area.
 
-| 1.x variable | 2.x definition |
+| Alias | Definition |
 |---|---|
 | `--ps-color-bg` | `var(--ps-theme-background)` |
 | `--ps-color-surface` | `var(--ps-theme-surface)` |

@@ -7,7 +7,7 @@
   "catalogId": "{{PLATFORM_URL}}/a2ui/catalogs/core/v1/catalog.json",
   "metadata": {
     "extensions": {
-      "everpure": {
+      "purplestar": {
         "version": "1.1",
         "owner": "platform",
         "status": "published",
@@ -51,7 +51,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for labels, headings (Markdown #) and short paragraphs. Do not use for prices in a breakdown: use PriceSummary."
           }
         }
@@ -103,7 +103,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use to lay children out horizontally, for example a button bar."
           }
         }
@@ -155,7 +155,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use as the root of most surfaces and to stack sections vertically."
           }
         }
@@ -203,7 +203,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for a repeated set of similar items, usually with a template ChildList bound to a data array."
           }
         }
@@ -234,7 +234,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use to group one section visually. Put a Column inside for several children."
           }
         }
@@ -269,7 +269,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use sparingly between sections."
           }
         }
@@ -317,7 +317,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for actions the user takes. One primary button per surface. Actions are named intents such as quote.submit, never URLs."
           }
         }
@@ -368,7 +368,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for free text input bound to the data model. Never ask for secrets."
           }
         }
@@ -406,7 +406,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for a single yes or no choice bound to the data model."
           }
         }
@@ -462,7 +462,7 @@
       "description": "Shows an image from a URL.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for product images, logos and avatars. Always set accessibility.label. Not for icons; use Icon.",
             "since": "1.1"
           }
@@ -570,7 +570,7 @@
       "description": "Shows a named icon.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use inside buttons or next to labels. Do not use icons as the only label of an action unless asked.",
             "since": "1.1"
           }
@@ -602,7 +602,7 @@
       "description": "Plays a video from a URL.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use only when the service owns the media. Avoid in dense forms.",
             "since": "1.1"
           }
@@ -634,7 +634,7 @@
       "description": "Plays an audio file.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for recorded content only.",
             "since": "1.1"
           }
@@ -681,7 +681,7 @@
       "description": "Switches between titled child panels.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for parallel views of the same object, not for sequential steps (use Stepper).",
             "since": "1.1"
           }
@@ -714,7 +714,7 @@
       "description": "Shows content in a dialog opened by an entry point.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use sparingly, for confirmations and details. Never put a whole flow in a modal.",
             "since": "1.1"
           }
@@ -800,7 +800,7 @@
       ],
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Basic list or chip picker. In sales surfaces prefer the sales ChoicePicker, which shows descriptions and badges.",
             "since": "1.1"
           }
@@ -855,7 +855,7 @@
       "description": "Selects a number in a range.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use when an approximate value is fine. Use TextField with a number variant for exact values.",
             "since": "1.1"
           }
@@ -957,7 +957,7 @@
       "description": "Date and/or time input bound to the data model.",
       "metadata": {
         "extensions": {
-          "everpure": {
+          "purplestar": {
             "instructions": "Use for dates and times; set enableDate/enableTime as needed.",
             "since": "1.1"
           }

@@ -43,7 +43,7 @@
     },
     "primary": {
       "$type": "color",
-      "$value": "{color.pure-orange}"
+      "$value": "{color.brand-orange}"
     },
     "primary-strong": {
       "$type": "color",
@@ -148,7 +148,7 @@
       "$description": "Primary (filled) buttons.",
       "bg": {
         "$type": "color",
-        "$value": "{color.pure-orange}",
+        "$value": "{color.brand-orange}",
         "$description": "Primary button fill. AA-safe with action.fg; use instead of primary for filled buttons."
       },
       "bg-hover": {
@@ -199,7 +199,7 @@
       },
       "accent": {
         "$type": "color",
-        "$value": "{color.pure-orange}",
+        "$value": "{color.brand-orange}",
         "$description": "Selected indicator: checked box, chosen radio, active chip."
       }
     },

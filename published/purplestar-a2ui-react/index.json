@@ -1,14 +1,14 @@
 {
   "name": "@purplestar/a2ui-react",
   "versions": {
-    "3.0.0": {
-      "tarball": "{{PLATFORM_URL}}/packages/purplestar-a2ui-react/3.0.0.tgz",
-      "sha256": "3e404de96b2575d2c59584b0b1ccc04a79a1a68b873c326975800d9cac9fd838",
-      "integrity": "sha512-XcIeHIqz0O2bK99rWua3XqhiQMMMxx8phXdCpmUUQiBVD4aPS5r4n3bOwZ4/W4YnrrHxGYfzzEgJ3WTmeCtNjw==",
+    "1.0.0": {
+      "tarball": "{{PLATFORM_URL}}/packages/purplestar-a2ui-react/1.0.0.tgz",
+      "sha256": "9e5f5b0a667f02710ad29b0f944ba81555bd1823e177b93e69288bff059abcfc",
+      "integrity": "sha512-8NdnNzj5ZEDkhtBraq46/O8NJHfYET0kKvas2zJPZ87nu10iVMJtd/4Zee9Rs4OdrPvUrHcmgoHdbWuLgX9TaQ==",
       "peerDependencies": {
         "@a2ui/react": "^0.16.1",
         "@a2ui/web_core": "^0.16.1",
-        "@purplestar/tokens": "^3.0.0",
+        "@purplestar/tokens": "^1.0.0",
         "react": "^18.0.0 || ^19.0.0",
         "react-dom": "^18.0.0 || ^19.0.0",
         "zod": "^3.25.76 || 4.6.7-compat.0"
@@ -21,8 +21,8 @@
         },
         "protocolVersion": "1.0"
       },
-      "releasedAt": "2026-11-30T15:44:06.909Z"
+      "releasedAt": "2026-12-01T14:31:06.399Z"
     }
   },
-  "latest": "3.0.0"
+  "latest": "1.0.0"
 }

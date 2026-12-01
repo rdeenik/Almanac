@@ -35,7 +35,7 @@ describe("createRenderer", () => {
   });
 
   it("renders the placeholder for a component the renderer doesn't cover", async () => {
-    const r = createRenderer({ theme: "pure1", catalogs: [{ id: CATALOG_IDS.core }, { id: CATALOG_IDS.sales, version: "1.0" }] });
+    const r = createRenderer({ theme: "classic", catalogs: [{ id: CATALOG_IDS.core }, { id: CATALOG_IDS.sales, version: "1.0" }] });
     r.process(surface([
       { id: "root", component: "Column", children: ["stat", "future", "ok"] },
       { id: "stat", component: "StatRow", ...sales, label: "Power", value: "4.2" },
@@ -77,7 +77,7 @@ describe("createRenderer", () => {
   });
 
   it("renders Badge (sales/v1 1.2) and the option table's current-row tag", async () => {
-    const r = createRenderer({ theme: "pure1" });
+    const r = createRenderer({ theme: "classic" });
     r.process(surface([
       { id: "root", component: "Column", children: ["badge", "table"] },
       { id: "badge", component: "Badge", ...sales, label: "Draft", tone: "neutral" },
