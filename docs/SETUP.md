@@ -156,7 +156,16 @@ For `sales-quote`:
 
 For `sales-agent`: the same with `sales.agent` and `https://sales-agent.rdeenik.workers.dev`.
 
-Optional, to build only what changed: set **Build watch paths** per Worker, for example `services/quote-service/*` and `packages/*` for `sales-quote`.
+**Build watch paths** (set 2026-12-01, Settings → Build → Build watch paths), so a push rebuilds only the Workers it touches. Every Worker also watches the shared `packages/**`, `lib/**`, `patches/**`, `package.json`, `package-lock.json` and `almanac.config.json`.
+
+| Worker | Its own paths |
+|---|---|
+| almanac-registry | `platform/api/**`, `platform/core/**`, `platform/web/**`, `platform/migrations/**`, `a2ui/**`, `published/**`, `skills/**`, `schemas/**`, `scripts/stage-api-assets.mjs` |
+| almanac-admin | `platform/admin/**`, `platform/core/**`, `platform/web/**` |
+| sales-quote, sales-agent, sales-tco, sales-proposal | `services/<folder>/**`, `scripts/register.ts` |
+| partner-portal, seller-portal | `portals/<folder>/**`, `portals/kit/**` |
+
+When you add a folder a Worker depends on, add it to that Worker's watch paths. A push that changes both the registry and a service still builds both at once, in no fixed order: the register step then waits (backoff with jitter, up to 6 minutes, `REGISTER_WAIT_SECONDS`) until the new registry can read the manifest. To force an order, deploy the registry first and push the service change after it.
 
 ## 8. Create services, apps and your builder key in the admin
 
