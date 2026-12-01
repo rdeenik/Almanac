@@ -117,7 +117,7 @@ Every MCP call needs a signed-in builder. The sign-in page, `https://almanac-reg
 1. Cloudflare dashboard → **Zero Trust → Access controls → Applications → Create new application → Self-hosted and private**. Public hostname: subdomain `almanac-registry`, domain `rdeenik.workers.dev`, path `oauth/authorize`. Name "Almanac builder sign-in", session 24 hours. (Done 2026-11-30.)
 2. Policy "Almanac builders": **Allow**, include **Emails**: each builder's email. Add a builder here when you add them in the admin. Almanac still refuses any email that isn't an active builder.
 3. Copy the application's **AUD tag** into `ACCESS_AUD_MCP` in `platform/api/wrangler.jsonc` (it's public, not a secret) and deploy the registry. Until then the sign-in page refuses everyone and only builder keys work.
-4. Builders connect with `claude mcp add --transport http almanac https://almanac-registry.rdeenik.workers.dev/mcp`, then `/mcp` → Authenticate. To end someone's access, suspend the builder in the admin.
+4. Builders connect with `claude mcp add --transport http almanac https://almanac-registry.rdeenik.workers.dev/mcp`, then `/mcp` → Authenticate. To end someone's access, suspend the builder in the admin. Once suspended, Remove deletes the builder for good, with their keys and sandbox apps (the audit log keeps their history).
 
 The grants live in the `OAUTH_KV` namespace (`wrangler kv namespace create OAUTH_KV`, ID in `platform/api/wrangler.jsonc`).
 

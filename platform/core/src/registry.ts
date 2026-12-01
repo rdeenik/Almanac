@@ -160,6 +160,25 @@ export class Registry {
     await this.sql.run("UPDATE builders SET status = ? WHERE id = ?", status, id);
     await this.audit(actor, `builder.${status === "active" ? "activate" : "suspend"}`, id);
   }
+  /** The builder's sandbox apps (promoted apps belong to their team and are not counted). */
+  async sandboxAppsOf(id: string): Promise<Client[]> {
+    return (await this.listClients()).filter((c) => c.sandbox && c.created_by === `builder:${id}`);
+  }
+  /**
+   * Remove a builder. Only a suspended builder can be removed, so it is always a deliberate second step. Their keys are
+   * revoked (rows kept for the audit trail) and their sandbox apps are deleted. Their MCP sign-ins end on the next
+   * call, because every call re-checks the builder. The audit log keeps everything they did.
+   */
+  async deleteBuilder(id: string, actor: string) {
+    const b = await this.getBuilder(id);
+    if (!b) throw new RegistryError(404, `No builder ${id}`);
+    if (b.status !== "suspended") throw new RegistryError(409, `Suspend ${id} before removing them`);
+    const apps = await this.sandboxAppsOf(id);
+    for (const a of apps) await this.deleteClient(a.id, actor);
+    await this.sql.run("UPDATE credentials SET revoked_at = ? WHERE subject_id = ? AND type = 'builder' AND revoked_at IS NULL", nowIso(this.clock()), id);
+    await this.sql.run("DELETE FROM builders WHERE id = ?", id);
+    await this.audit(actor, "builder.delete", id, { email: b.email, sandbox_apps: apps.map((a) => a.id) });
+  }
 
   // ---- services ----
   listServices() { return this.sql.all<ServiceRow>("SELECT * FROM services ORDER BY id"); }

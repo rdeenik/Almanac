@@ -196,6 +196,23 @@ describe("sandbox apps and app checks", () => {
     expect(await reg.verifyCredential(app.clientSecret, ["app"])).toBeNull();
   });
 
+  it("removes a suspended builder with their keys and sandbox apps, and keeps the audit trail", async () => {
+    await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
+    await reg.createBuilder({ id: "ana", name: "Ana", email: "ana@example.com" }, "admin");
+    const key = (await reg.issueCredential("builder", "ana", "admin")).secret;
+    const { createSandboxApp } = await import("../src/index.js");
+    const app = await createSandboxApp(reg, store, "ana", { name: "Old", services: ["sales.quote"] });
+    await expect(reg.deleteBuilder("ana", "admin")).rejects.toThrow(/Suspend ana/);
+    await reg.setBuilderStatus("ana", "suspended", "admin");
+    await reg.deleteBuilder("ana", "admin");
+    expect(await reg.getBuilder("ana")).toBeFalsy();
+    expect(await reg.getClient(app.clientId)).toBeFalsy();
+    expect(await reg.verifyCredential(key, ["builder"])).toBeNull();
+    expect(await reg.verifyCredential(app.clientSecret, ["app"])).toBeNull();
+    expect((await reg.listAudit()).find((a) => a.action === "builder.delete")).toMatchObject({ subject: "ana", actor: "admin" });
+    await expect(reg.deleteBuilder("ana", "admin")).rejects.toThrow(/No builder/);
+  });
+
   it("flags the usual app mistakes", async () => {
     await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
     const { checkApp } = await import("../src/index.js");

@@ -272,11 +272,11 @@ app.post("/clients/:id/rotate", async (c) => {
 app.get("/builders", async (c) => {
   const builders = await reg(c).listBuilders();
   return c.html(page("Builders", c.get("email"), html`
-${intro(`Builders and their agents use a builder key for Almanac write tools (sandbox apps, app registration). Sandbox apps get the customer persona and read scopes only, for ${SANDBOX_TTL_DAYS} days.`)}
+${intro(`Builders and their agents use a builder key for Almanac write tools (sandbox apps, app registration). Sandbox apps get the customer persona and read scopes only, for ${SANDBOX_TTL_DAYS} days. To remove a builder, suspend them first.`)}
 ${table(["Builder", "Email", "Status", ""], builders.map((b) => html`<tr>
 <td><div class="flex items-center gap-3"><span class="brand-gradient flex size-8 items-center justify-center rounded-full text-xs font-semibold text-white">${b.name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase()}</span><div><div class="font-semibold text-slate-900">${b.name}</div><div class="font-mono text-xs text-slate-500">${b.id}</div></div></div></td>
 <td>${b.email}</td><td>${statusPill(b.status)}</td>
-<td>${actions(postButton(`/builders/${b.id}/rotate`, "Issue or rotate key"), postButton(`/builders/${b.id}/status`, b.status === "active" ? "Suspend" : "Activate", b.status === "active" ? "btn-danger" : "", { status: b.status === "active" ? "suspended" : "active" }), html`<a class="btn btn-sm" href="/credentials?subject=${b.id}">Keys</a>`)}</td></tr>`), "No builders yet.")}
+<td>${actions(postButton(`/builders/${b.id}/rotate`, "Issue or rotate key"), postButton(`/builders/${b.id}/status`, b.status === "active" ? "Suspend" : "Activate", b.status === "active" ? "btn-danger" : "", { status: b.status === "active" ? "suspended" : "active" }), html`<a class="btn btn-sm" href="/credentials?subject=${b.id}">Keys</a>`, b.status === "suspended" ? html`<a class="btn btn-sm btn-danger" href="/builders/${b.id}/delete">Remove</a>` : "")}</td></tr>`), "No builders yet.")}
 ${formCard("Add a builder", "/builders", "Add builder and issue key", html`
 ${field("Builder ID", html`<input class="input" type="text" name="id" placeholder="jdoe" required pattern="[a-z][a-z0-9-]{1,40}">`)}
 ${field("Name", html`<input class="input" type="text" name="name" required>`)}
@@ -296,6 +296,33 @@ app.post("/builders/:id/rotate", async (c) => {
   if (!(await reg(c).getBuilder(id))) throw new RegistryError(404, "Builder not found");
   const { secret } = await reg(c).rotateCredential("builder", id, c.get("email"));
   return c.html(page(`New builder key for ${id}`, c.get("email"), html`${secretBlock("Builder key", secret, "ALMANAC_BUILDER_KEY", "")}<div class="callout callout-info">Any previous key stays valid until the new one is first used, and at most 24 hours. Then it is revoked automatically.</div>${back("/builders", "Back to builders")}`));
+});
+
+// Removing a builder: only once suspended, and after typing the builder ID. Keys are revoked, sandbox apps deleted.
+app.get("/builders/:id/delete", async (c) => {
+  const r = reg(c);
+  const b = await r.getBuilder(c.req.param("id"));
+  if (!b) throw new RegistryError(404, "Builder not found");
+  if (b.status !== "suspended") throw new RegistryError(409, `Suspend ${b.id} before removing them.`);
+  const apps = await r.sandboxAppsOf(b.id);
+  return c.html(page(`Remove builder ${b.id}`, c.get("email"), html`
+${back("/builders", "All builders")}
+<form method="post" action="/builders/${b.id}/delete" class="card overflow-hidden">
+<div class="card-head"><h2 class="card-title">Remove ${b.name} (${b.id})?</h2></div>
+<div class="card-body grid gap-4 text-sm text-slate-700">
+<p>${b.email}, suspended. Their builder keys are revoked, and their MCP sign-ins stop working.</p>
+<p>${apps.length ? html`Their ${apps.length} sandbox app${apps.length === 1 ? "" : "s"} (${apps.map((a, i) => html`${i ? ", " : ""}<code class="code">${a.id}</code>`)}) ${apps.length === 1 ? "is" : "are"} deleted too, with ${apps.length === 1 ? "its" : "their"} secrets.` : "They have no sandbox apps."} Apps that were promoted stay.</p>
+<p>This can't be undone; the audit log keeps everything they did. You can add the same ID again later as a new builder. Also remove their email from the Almanac builders Access policy if they shouldn't sign in to Cloudflare Access any more.</p>
+${field("Type the builder ID to confirm", html`<input class="input" type="text" name="confirm" required autocomplete="off" placeholder="${b.id}">`)}
+</div>
+<div class="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-6 py-4"><a class="btn" href="/builders">Cancel</a><button class="btn btn-danger">Remove builder</button></div>
+</form>`));
+});
+app.post("/builders/:id/delete", async (c) => {
+  const id = c.req.param("id");
+  if ((await form(c)).get("confirm") !== id) throw new RegistryError(400, `Type ${id} to confirm the removal.`);
+  await reg(c).deleteBuilder(id, c.get("email"));
+  return c.redirect("/builders", 303);
 });
 
 app.post("/builders/:id/status", async (c) => {
