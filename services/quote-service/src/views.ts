@@ -164,8 +164,8 @@ export function viewModel(c: ViewCtx) {
     productName: p.title, productTag: p.tag, specs: specs(p, q),
     adapterStatus: ad.status, adapterRows: ad.rows,
     nrRows: [
-      { id: "nr1", kind: "item", cells: { type: "Storage module", level: "Forever", qty: Math.ceil(q.capacityTb / 75) } },
-      { id: "nr2", kind: "item", cells: { type: "Controller", level: "Forever", qty: 2 } },
+      { id: "nr1", kind: "item", cells: { type: "Storage module", level: q.subscriptionLevel, qty: Math.ceil(q.capacityTb / 75) } },
+      { id: "nr2", kind: "item", cells: { type: "Controller", level: q.subscriptionLevel, qty: 2 } },
     ],
     installRows: installRows(),
     siteCards: siteCards(q, p, b, persona),

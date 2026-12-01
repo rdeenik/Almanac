@@ -15,7 +15,7 @@ Six moments, about 12 minutes. All data, products and prices are illustrative; t
 
 1. Open window **B** once and sign in through Cloudflare Access (an email code), so the login screen doesn't appear mid-demo. The login lasts 24 hours.
 2. In window **B**, click **Reset demo** in the footer. This reseeds quote Q-1042 (PurpleBlock //Stor65, 350 TB, VMware, 36 months, draft) and you land on the opportunity list.
-3. Check that power and space is **off**: https://sales-quote.rdeenik.workers.dev/health shows `"version":"2.2.0"`. If it shows `2.3.0`, run `npm run deploy:quote -- --power-space off`.
+3. Check that power and space is **off**: https://sales-quote.rdeenik.workers.dev/health shows `"version":"2.2.1"`. If it shows `2.3.1`, run `npm run deploy:quote -- --power-space off`.
 4. Optional: put the two portal windows side by side at about the same width.
 
 ## 1. Same quote, two portals
@@ -51,7 +51,7 @@ Six moments, about 12 minutes. All data, products and prices are illustrative; t
    npm run deploy:quote -- --power-space on
    ```
 
-   This deploys **only** the quote service, as version 2.3.0, with the power and space estimate (a `StatRow`). It waits until the live service reports 2.3.0.
+   This deploys **only** the quote service, as version 2.3.1, with the power and space estimate (a `StatRow`). It waits until the live service reports 2.3.1.
 3. Reload **A** and **B**. Both show a **Power and space** panel, each in its own theme. Neither portal was rebuilt or redeployed.
 4. Turn it off again: `npm run deploy:quote -- --power-space off`.
 

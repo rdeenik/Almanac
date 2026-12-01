@@ -138,7 +138,7 @@ export function breakdown(i: BreakdownInput): Breakdown {
   ];
   const items: Item[] = [
     ...hw,
-    { no: "4", kind: "item", sku: `${pre}-${m}-1TB-1MO-${i.supportTier === "Standard" ? "STD" : i.supportTier === "Premium Plus" ? "PRP" : "PRM"}-${(i.subscriptionLevel ?? "").endsWith("Foundation") ? "FND" : "FVR"}`, qty: i.capacityTb, term: i.termMonths, cat: "subscription", w: 1 },
+    { no: "4", kind: "item", sku: `${pre}-${m}-1TB-1MO-${i.supportTier === "Standard" ? "STD" : i.supportTier === "Premium Plus" ? "PRP" : "PRM"}-${i.subscriptionLevel === "Bronze" ? "BRZ" : "PLT"}`, qty: i.capacityTb, term: i.termMonths, cat: "subscription", w: 1 },
     { no: "5", kind: "item", sku: i.installService === "install-remote" ? `PS-${pre}-INST-REMOTE` : `PS-${pre}-INST-ONSITE`, qty: 1, term: i.termMonths, cat: "services", w: 1 },
   ];
   const split = (total: number) => {

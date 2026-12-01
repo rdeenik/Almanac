@@ -81,7 +81,7 @@ describe("registration", () => {
     deps.fetch = wrap(deps.fetch, (m) => ({ ...m, version: "1.0.5" }));
     const lower = await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
     expect(lower.status).toBe(422);
-    expect(lower.report.errors[0]).toMatch(/not higher than the latest active version 2.3.0/);
+    expect(lower.report.errors[0]).toMatch(/not higher than the latest active version 2.3.1/);
   });
 
   it("refuses an example that uses a component outside the declared catalogs", async () => {

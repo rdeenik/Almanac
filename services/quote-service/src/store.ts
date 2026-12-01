@@ -32,6 +32,8 @@ export function normalize(q: Partial<Quote> & Pick<Quote, "id" | "opportunityId"
     // Option values from before the PurpleStar rename.
     ...Object.fromEntries((["subscriptionLevel", "provider", "supportMode", "deliveryOwner"] as const).filter((k) => typeof q[k] === "string" && /Tessera|TSP - /.test(q[k] as string))
       .map((k) => [k, (q[k] as string).replace("TSP - Tessera Service Provider", "PSP - PurpleStar Service Provider").replace(/Tessera/g, "PurpleStar")])),
+    // Subscription levels from before Platinum and Bronze (…//Forever, …//Foundation).
+    ...(typeof q.subscriptionLevel === "string" && /\/\/(Forever|Foundation)$/.test(q.subscriptionLevel) ? { subscriptionLevel: q.subscriptionLevel.endsWith("Foundation") ? "Bronze" : "Platinum" } : {}),
     expiresOn: q.expiresOn ?? expiresFrom(q.updatedAt || new Date().toISOString()),
   } as Quote;
 }

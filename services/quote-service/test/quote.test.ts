@@ -145,9 +145,9 @@ describe("POST /a2ui", () => {
     expect(await open(off)).not.toContain("StatRow");
     expect(await open(on)).toContain("StatRow");
     const m = await (await on.app.request("/.well-known/service-manifest.json")).json();
-    expect(m.version).toBe("2.3.0");
+    expect(m.version).toBe("2.3.1");
     expect(m.interfaces.a2ui.catalogs).toEqual([{ id: expect.stringContaining("/a2ui/catalogs/sales/v2/catalog.json"), minVersion: "2.0" }]);
-    expect((await (await on.app.request("/health")).json()).version).toBe("2.3.0");
+    expect((await (await on.app.request("/health")).json()).version).toBe("2.3.1");
   });
 });
 
@@ -174,7 +174,7 @@ describe("service-to-service and public endpoints", () => {
   it("serves manifest, health, OpenAPI and examples without a token", async () => {
     const t = await setup();
     const m = await (await t.app.request("/.well-known/service-manifest.json")).json();
-    expect(m).toMatchObject({ id: "sales.quote", version: "2.2.0", schemaVersion: "1" });
+    expect(m).toMatchObject({ id: "sales.quote", version: "2.2.1", schemaVersion: "1" });
     expect((await t.app.request("/openapi.json")).status).toBe(200);
     for (const url of m.interfaces.a2ui.surfaces[0].examples) {
       const ex = await (await t.app.request(new URL(url).pathname)).json();
@@ -227,8 +227,11 @@ describe("quote flow on sales/v2 (2.2)", () => {
   it("stored quotes from before 2.2 have their 0-based step converted", async () => {
     const { normalize } = await import("../src/store.js");
     const old = normalize({ id: "Q-1", opportunityId: "006-8KX2", capacityTb: 350, termMonths: 36, workload: "vmware", status: "draft", updatedAt: "2026-01-01T00:00:00.000Z", step: 2 } as never);
-    expect(old).toMatchObject({ v: 2, step: 3, subscriptionLevel: "PurpleStar//Forever", billingFrequency: "Monthly", expiresOn: "2026-01-31" });
+    expect(old).toMatchObject({ v: 2, step: 3, subscriptionLevel: "Platinum", billingFrequency: "Monthly", expiresOn: "2026-01-31" });
     expect(normalize(old).step).toBe(3);
+    // Old subscription names map to Platinum and Bronze.
+    expect(normalize({ ...old, subscriptionLevel: "Tessera//Forever" } as never).subscriptionLevel).toBe("Platinum");
+    expect(normalize({ ...old, subscriptionLevel: "PurpleStar//Foundation" } as never).subscriptionLevel).toBe("Bronze");
   });
 
   it("frame: breadcrumbs to the opportunity, stepper, notice, action bar; Exit goes to the opportunity", async () => {
@@ -273,13 +276,13 @@ describe("quote flow on sales/v2 (2.2)", () => {
     expect(c.find((x) => x.id === "siteCards")).toMatchObject({ component: "SummaryCardList", items: { "@path": "/view/siteCards" } });
     expect(c.find((x) => x.id === "capSlider")).toMatchObject({ component: "Slider", min: 100, max: 4200, step: 25, unit: "TB", value: { "@path": "/form/capacity" }, disabled: { "@path": "/view/locked" } });
     expect(c.some((x) => x.id === "fName")).toBe(false);
-    for (const [field, value] of [["connectivity", ["FC"]], ["dcPower", true], ["subscriptionLevel", ["PurpleStar//Foundation"]], ["siteType", ["Dark Site"]], ["supportTier", ["Premium Plus"]], ["deliveryModel", ["Remote"]], ["installService", "install-remote"]] as const) {
+    for (const [field, value] of [["connectivity", ["FC"]], ["dcPower", true], ["subscriptionLevel", ["Bronze"]], ["siteType", ["Dark Site"]], ["supportTier", ["Premium Plus"]], ["deliveryModel", ["Remote"]], ["installService", "install-remote"]] as const) {
       const r = await t.post("/a2ui", t.action("quote.setConfig", { quoteId: "Q-1042", step: 2, field, value }), seller);
       expect(r.status, field).toBe(200);
       expect(comps(await r.json()), field).toEqual([]);
     }
     const q = (await t.store.get("Q-1042"))!;
-    expect([q.connectivity, q.dcPower, q.subscriptionLevel, q.siteType, q.supportTier, q.deliveryModel, q.installService]).toEqual(["FC", true, "PurpleStar//Foundation", "Dark Site", "Premium Plus", "Remote", "install-remote"]);
+    expect([q.connectivity, q.dcPower, q.subscriptionLevel, q.siteType, q.supportTier, q.deliveryModel, q.installService]).toEqual(["FC", true, "Bronze", "Dark Site", "Premium Plus", "Remote", "install-remote"]);
     expect((await t.post("/a2ui", t.action("quote.setConfig", { quoteId: "Q-1042", field: "siteType", value: ["Moon base"] }), seller)).status).toBe(400);
     // A capacity outside the product's range switches to a product that fits, and resyncs /form.
     await t.post("/a2ui", t.action("quote.setProduct", { quoteId: "Q-1042", step: 2, productId: "purpleblock-perf45" }), seller);

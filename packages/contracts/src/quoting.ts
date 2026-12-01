@@ -31,7 +31,7 @@ export const PRODUCT_LINES = ["Xtreme", "Perf", "Stor", "Blade"] as const;
 export const PRODUCT_GENERATIONS = ["R5", "R4"] as const;
 export const CAPACITY_UNITS = ["Usable TB", "Raw TB"] as const;
 export const CONNECTIVITY = ["ETH", "FC"] as const;
-export const SUBSCRIPTION_LEVELS = ["PurpleStar//Forever", "PurpleStar//Foundation"] as const;
+export const SUBSCRIPTION_LEVELS = ["Platinum", "Bronze"] as const;
 export const SITE_TYPES = ["Standard", "Dark Site", "Secure Site"] as const;
 export const SUPPORT_TIERS = ["Standard", "Premium", "Premium Plus"] as const;
 export const PROVIDERS = ["PSP - PurpleStar Service Provider", "Direct"] as const;
@@ -62,7 +62,7 @@ export const FIELDS: FieldDef[] = [
   { key: "connectivity", label: "Default Connectivity", kind: "chips", quoteKey: "connectivity", options: opts(CONNECTIVITY), default: "ETH", action: setConfig("connectivity") },
   { key: "dcPower", label: "Optional Power Supply", kind: "checkbox", checkboxLabel: "DC", quoteKey: "dcPower", default: false, action: setConfig("dcPower") },
   // Subscription
-  { key: "subscriptionLevel", label: "Subscription Level", kind: "chips", quoteKey: "subscriptionLevel", options: opts(SUBSCRIPTION_LEVELS), default: "PurpleStar//Forever", action: setConfig("subscriptionLevel") },
+  { key: "subscriptionLevel", label: "Subscription Level", kind: "chips", quoteKey: "subscriptionLevel", options: opts(SUBSCRIPTION_LEVELS), default: "Platinum", action: setConfig("subscriptionLevel") },
   { key: "siteType", label: "Site Type", kind: "chips", quoteKey: "siteType", options: opts(SITE_TYPES), default: "Standard", action: setConfig("siteType") },
   { key: "term", label: "Term (months)", kind: "select", quoteKey: "termMonths", options: opts([12, 36, 60], "", " months"), default: 36, action: { name: "quote.setTerm", valueKey: "termMonths" } },
   { key: "supportTier", label: "Support Tier", kind: "select", quoteKey: "supportTier", options: opts(SUPPORT_TIERS), default: "Premium", action: setConfig("supportTier") },
