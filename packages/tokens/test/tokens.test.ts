@@ -7,8 +7,8 @@ import { checkThemes, ratio } from "../scripts/check-contrast.mjs";
 const css = (f: string) => readFileSync(new URL(`../dist/css/${f}`, import.meta.url), "utf8");
 
 describe("@purplestar/tokens", () => {
-  it("has four themes with an identical semantic token set", () => {
-    expect(THEMES).toEqual(["helix", "command-center", "classic", "proposal"]);
+  it("has six themes with an identical semantic token set", () => {
+    expect(THEMES).toEqual(["helix", "command-center", "classic", "proposal", "daylight", "dusk"]);
     const names = (t: string) => tokens[t as keyof typeof tokens].map((x) => x.name).sort().join();
     for (const t of THEMES) expect(names(t)).toBe(names("helix"));
     expect(base.length).toBeGreaterThan(40);

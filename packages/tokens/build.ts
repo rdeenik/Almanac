@@ -68,9 +68,16 @@ function buildTheme(id: string) {
   const ext = doc.$extensions.purplestar;
   const scheme = tokens.find((t) => t.name === "theme.color.scheme")?.value;
   if (scheme !== ext.scheme) throw new Error(`${id}: theme.color.scheme (${scheme}) must match $extensions.purplestar.scheme (${ext.scheme})`);
-  return { id, name: ext.name as string, scheme: ext.scheme as string, description: doc.$description as string, tokens };
+  return { id, name: ext.name as string, scheme: ext.scheme as string, darkVariant: (ext.darkVariant as string | undefined) ?? null, description: doc.$description as string, tokens };
 }
 const built = THEMES.map(buildTheme);
+// A light theme may name a dark theme as its dark scheme (daylight -> dusk). Both are full themes, checked on their own.
+for (const th of built) {
+  if (!th.darkVariant) continue;
+  const dark = built.find((d) => d.id === th.darkVariant);
+  if (!dark) throw new Error(`${th.id}: darkVariant ${th.darkVariant} is not a theme`);
+  if (th.scheme !== "light" || dark.scheme !== "dark") throw new Error(`${th.id}: darkVariant pairs a light theme with a dark one`);
+}
 
 // Every theme defines exactly the same semantic tokens.
 const names = (th: (typeof built)[number]) => th.tokens.map((t) => t.name).sort().join("\n");
@@ -152,6 +159,15 @@ for (const th of built) {
   for (const t of th.tokens.filter((x) => x.group === "chart")) themesCss += `  --chart-${t.name.slice("theme.chart.".length)}: var(${t.cssVar});\n`;
   themesCss += `}\n`;
 }
+// Dark schemes: a page sets data-ps-scheme="dark" or "light" on <html>; without it the system setting decides. The
+// light theme's class keeps working, so surfaces and chat swap look without being rebuilt.
+const varsOf = (th: (typeof built)[number]) => `  color-scheme: ${th.scheme};\n${th.tokens.map((t) => `  ${t.cssVar}: ${t.css};`).join("\n")}\n`;
+for (const th of built.filter((x) => x.darkVariant)) {
+  const dark = built.find((d) => d.id === th.darkVariant)!;
+  const sel = (root: string) => `${root} :is(.ps-theme-${th.id}, [data-ps-theme="${th.id}"]), ${root} body[data-ps-theme="${th.id}"]`;
+  themesCss += `\n/* ${th.id} in dark mode uses ${dark.id} */\n${sel(`:root[data-ps-scheme="dark"]`)} {\n${varsOf(dark)}}\n`;
+  themesCss += `@media (prefers-color-scheme: dark) {\n${sel(`:root:not([data-ps-scheme="light"])`)} {\n${varsOf(dark)}}\n}\n`;
+}
 themesCss += `\n${themed}, [data-ps-theme] {\n  background: var(--ps-theme-background);\n  color: var(--ps-theme-text);\n  font-family: var(--ps-theme-type-family-body);\n  font-size: var(--ps-theme-font-size);\n}\n`;
 themesCss += `\n:where(${themed}, [data-ps-theme]) :focus-visible {\n  outline: var(--ps-theme-focus-width) solid var(--ps-theme-focus-ring);\n  outline-offset: var(--ps-theme-focus-offset);\n}\n`;
 
@@ -163,6 +179,7 @@ const FONT_PACKAGES: Record<string, { pkg: string; weights: number[] }> = {
   Antonio: { pkg: "@fontsource/antonio", weights: [400, 700] },
   "JetBrains Mono": { pkg: "@fontsource/jetbrains-mono", weights: [400, 600] },
   "IBM Plex Sans Condensed": { pkg: "@fontsource/ibm-plex-sans-condensed", weights: [400, 600, 700] },
+  Manrope: { pkg: "@fontsource/manrope", weights: [600, 700, 800] },
 };
 rmSync(resolve(here, "dist"), { recursive: true, force: true });
 mkdirSync(resolve(here, "dist/css"), { recursive: true });
@@ -205,7 +222,7 @@ writeFileSync(resolve(here, "dist/chart-themes.d.ts"), `// Generated. Do not edi
 
 // Almanac's view: per theme, the semantic tokens (customizable ones may be overridden by apps).
 const resolved = Object.fromEntries(built.map((th) => [th.id, th.tokens.map((t) => ({ name: t.name, cssVar: t.cssVar, type: t.type, value: t.value, group: t.group, description: t.description, customizable: t.customizable, overriddenByTheme: true }))]));
-const meta = Object.fromEntries(built.map((th) => [th.id, { name: th.name, scheme: th.scheme, description: th.description }]));
+const meta = Object.fromEntries(built.map((th) => [th.id, { name: th.name, scheme: th.scheme, darkVariant: th.darkVariant, description: th.description }]));
 writeFileSync(resolve(here, "dist/index.js"),
   `export const TOKENS_VERSION = ${JSON.stringify(version)};\nexport const THEMES = ${JSON.stringify(THEMES)};\nexport const THEME_META = ${JSON.stringify(meta)};\n` +
   `export const base = ${JSON.stringify(baseTokens)};\nexport const tokens = ${JSON.stringify(resolved)};\nexport const ALIASES = ${JSON.stringify(ALIASES)};\n` +
@@ -216,7 +233,7 @@ writeFileSync(resolve(here, "dist/index.d.ts"),
   `export interface ResolvedToken { name: string; cssVar: string; type: string; value: string; group: string; description: string | null; customizable: boolean; overriddenByTheme: boolean }\n` +
   `export interface BaseToken { name: string; cssVar: string; type: string; value: string; group: string; description: string | null; customizable: false }\n` +
   `export declare const TOKENS_VERSION: string;\nexport declare const THEMES: Theme[];\n` +
-  `export declare const THEME_META: Record<Theme, { name: string; scheme: "light" | "dark"; description: string }>;\n` +
+  `export declare const THEME_META: Record<Theme, { name: string; scheme: "light" | "dark"; darkVariant: Theme | null; description: string }>;\n` +
   `export declare const base: BaseToken[];\nexport declare const tokens: Record<Theme, ResolvedToken[]>;\nexport declare const ALIASES: Record<string, string>;\n` +
   `export { CHART_THEMES, CHART_THEME_IDS, type ChartTheme, type ChartThemeId } from "./chart-themes.js";\n` +
   `export declare const cssVar: (name: string) => string;\n`);

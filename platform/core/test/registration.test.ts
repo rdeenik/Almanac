@@ -112,7 +112,7 @@ describe("resolve", () => {
     const r: any = await resolve({ services: [{ id: "sales.quote" }], theme: "classic" }, { store, frozen: deps.frozen, linkBase: "https://almanac.test" });
     expect(r.ok).toBe(true);
     expect(r.packages["@purplestar/a2ui-react"].tarball).toBe("https://almanac.test/packages/purplestar-a2ui-react/1.0.0.tgz");
-    expect(r.install).toContain("https://almanac.test/packages/purplestar-tokens/1.0.0.tgz");
+    expect(r.install).toContain("https://almanac.test/packages/purplestar-tokens/1.1.0.tgz");
     expect(r.catalogs).toEqual([{ id: CATALOG_IDS.salesV2, version: "2.0" }]);
     expect(r.auth.tokenEndpoint).toBe(`${ISS}/oauth/token`);
     expect(r.rendererSetup).toContain(`theme: "classic"`);

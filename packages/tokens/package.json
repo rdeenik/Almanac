@@ -1,8 +1,8 @@
 {
   "name": "@purplestar/tokens",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
-  "description": "Design tokens (W3C DTCG): a palette and four semantic themes (helix, command-center, classic, proposal) built to CSS variables, upstream --a2ui-* mappings, chart themes, self-hosted fonts, aliases for the core/v1 and sales/v1 components.",
+  "description": "Design tokens (W3C DTCG): a palette and six semantic themes (helix, command-center, classic, proposal, daylight, dusk) built to CSS variables, upstream --a2ui-* mappings, chart themes, self-hosted fonts, aliases for the core/v1 and sales/v1 components.",
   "files": [
     "dist",
     "tokens",
@@ -33,9 +33,10 @@
     "@fontsource/antonio": "^5.3.0",
     "@fontsource/ibm-plex-sans-condensed": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0"
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/manrope": "^5.3.2"
   },
   "purplestar": {
-    "changes": "1.0.0: first PurpleStar release. A palette plus four semantic themes (helix, command-center, classic, proposal) as --ps-theme-* variables scoped to .ps-theme-<id> and [data-ps-theme], mapped onto the upstream --a2ui-* variables; a brand color for the PurpleStar mark; --chart-* variables and typed chart themes; short alias variables (css/aliases.css) for the core/v1 and sales/v1 components. A WCAG AA contrast gate runs at build time. Fonts: Antonio, Inter, JetBrains Mono and IBM Plex Sans Condensed, self-hosted."
+    "changes": "1.1.0: two new themes, daylight (light) and dusk (dark). Daylight names dusk as its dark variant: with data-ps-scheme=\"dark\" on <html>, or a dark system setting without data-ps-scheme=\"light\", .ps-theme-daylight and [data-ps-theme=\"daylight\"] take dusk's variables, so a page switches scheme in CSS without re-rendering. THEME_META gains darkVariant. Manrope (600-800) self-hosted for the rounded display family. 1.0.0: first PurpleStar release. A palette plus four semantic themes (helix, command-center, classic, proposal) as --ps-theme-* variables scoped to .ps-theme-<id> and [data-ps-theme], mapped onto the upstream --a2ui-* variables; a brand color for the PurpleStar mark; --chart-* variables and typed chart themes; short alias variables (css/aliases.css) for the core/v1 and sales/v1 components. A WCAG AA contrast gate runs at build time. Fonts: Antonio, Inter, JetBrains Mono and IBM Plex Sans Condensed, self-hosted."
   }
 }

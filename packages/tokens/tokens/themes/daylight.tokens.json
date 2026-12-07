@@ -1,0 +1,670 @@
+{
+  "$description": "Daylight: the seller console's light theme. Cool white workspace, PurpleStar purple actions, Manrope headings with Inter text, rounded cards and soft status pills; still compact rows. Pairs with dusk in dark mode.",
+  "$extensions": {
+    "purplestar": {
+      "name": "Daylight",
+      "scheme": "light",
+      "darkVariant": "dusk"
+    }
+  },
+  "theme": {
+    "background": {
+      "$type": "color",
+      "$value": "{color.canvas-50}",
+      "$extensions": {
+        "purplestar": {
+          "customizable": true
+        }
+      }
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "{color.white}",
+      "$extensions": {
+        "purplestar": {
+          "customizable": true
+        }
+      }
+    },
+    "surface-muted": {
+      "$type": "color",
+      "$value": "{color.canvas-100}"
+    },
+    "text": {
+      "$type": "color",
+      "$value": "{color.ink-900}"
+    },
+    "text-muted": {
+      "$type": "color",
+      "$value": "{color.ink-600}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.canvas-200}"
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "{color.purple-700}"
+    },
+    "primary-strong": {
+      "$type": "color",
+      "$value": "{color.purple-800}"
+    },
+    "on-primary": {
+      "$type": "color",
+      "$value": "{color.white}"
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "{color.jade-700}",
+      "$extensions": {
+        "purplestar": {
+          "customizable": true
+        }
+      }
+    },
+    "accent-soft": {
+      "$type": "color",
+      "$value": "{color.lilac-100}",
+      "$extensions": {
+        "purplestar": {
+          "customizable": true
+        }
+      }
+    },
+    "danger": {
+      "$type": "color",
+      "$value": "{color.red-700}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "10px",
+      "$extensions": {
+        "purplestar": {
+          "customizable": true
+        }
+      }
+    },
+    "density": {
+      "$type": "dimension",
+      "$value": "7px",
+      "$description": "Base spacing unit.",
+      "$extensions": {
+        "purplestar": {
+          "customizable": true
+        }
+      }
+    },
+    "font-size": {
+      "$type": "dimension",
+      "$value": "13.5px",
+      "$extensions": {
+        "purplestar": {
+          "customizable": true
+        }
+      }
+    },
+    "color": {
+      "$description": "Extra surfaces, boundaries, overlay and color-scheme.",
+      "surface-alt": {
+        "$type": "color",
+        "$value": "{color.canvas-100}",
+        "$description": "Alternate surface: table stripes, chart panels, hover rows."
+      },
+      "border-strong": {
+        "$type": "color",
+        "$value": "{color.canvas-500}",
+        "$description": "Visible boundary for inputs and outlined controls (3:1 against surfaces)."
+      },
+      "scheme": {
+        "$type": "other",
+        "$value": "light",
+        "$description": "CSS color-scheme. Native controls and light-dark() defaults follow the theme, not the OS."
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "#1a173066",
+        "$description": "Overlay behind modals and drawers."
+      }
+    },
+    "status": {
+      "$description": "Status text and highlight colors.",
+      "positive": {
+        "$type": "color",
+        "$value": "{color.jade-700}",
+        "$description": "Success text and icons (AA on surface)."
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{color.ochre-700}",
+        "$description": "Warning text and icons (AA on surface)."
+      },
+      "highlight": {
+        "$type": "color",
+        "$value": "{color.lilac-100}",
+        "$description": "Selected row and highlight background."
+      }
+    },
+    "action": {
+      "$description": "Primary (filled) buttons.",
+      "bg": {
+        "$type": "color",
+        "$value": "{color.purple-700}",
+        "$description": "Primary button fill. AA-safe with action.fg; use instead of primary for filled buttons."
+      },
+      "bg-hover": {
+        "$type": "color",
+        "$value": "{color.purple-800}",
+        "$description": "Primary button hover and pressed fill."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Primary button label."
+      }
+    },
+    "secondary": {
+      "$description": "Secondary (outline) buttons.",
+      "bg": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Secondary (outline) button fill."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.ink-900}",
+        "$description": "Secondary button label."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.canvas-500}",
+        "$description": "Secondary button edge (3:1 against the page)."
+      },
+      "hover-bg": {
+        "$type": "color",
+        "$value": "{color.canvas-100}",
+        "$description": "Secondary button hover fill."
+      }
+    },
+    "control": {
+      "$description": "Inputs, chips, checkboxes and radios.",
+      "bg": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Input, select and chip background."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.canvas-500}",
+        "$description": "Input, chip, checkbox and radio edge (3:1)."
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{color.purple-700}",
+        "$description": "Selected indicator: checked box, chosen radio, active chip."
+      }
+    },
+    "focus": {
+      "$description": "Keyboard focus ring.",
+      "ring": {
+        "$type": "color",
+        "$value": "{color.purple-700}",
+        "$description": "Keyboard focus outline color (3:1 against every surface)."
+      },
+      "width": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$description": "Focus outline width.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "offset": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$description": "Focus outline offset.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      }
+    },
+    "header": {
+      "$description": "App header.",
+      "bg": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "App header background."
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.ink-900}",
+        "$description": "App header text and icons."
+      }
+    },
+    "nav": {
+      "$description": "Navigation bar.",
+      "bg": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Navigation bar background."
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.ink-900}",
+        "$description": "Navigation link text."
+      }
+    },
+    "shadow": {
+      "$description": "Elevation.",
+      "card": {
+        "$type": "shadow",
+        "$value": "0 1px 2px rgba(26,23,48,.05)",
+        "$description": "Raised card shadow.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "pop": {
+        "$type": "shadow",
+        "$value": "0 12px 32px rgba(26,23,48,.16)",
+        "$description": "Popover, menu and modal shadow.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      }
+    },
+    "sizing": {
+      "$description": "Density: row, control and cell sizes.",
+      "row-height": {
+        "$type": "dimension",
+        "$value": "38px",
+        "$description": "Table and list row height.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "control-height": {
+        "$type": "dimension",
+        "$value": "34px",
+        "$description": "Button and input height.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "cell-pad": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$description": "Table cell padding.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      }
+    },
+    "layout": {
+      "$description": "Page layout dimensions.",
+      "nav-height": {
+        "$type": "dimension",
+        "$value": "56px",
+        "$description": "Header and navigation bar height.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "content-max": {
+        "$type": "dimension",
+        "$value": "100%",
+        "$description": "Maximum content width.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "chat-width": {
+        "$type": "dimension",
+        "$value": "340px",
+        "$description": "Agent chat panel width.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      }
+    },
+    "type": {
+      "$description": "Typography beyond the base font size.",
+      "family-body": {
+        "$type": "fontFamily",
+        "$value": "{font.family.sans}",
+        "$description": "Body and UI typeface (family names only; self-host the files)."
+      },
+      "family-display": {
+        "$type": "fontFamily",
+        "$value": "{font.family.rounded}",
+        "$description": "Display and heading typeface."
+      },
+      "family-mono": {
+        "$type": "fontFamily",
+        "$value": "{font.family.mono}",
+        "$description": "Data and code typeface."
+      },
+      "size-small": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$description": "Captions, labels and table meta."
+      },
+      "size-title": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "Section and card titles."
+      },
+      "size-display": {
+        "$type": "dimension",
+        "$value": "24px",
+        "$description": "Page and hero headings."
+      },
+      "display-transform": {
+        "$type": "other",
+        "$value": "none",
+        "$description": "text-transform for display headings."
+      },
+      "display-tracking": {
+        "$type": "other",
+        "$value": "-0.02em",
+        "$description": "letter-spacing for display headings."
+      },
+      "display-weight": {
+        "$type": "fontWeight",
+        "$value": "800",
+        "$description": "font-weight for display headings."
+      }
+    },
+    "corner": {
+      "$description": "Corner radii per element.",
+      "card": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$description": "Card and panel corner radius.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "chip": {
+        "$type": "dimension",
+        "$value": "999px",
+        "$description": "Chip and tag corner radius.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "button": {
+        "$type": "dimension",
+        "$value": "10px",
+        "$description": "Button corner radius.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      }
+    },
+    "chart": {
+      "$description": "Chart tokens. Series 1..5 are the brand highlighted family; competitor-series 1..5 are the muted comparison target. Values are also emitted as --chart-* for chart services.",
+      "series-1": {
+        "$type": "color",
+        "$value": "{color.purple-700}",
+        "$description": "Brand segment (brand family)."
+      },
+      "series-2": {
+        "$type": "color",
+        "$value": "#0b7a57",
+        "$description": "Brand segment (brand family)."
+      },
+      "series-3": {
+        "$type": "color",
+        "$value": "#a8520f",
+        "$description": "Brand segment (brand family)."
+      },
+      "series-4": {
+        "$type": "color",
+        "$value": "#2f6fd0",
+        "$description": "Brand segment (brand family)."
+      },
+      "series-5": {
+        "$type": "color",
+        "$value": "#b83280",
+        "$description": "Brand segment (brand family)."
+      },
+      "series-1-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "series-2-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "series-3-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "series-4-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "series-5-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "competitor-series-1": {
+        "$type": "color",
+        "$value": "#595667",
+        "$description": "Comparison target segment (muted family)."
+      },
+      "competitor-series-2": {
+        "$type": "color",
+        "$value": "#676475",
+        "$description": "Comparison target segment (muted family)."
+      },
+      "competitor-series-3": {
+        "$type": "color",
+        "$value": "#757283",
+        "$description": "Comparison target segment (muted family)."
+      },
+      "competitor-series-4": {
+        "$type": "color",
+        "$value": "#848192",
+        "$description": "Comparison target segment (muted family)."
+      },
+      "competitor-series-5": {
+        "$type": "color",
+        "$value": "#9491a2",
+        "$description": "Comparison target segment (muted family)."
+      },
+      "competitor-series-1-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "competitor-series-2-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "competitor-series-3-contrast": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "competitor-series-4-contrast": {
+        "$type": "color",
+        "$value": "{color.ink-900}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "competitor-series-5-contrast": {
+        "$type": "color",
+        "$value": "{color.ink-900}",
+        "$description": "Label color on the matching segment (4.5:1)."
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{theme.surface}",
+        "$description": "Chart panel background."
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{theme.text}",
+        "$description": "Chart titles and values."
+      },
+      "text-muted": {
+        "$type": "color",
+        "$value": "{theme.text-muted}",
+        "$description": "Axis labels and legends."
+      },
+      "grid": {
+        "$type": "color",
+        "$value": "{theme.border}",
+        "$description": "Grid lines and rules."
+      },
+      "emphasis": {
+        "$type": "color",
+        "$value": "{theme.chart.series-1}",
+        "$description": "Highlighted totals and callouts."
+      },
+      "font": {
+        "$type": "fontFamily",
+        "$value": "{theme.type.family-body}",
+        "$description": "Chart label typeface."
+      },
+      "font-display": {
+        "$type": "fontFamily",
+        "$value": "{theme.type.family-display}",
+        "$description": "Chart totals and figures typeface."
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{radius.lg}",
+        "$description": "Chart panel corner radius.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "bar-radius": {
+        "$type": "dimension",
+        "$value": "6px",
+        "$description": "Bar end radius.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "bar-height": {
+        "$type": "dimension",
+        "$value": "26px",
+        "$description": "Bar thickness.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "bar-spacing": {
+        "$type": "dimension",
+        "$value": "20px",
+        "$description": "Gap between bars.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "segment-gap": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$description": "Gap between stacked segments.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "swatch-size": {
+        "$type": "dimension",
+        "$value": "10px",
+        "$description": "Legend swatch width.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "swatch-height": {
+        "$type": "dimension",
+        "$value": "10px",
+        "$description": "Legend swatch height.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "swatch-radius": {
+        "$type": "dimension",
+        "$value": "999px",
+        "$description": "Legend swatch corner radius.",
+        "$extensions": {
+          "purplestar": {
+            "customizable": true
+          }
+        }
+      },
+      "label-transform": {
+        "$type": "other",
+        "$value": "none",
+        "$description": "text-transform for chart labels."
+      },
+      "label-style": {
+        "$type": "other",
+        "$value": "normal",
+        "$description": "font-style for chart labels."
+      },
+      "label-tracking": {
+        "$type": "other",
+        "$value": "0",
+        "$description": "letter-spacing for chart labels."
+      }
+    },
+    "brand": {
+      "$type": "color",
+      "$value": "{color.purple-700}",
+      "$description": "The PurpleStar brand mark (logo star). Not for text or actions."
+    }
+  }
+}

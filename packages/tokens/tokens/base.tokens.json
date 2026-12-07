@@ -210,6 +210,102 @@
     "purple-300": {
       "$value": "#b49bff",
       "$description": "PurpleStar brand purple, for the logo on dark themes."
+    },
+    "canvas-50": {
+      "$value": "#f5f5fa"
+    },
+    "canvas-100": {
+      "$value": "#f0eff6"
+    },
+    "canvas-200": {
+      "$value": "#e6e5ef"
+    },
+    "canvas-500": {
+      "$value": "#827f99"
+    },
+    "lilac-50": {
+      "$value": "#f7f4ff"
+    },
+    "lilac-100": {
+      "$value": "#efe8ff"
+    },
+    "lilac-300": {
+      "$value": "#ddd2ff"
+    },
+    "purple-800": {
+      "$value": "#4a22b0"
+    },
+    "purple-500": {
+      "$value": "#7a55d8"
+    },
+    "ink-900": {
+      "$value": "#1a1730"
+    },
+    "ink-600": {
+      "$value": "#615f77"
+    },
+    "jade-700": {
+      "$value": "#0f7a55"
+    },
+    "jade-100": {
+      "$value": "#dcf5ea"
+    },
+    "ochre-700": {
+      "$value": "#94570a"
+    },
+    "ochre-100": {
+      "$value": "#fff1d6"
+    },
+    "red-700": {
+      "$value": "#b42318"
+    },
+    "red-100": {
+      "$value": "#fde4e1"
+    },
+    "indigo-950": {
+      "$value": "#12122a"
+    },
+    "indigo-900": {
+      "$value": "#171734"
+    },
+    "indigo-850": {
+      "$value": "#1c1c3d"
+    },
+    "indigo-800": {
+      "$value": "#26264f"
+    },
+    "indigo-700": {
+      "$value": "#2c2c56"
+    },
+    "indigo-600": {
+      "$value": "#3b3b78"
+    },
+    "indigo-400": {
+      "$value": "#6e6ea8"
+    },
+    "haze-50": {
+      "$value": "#eeeefe"
+    },
+    "haze-300": {
+      "$value": "#a9a9cf"
+    },
+    "violet-400": {
+      "$value": "#9d85ff"
+    },
+    "violet-200": {
+      "$value": "#c2b4ff"
+    },
+    "mint-400": {
+      "$value": "#5ad6b2"
+    },
+    "apricot-300": {
+      "$value": "#ffc86b"
+    },
+    "rose-300": {
+      "$value": "#ff9494"
+    },
+    "plum-800": {
+      "$value": "#2e2a63"
     }
   },
   "font": {
@@ -269,6 +365,15 @@
           "sans-serif"
         ],
         "$description": "Platform UI face, no download."
+      },
+      "rounded": {
+        "$value": [
+          "Manrope",
+          "Inter",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$description": "Friendly geometric display face for the Daylight and Dusk headings."
       }
     }
   },

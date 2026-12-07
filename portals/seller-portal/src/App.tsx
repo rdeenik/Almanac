@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
-import { ChatPanel, ProposalRedirect, QuotePage, metaLine, useOpportunities, usePortal } from "@purplestar/portal-kit";
+import { ChatPanel, ProposalRedirect, QuotePage, metaLine, useColorScheme, useOpportunities, usePortal, type SchemePreference } from "@purplestar/portal-kit";
 import { PurpleStarMark } from "./brand.js";
 import { Home } from "./pages/Home.js";
 import { OppDetail, Pipeline, Quotes } from "./pages/Pipeline.js";
@@ -61,6 +61,20 @@ function CommandBar({ inputRef, onChat }: { inputRef: React.RefObject<HTMLInputE
   );
 }
 
+const SCHEMES: { id: SchemePreference; label: string }[] = [{ id: "system", label: "Auto" }, { id: "light", label: "Light" }, { id: "dark", label: "Dark" }];
+
+/** Daylight or Dusk: follows the system unless the user picks one (remembered on this device). */
+function SchemeSwitch() {
+  const { preference, setPreference } = useColorScheme();
+  return (
+    <div className="sc-seg" role="radiogroup" aria-label="Appearance">
+      {SCHEMES.map((s) => (
+        <button key={s.id} type="button" role="radio" aria-checked={preference === s.id} className={preference === s.id ? "is-on" : ""} onClick={() => setPreference(s.id)}>{s.label}</button>
+      ))}
+    </div>
+  );
+}
+
 function Stub({ name }: { name: string }) {
   return <div className="sc-pad"><h1 className="sc-h1">{name}</h1><p className="pk-muted">Demo only. The working parts are Home, Pipeline, Quotes and the agent.</p></div>;
 }
@@ -88,10 +102,11 @@ export function App() {
     <div className="sc-app">
       <a className="sc-skip" href="#main">Skip to content</a>
       <header className="sc-top">
-        <span className="sc-brand"><PurpleStarMark size={16} /> <b>Command Center</b></span>
+        <span className="sc-brand"><PurpleStarMark size={20} /> <b>Command Center</b></span>
         <CommandBar inputRef={cmdRef} onChat={toggleChat} />
         <span className="sc-top__r">
           {toast ? <span className="sc-toast" role="status">{toast}</span> : null}
+          <SchemeSwitch />
           <button type="button" className="sc-btn" onClick={toggleChat} aria-pressed={chatOpen}>Agent <kbd>c</kbd></button>
           <span className="sc-persona" title="Persona from the access token">{session?.persona ?? "…"}</span>
         </span>

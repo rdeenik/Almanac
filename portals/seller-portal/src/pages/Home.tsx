@@ -26,11 +26,11 @@ export function Home() {
     <div className="sc-pad">
       <div className="sc-pagehead">
         <h1 className="sc-h1">Home <span className="sc-dim">/ {m.period}</span></h1>
-        <span className="sc-illus" title={m.label}>ILLUSTRATIVE DATA</span>
+        <span className="sc-illus" title={m.label}>Illustrative data</span>
       </div>
 
       <section className="sc-kpis" aria-label="Key metrics">
-        <div className="sc-kpi sc-kpi--wide">
+        <div className="sc-kpi sc-kpi--wide sc-kpi--hero">
           <span className="sc-kpi__l">Quota attainment</span>
           <span className="sc-kpi__v">{m.quota.attainmentPct}%</span>
           <div className="sc-bar" role="progressbar" aria-valuenow={m.quota.attainmentPct} aria-valuemin={0} aria-valuemax={100} aria-label="Quota attainment"><i style={{ width: `${Math.min(100, m.quota.attainmentPct)}%` }} /></div>
@@ -46,7 +46,7 @@ export function Home() {
         <section className="sc-panel" aria-labelledby="att">
           <h2 id="att" className="sc-h2">Needs attention <span className="sc-dim">{attention.length}</span></h2>
           <table className="sc-table">
-            <thead><tr><th>Pri</th><th>Item</th><th>Detail</th></tr></thead>
+            <thead><tr><th>Priority</th><th>Item</th><th>Detail</th></tr></thead>
             <tbody>
               {attention.map((a, idx) => (
                 <tr key={a.id} className={idx === ai ? "is-cursor" : ""} onClick={() => { setAi(idx); nav(a.quoteId ? `/quote/${a.quoteId}` : "/pipeline"); }} tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") nav(a.quoteId ? `/quote/${a.quoteId}` : "/pipeline"); }}>

@@ -1,5 +1,5 @@
 // Shared by the build and by Almanac.
-export const THEMES = ["helix", "command-center", "classic", "proposal"] as const;
+export const THEMES = ["helix", "command-center", "classic", "proposal", "daylight", "dusk"] as const;
 export type Theme = (typeof THEMES)[number];
 
 export interface FontFile { family: string; weight: number; file: string }

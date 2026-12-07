@@ -34,7 +34,7 @@ export function tcoPartsFor(persona: Persona): ("picker" | "chart" | "view")[] {
   return persona === "seller" ? ["picker", "view"] : persona === "partner" ? ["picker", "chart"] : ["chart", "view"];
 }
 /** The chart's look follows the persona's portal: a theme id the TCO service checks against the token whitelist. */
-export const chartThemeFor = (persona: Persona) => (persona === "seller" ? "command-center" : persona === "partner" ? "helix" : "proposal");
+export const chartThemeFor = (persona: Persona) => (persona === "seller" ? "daylight" : persona === "partner" ? "helix" : "proposal");
 
 class HttpError extends Error {
   constructor(readonly status: 400 | 404 | 409, readonly code: string, message: string) { super(message); }

@@ -6,7 +6,7 @@ import quoteExamples from "@purplestar/catalogs/examples/quote/examples.json";
 import agentExamples from "@purplestar/catalogs/examples/quote-agent/examples.json";
 
 type Example = { title: string; messages: Record<string, unknown>[] };
-const THEMES = ["helix", "command-center", "classic", "proposal"] as const;
+const THEMES = ["helix", "command-center", "classic", "proposal", "daylight", "dusk"] as const;
 const materialize = (e: Example[]) => JSON.parse(JSON.stringify(e).split("{{PLATFORM_URL}}").join(PLATFORM_URL)) as Example[];
 const EXAMPLES = [...materialize(quoteExamples as Example[]), ...materialize(agentExamples as Example[])];
 

@@ -7,7 +7,14 @@
       "integrity": "sha512-DBiQLMrnL3KmCjkXNzRYkfs04guoF1jz92/lmN4vj2LzCVGdgUWetVG5pLUbNt4J+tmfxi1cBRe6SmSL3VEsfA==",
       "peerDependencies": {},
       "releasedAt": "2026-12-01T14:31:06.399Z"
+    },
+    "1.1.0": {
+      "tarball": "{{PLATFORM_URL}}/packages/purplestar-tokens/1.1.0.tgz",
+      "sha256": "2564404f579cf8cc70264a851a419e22fc1ac491f309a2ab652bb3d0a28cb3da",
+      "integrity": "sha512-gqmDaK2RdrU6xu3SVkFzrY5M3/YNUpw34TR/6aCVZ2QMJQN5d5Cvd9Hyzg3U7Uwv1q7eo/W/P6pthYSjj6/QWg==",
+      "peerDependencies": {},
+      "releasedAt": "2026-12-07T17:35:24.848Z"
     }
   },
-  "latest": "1.0.0"
+  "latest": "1.1.0"
 }

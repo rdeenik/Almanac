@@ -7,7 +7,7 @@ Six moments, about 12 minutes. All data, products and prices are illustrative; t
 | Window | URL | Notes |
 |---|---|---|
 | **A** (left half) | https://partner-portal.rdeenik.workers.dev | Partner Portal, light "helix" theme (warm cream, orange) |
-| **B** (right half) | https://seller-portal.rdeenik.workers.dev | Command Center, dark "command-center" theme, with the Deal assistant. Behind a Cloudflare Access login |
+| **B** (right half) | https://seller-portal.rdeenik.workers.dev | Command Center, "daylight" theme with a "dusk" dark mode (Auto/Light/Dark switch in the top bar), with the Deal assistant. Behind a Cloudflare Access login |
 | **C** (spare tab) | https://almanac-registry.rdeenik.workers.dev | Almanac public pages |
 | **Terminal** | in the repo folder | only for moment 3 |
 | **E** (moment 5) | opens by itself from **Open proposal ↗** | The customer's proposal page, a new tab |
@@ -24,7 +24,7 @@ Six moments, about 12 minutes. All data, products and prices are illustrative; t
 
 1. In **A** (partner) and **B** (seller), open quote Q-1042 on "Northwind Logistics" (Opportunities, or the Q-1042 chip). Both open on step 1, **Catalog**: a search box, a Grid/List toggle, filters (SKU type, family, capacity, line, generation) and the product grid. PurpleBlock //Stor65 is selected.
 2. Show that both are on the same quote: the same breadcrumbs (Opportunities / 006-8KX2 · VMware refresh, primary data center / Northwind refresh quote) and the same stepper. Drag the capacity filter or pick a family: the grid filters in the browser, nothing is sent.
-3. Show the difference in style: cream with orange and condensed display headings (helix) versus warm dark (command-center). Neither portal has its own quote UI code; both render the same A2UI surface from catalog `sales/v2`.
+3. Show the difference in style: cream with orange and condensed display headings (helix) versus the friendly violet Command Center (daylight; flip it to dusk with the Dark switch and the quote surface follows without reloading). Neither portal has its own quote UI code; both render the same A2UI surface from catalog `sales/v2`.
 4. Click **Next** in **B**. Step 2, **Configure**: the product panel (spec tiles, capacity unit, workload, capacity slider, connectivity, DC power, adapters), the collapsible **Subscription** and **Professional Services** panels, and the **Sites** card on the right. Drag the slider to **500 TB**: the Sites card re-prices at once (with the 10% volume break) without the page jumping. Set it back to **350 TB**.
 5. Click **Next** in both. Step 3, **Quote Builder**: show the difference in data. **B** (seller) shows List, Net, Blended Discount, discount tags and Seller Margin, and the line table has contractual, additional and total discount, net and credits. **A** (partner) shows List and **Partner Amount**, and the table stops at Unit Partner Price and Partner Total. The persona comes from the signed token, not from the browser.
 6. Optional, for technical audiences: in **A**, open DevTools → Network, click **Next** and select the `/bff/a2ui/sales.quote` request. The response has no margin or discount anywhere, because the service removed them before sending.
@@ -62,7 +62,7 @@ The flag set by `deploy:quote` lasts until the next Workers Build of `sales-quot
 **Point:** the agent and the quote flow are different services, but they use the same catalog component, so they look and behave the same.
 
 1. In **B**, compare the option table in the chat (moment 2) with the term and option tables elsewhere: same component (`OptionTable` from `sales/v2`), same row shape, same selection behaviour. On step 2 of a quote, the **Installation Services** table is the same component again, wired to the quote.
-2. In **C**, open **Components**. The `sales/v2` tab lists every component with its agent instructions ("Use for…, do not use for…"), its properties and a live preview in each of the four themes. Click the preview buttons: actions are logged on the page, never sent.
+2. In **C**, open **Components**. The `sales/v2` tab lists every component with its agent instructions ("Use for…, do not use for…"), its properties and a live preview in each of the six themes. Click the preview buttons: actions are logged on the page, never sent.
 3. Optional: the portal footer lists what the app renders, `@purplestar/a2ui-react` 1.0.0 and catalogs `core/v1`, `sales/v1` and `sales/v2`.
 
 ## 5. TCO and the customer proposal
