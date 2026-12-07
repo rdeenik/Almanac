@@ -3,6 +3,7 @@
 // Tool arguments and results are never logged; the audit log records who connected and which tool or skill they used.
 import { createMcpHandler, getMcpAuthContext } from "agents/mcp/server";
 import { McpServer } from "@modelcontextprotocol/server";
+import { SkillCatalog, memorySkillFiles } from "@modelcontextprotocol/server/ext/skills";
 import { z } from "zod";
 import { THEME_NAMES } from "@purplestar/contracts";
 import { tokens as TOKENS, TOKENS_VERSION } from "@purplestar/tokens";
@@ -15,15 +16,44 @@ import { depsFor } from "./rest.js";
 import { frozenFor } from "./files-routes.js";
 
 const base = (env: Env) => env.PLATFORM_URL.replace(/\/$/, "");
-const SKILLS = ["build-with-purplestar-services", "publish-a-purplestar-service"] as const;
+
+/**
+ * Skills over the MCP Skills extension (SEP-2640, `io.modelcontextprotocol/skills`): `skills/list` and `skills/get`
+ * return each skill's frontmatter and its files with SHA-256 digests, and the files are resources at
+ * `skill://<name>/SKILL.md` (also in `resources/list`, for clients without the extension). The catalog is built once
+ * per isolate from the deployed skill files, with this host filled in; a deploy starts new isolates, so it is never stale.
+ */
+const catalogs = new Map<string, Promise<SkillCatalog>>();
+export function skillCatalog(env: Env, options: { strict?: boolean } = {}): Promise<SkillCatalog> {
+  const key = base(env);
+  let catalog = catalogs.get(key);
+  if (!catalog) {
+    catalog = loadSkills(env, options.strict ?? false);
+    catalogs.set(key, catalog);
+    catalog.catch(() => catalogs.delete(key));
+  }
+  return catalog;
+}
+async function loadSkills(env: Env, strict: boolean): Promise<SkillCatalog> {
+  const src = assetsFileSource(env.ASSETS);
+  const index = JSON.parse((await src.text("skills/index.json")) ?? "{}") as { skills?: { name: string }[] };
+  const files: Record<string, string> = {};
+  for (const { name } of index.skills ?? []) {
+    if (!/^[a-z0-9-]+$/.test(name)) continue;
+    const text = await src.text(`skills/${name}/SKILL.md`);
+    if (text) files[`${name}/SKILL.md`] = substitute(text, base(env));
+  }
+  // Private: a skill is served only to a signed-in builder, so a shared cache must not keep it.
+  return SkillCatalog.load(memorySkillFiles(files), { cacheHint: { ttlMs: 5 * 60_000, cacheScope: "private" }, strict });
+}
 const ok = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v, null, 2) }] });
 const fail = (message: string) => ({ isError: true, content: [{ type: "text" as const, text: message }] });
 const Theme = z.enum(THEME_NAMES).default("classic");
 const ServiceRef = z.object({ id: z.string().describe("Service ID, for example sales.quote"), version: z.string().optional().describe("Exact version; omit for the latest active") });
 
-function buildServer(env: Env, ctx: ExecutionContext): McpServer {
+export function buildServer(env: Env, ctx: ExecutionContext, skills: SkillCatalog): McpServer {
   const server = new McpServer({ name: "almanac", version: "1.0.0" }, {
-    instructions: "Almanac is the PurpleStar service registry. Start with search_services, inspect with get_service and get_catalog, then resolve to get exact packages. Read the skill resources for the full workflow. Services own logic; apps own layout, navigation and theme. Browsers never hold secrets: call services from a BFF.",
+    instructions: "Almanac is the PurpleStar service registry. Start with search_services, inspect with get_service and get_catalog, then resolve to get exact packages. Load the Almanac skills (skills/list, or the skill:// resources) for the full workflow. Services own logic; apps own layout, navigation and theme. Browsers never hold secrets: call services from a BFF.",
   });
   const d = depsFor(env);
   const frozen = frozenFor(env);
@@ -221,13 +251,8 @@ function buildServer(env: Env, ctx: ExecutionContext): McpServer {
     });
   }
 
-  // ---------- skills as resources ----------
-  for (const name of SKILLS) {
-    server.registerResource(name, `skill://${name}`, { title: name, description: `The ${name} skill (SKILL.md)`, mimeType: "text/markdown" }, async (uri) => {
-      const t = await assetsFileSource(env.ASSETS).text(`skills/${name}/SKILL.md`);
-      return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: t ? substitute(t, base(env)) : "Skill not found." }] };
-    });
-  }
+  // ---------- skills (MCP Skills extension) ----------
+  skills.attach(server);
   void ctx;
   return server;
 }
@@ -244,12 +269,13 @@ export async function handleMcp(req: Request, env: Env, ctx: ExecutionContext, p
     return Response.json({ error: "invalid_token", message: "This builder is suspended or no longer exists. Ask an Almanac admin." }, { status: 401, headers: { "www-authenticate": `Bearer realm="almanac", error="invalid_token", resource_metadata="${meta}"` } });
   }
   await auditCall(req, env, b.id, props?.via ?? "oauth");
-  const handler = createMcpHandler(() => buildServer(env, ctx), { route: "/mcp", corsOptions: false, authContext: { props: { builderId } } });
+  const skills = await skillCatalog(env);
+  const handler = createMcpHandler(() => buildServer(env, ctx, skills), { route: "/mcp", corsOptions: false, authContext: { props: { builderId } } });
   return handler(req, env, ctx);
 }
 
 /**
- * Agents check in: a session start (initialize), every tool call and every skill read is written to the audit log
+ * Agents check in: a session start (initialize), every tool call, skill lookup and skill read is written to the audit log
  * with the builder, the method and the tool or resource name. Never the arguments or results.
  */
 async function auditCall(req: Request, env: Env, builderId: string, via: string) {
@@ -262,6 +288,7 @@ async function auditCall(req: Request, env: Env, builderId: string, via: string)
     const entry = method === "initialize" ? { action: "mcp.connect", name: null }
       : method === "tools/call" ? { action: "mcp.tool", name: m.params?.name }
       : method === "resources/read" ? { action: "mcp.resource", name: m.params?.uri }
+      : method === "skills/get" ? { action: "mcp.skill", name: m.params?.uri }
       : null;
     if (entry) await registry.audit(`builder:${builderId}`, entry.action, typeof entry.name === "string" ? entry.name.slice(0, 100) : null, { via });
   }

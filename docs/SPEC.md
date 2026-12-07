@@ -381,7 +381,7 @@ Also:
 | `create_sandbox_app` | builder key | app name, services | client ID and secret, returned once, with the exact `wrangler secret put` commands to store them |
 | `register_app` | builder key | app ID, dependencies | confirmation |
 
-Expose both skills as MCP resources (`skill://build-with-purplestar-services`, `skill://publish-a-purplestar-service`). Never log tool arguments or results that contain secrets.
+Serve both skills through the MCP Skills extension (SEP-2640, `io.modelcontextprotocol/skills`, from `@modelcontextprotocol/server/ext/skills`): `skills/list` and `skills/get` return each skill's frontmatter and files with SHA-256 digests, and the files are resources at `skill://build-with-purplestar-services/SKILL.md` and `skill://publish-a-purplestar-service/SKILL.md`, also listed in `resources/list` for clients without the extension. Cache hint: 5 minutes, `private`. Never log tool arguments or results that contain secrets.
 
 ### Admin (`platform/admin`, Worker `almanac-admin`, same D1)
 - The whole admin hostname sits behind **Cloudflare Access** (enable Access on the Worker's `workers.dev` URL).

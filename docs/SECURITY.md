@@ -60,7 +60,7 @@ Every check-in is written to the audit log (admin → Audit, filter by actor, ac
 
 | Who | Actions |
 |---|---|
-| Agents (MCP) | `mcp.authorize` (sign-in and consent), `mcp.token` (each code exchange and refresh; `mcp.token.refused` for a suspended builder, whose grant is then revoked), `mcp.connect` (session start), `mcp.tool` (tool name), `mcp.resource` (skill read) |
+| Agents (MCP) | `mcp.authorize` (sign-in and consent), `mcp.token` (each code exchange and refresh; `mcp.token.refused` for a suspended builder, whose grant is then revoked), `mcp.connect` (session start), `mcp.tool` (tool name), `mcp.skill` (skill lookup, `skills/get`), `mcp.resource` (skill file read) |
 | Builds and installs | `download` (catalog, package tarball, skill, schema: path and caller), `credential.use` (which secret, by prefix) |
 | Apps and services | `token.issue` / `token.refused` (every access token: the app's check-in, at least every 15 minutes while in use), `service.register` (and `service.register.rejected`), `api.read` / `api.call` (REST, with path) |
 | People | `web.view` (registry page views by builder), plus Cloudflare Access's own login log; admin actions as before |
