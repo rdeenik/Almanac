@@ -213,6 +213,19 @@ describe("sandbox apps and app checks", () => {
     await expect(reg.deleteBuilder("ana", "admin")).rejects.toThrow(/No builder/);
   });
 
+  it("stores an app's URL, and only safe ones", async () => {
+    await reg.createClient({ id: "portal.x", type: "app", name: "X", persona: "seller", scopes: [], audiences: [], sandbox: false, created_by: "t", url: "https://x.example.com" }, "admin");
+    expect((await reg.getClient("portal.x"))?.url).toBe("https://x.example.com/");
+    await reg.updateClient("portal.x", { url: "" }, "admin");
+    expect((await reg.getClient("portal.x"))?.url).toBeNull();
+    await reg.updateClient("portal.x", { url: "http://localhost:8802/" }, "admin");
+    expect((await reg.getClient("portal.x"))?.url).toBe("http://localhost:8802/");
+    for (const bad of ["javascript:alert(1)", "http://x.example.com", "https://u:p@x.example.com", "/relative", "data:text/html,x"]) {
+      await expect(reg.updateClient("portal.x", { url: bad }, "admin")).rejects.toThrow(/App URL/);
+    }
+    expect((await reg.getClient("portal.x"))?.url).toBe("http://localhost:8802/");
+  });
+
   it("flags the usual app mistakes", async () => {
     await registerVersion(await svc("sales.quote"), MANIFEST, deps, "t");
     const { checkApp } = await import("../src/index.js");

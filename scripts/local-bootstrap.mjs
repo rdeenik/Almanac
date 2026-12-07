@@ -20,8 +20,8 @@ async function signingJwk() {
 }
 
 export const LOCAL_CLIENTS = [
-  { id: "portal.partner", type: "app", name: "Partner portal", persona: "partner", scopes: ["quote:read", "quote:write", "agent:chat", "tco:read", "proposal:read", "proposal:write"], audiences: ["sales.quote", "sales.agent", "sales.tco", "sales.proposal"] },
-  { id: "portal.seller", type: "app", name: "Seller portal", persona: "seller", scopes: ["quote:read", "quote:write", "agent:chat", "demo:reset", "tco:read", "proposal:read", "proposal:write"], audiences: ["sales.quote", "sales.agent", "sales.tco", "sales.proposal"] },
+  { id: "portal.partner", type: "app", name: "Partner portal", url: "http://localhost:8801/", persona: "partner", scopes: ["quote:read", "quote:write", "agent:chat", "tco:read", "proposal:read", "proposal:write"], audiences: ["sales.quote", "sales.agent", "sales.tco", "sales.proposal"] },
+  { id: "portal.seller", type: "app", name: "Seller portal", url: "http://localhost:8802/", persona: "seller", scopes: ["quote:read", "quote:write", "agent:chat", "demo:reset", "tco:read", "proposal:read", "proposal:write"], audiences: ["sales.quote", "sales.agent", "sales.tco", "sales.proposal"] },
   { id: "sales.quote", type: "service", name: "Quote builder", persona: "seller", scopes: [], audiences: [] },
   { id: "sales.agent", type: "service", name: "Sales agent", persona: "seller", scopes: ["quote:read"], audiences: ["sales.quote"] },
   { id: "sales.tco", type: "service", name: "TCO comparison", persona: "seller", scopes: [], audiences: [] },
@@ -69,7 +69,7 @@ export async function bootstrapLocal({ root, stateDir }) {
     rows.push(`INSERT OR IGNORE INTO credentials (id,type,subject_id,prefix,hash,created_by,created_at,expires_at) VALUES (${sq("local-reg-" + x.id)},'service_registration',${sq(x.id)},${sq(s.registration[x.id].slice(0, 8))},${sq(sha256(s.registration[x.id]))},'local-bootstrap',${sq(now)},${sq(far)});`);
   }
   for (const c of LOCAL_CLIENTS) {
-    rows.push(`INSERT INTO clients (id,type,name,persona,scopes,audiences,sandbox,status,created_by,created_at) VALUES (${sq(c.id)},${sq(c.type)},${sq(c.name)},${sq(c.persona)},${sq(JSON.stringify(c.scopes))},${sq(JSON.stringify(c.audiences))},0,'active','local-bootstrap',${sq(now)}) ON CONFLICT(id) DO UPDATE SET persona = excluded.persona, scopes = excluded.scopes, audiences = excluded.audiences;`);
+    rows.push(`INSERT INTO clients (id,type,name,persona,scopes,audiences,sandbox,status,url,created_by,created_at) VALUES (${sq(c.id)},${sq(c.type)},${sq(c.name)},${sq(c.persona)},${sq(JSON.stringify(c.scopes))},${sq(JSON.stringify(c.audiences))},0,'active',${c.url ? sq(c.url) : "NULL"},'local-bootstrap',${sq(now)}) ON CONFLICT(id) DO UPDATE SET persona = excluded.persona, scopes = excluded.scopes, audiences = excluded.audiences, url = excluded.url;`);
     rows.push(`INSERT OR IGNORE INTO credentials (id,type,subject_id,prefix,hash,created_by,created_at,expires_at) VALUES (${sq("local-client-" + c.id)},${sq(c.type === "service" ? "service" : "app")},${sq(c.id)},${sq(s.clients[c.id].slice(0, 8))},${sq(sha256(s.clients[c.id]))},'local-bootstrap',${sq(now)},${sq(far)});`);
   }
   rows.push(`INSERT OR IGNORE INTO builders (id,name,email,status,created_by,created_at) VALUES ('dev','Local developer','dev@localhost','active','local-bootstrap',${sq(now)});`);

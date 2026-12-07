@@ -288,6 +288,7 @@ Partner and seller share one React app structure and differ only in tokens, copy
 |---|---|
 | `/` | Overview and getting started for app builders and service teams |
 | `/services`, `/services/:id` | List and detail across all interfaces: versions, surfaces, actions, scopes, health, consumers |
+| `/apps` | The organisation's apps (portals): persona, services used, and an **Open app** link that opens the app in a new tab (`target="_blank" rel="noopener noreferrer"`). Sandbox and suspended apps are not listed |
 | `/components` | Gallery of every catalog component in every theme, with sample data |
 | `/design` | Tokens, themes, which tokens are customizable |
 | `/packages` | Packages, versions, catalog coverage |
@@ -332,6 +333,7 @@ Catalogs, packages, design tokens and skills are files in the repo, not rows.
 ### REST read (needs a caller: builder key, app or service credential, Almanac token, or a builder's Access session)
 - `GET /api/v1/services?q=&persona=&interface=&catalog=`
 - `GET /api/v1/services/:id` and `GET /api/v1/services/:id/versions/:version`
+- `GET /api/v1/apps`: active non-sandbox apps with `id name persona url audiences dependencies` (no credentials)
 - `GET /api/v1/catalogs`, `GET /api/v1/catalogs/:name`, `GET /api/v1/packages`
 - `POST /api/v1/resolve` with `{ services: [{ id, version? }], theme? }`
 - `POST /api/v1/validate/payload` with `{ catalogs: ["catalogId@version"], messages: [...] }`

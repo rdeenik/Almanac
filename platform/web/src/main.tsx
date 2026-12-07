@@ -11,10 +11,12 @@ import { ServiceDetail } from "./pages/ServiceDetail.js";
 import { Design } from "./pages/Design.js";
 import { Packages } from "./pages/Packages.js";
 import { Skills } from "./pages/Skills.js";
+import { Apps } from "./pages/Apps.js";
 import { Logo } from "./ui.js";
 
 const NAV = [
   ["/services", "Services"],
+  ["/apps", "Apps"],
   ["/components", "Components"],
   ["/design", "Design"],
   ["/packages", "Packages"],
@@ -61,6 +63,7 @@ function Shell() {
           <Route path="/design" element={<Design />} />
           <Route path="/packages" element={<Packages />} />
           <Route path="/skills" element={<Skills />} />
+          <Route path="/apps" element={<Apps />} />
           <Route path="*" element={<div className="py-20 text-center"><p className="text-5xl font-semibold brand-text">404</p><p className="mt-3 text-slate-500">This page isn't in the almanac.</p><Link to="/" className="btn mt-6">Back home</Link></div>} />
         </Routes>
       </main>

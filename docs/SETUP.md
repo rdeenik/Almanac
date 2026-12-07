@@ -233,8 +233,9 @@ npx wrangler secret put SERVICE_CLIENT_SECRET --config services/proposal-service
 ```
 
 2. **Admin → Apps → `sales.proposal` → Edit**: audiences `sales.quote` and `sales.tco`. Save. (The proposal service refuses to run unless its token has the customer persona.)
-3. **Admin → Apps → `portal.partner` and `portal.seller` → Edit**: add scopes `tco:read`, `proposal:read`, `proposal:write` and audiences `sales.tco`, `sales.proposal`. Save. Portal tokens are cached for up to 15 minutes, so the new access shows within that time.
-4. **Workers Builds** for `sales-tco` and `sales-proposal` as in step 7: build command `npm ci`, deploy command `npx wrangler deploy --config services/<folder>/wrangler.jsonc && npm run register -w services/<folder>`, variables `NODE_VERSION=22`, `ALMANAC_URL`, `ALMANAC_SERVICE_ID` (`sales.tco` / `sales.proposal`), `PUBLIC_URL` and the secret `ALMANAC_REGISTRATION_KEY`.
+3. **App URLs** (shown with an Open link in the admin and on the registry's Apps page): migration `0002_app_url.sql` adds the column and fills in the partner and seller portal addresses on `rdeenik.workers.dev`. Apply it with `npm run db:migrate:remote`; on another subdomain, set **App URL** under Admin → Apps → Edit. Leave it empty for the proposal portal, which is opened from a customer's link.
+4. **Admin → Apps → `portal.partner` and `portal.seller` → Edit**: add scopes `tco:read`, `proposal:read`, `proposal:write` and audiences `sales.tco`, `sales.proposal`. Save. Portal tokens are cached for up to 15 minutes, so the new access shows within that time.
+5. **Workers Builds** for `sales-tco` and `sales-proposal` as in step 7: build command `npm ci`, deploy command `npx wrangler deploy --config services/<folder>/wrangler.jsonc && npm run register -w services/<folder>`, variables `NODE_VERSION=22`, `ALMANAC_URL`, `ALMANAC_SERVICE_ID` (`sales.tco` / `sales.proposal`), `PUBLIC_URL` and the secret `ALMANAC_REGISTRATION_KEY`.
 
 ## 8c. Proposal portal (the customer's proposal page)
 

@@ -1,6 +1,6 @@
 import { Hono, type Context } from "hono";
 import { html } from "hono/html";
-import { Registry, ServiceStore, d1Sql, RegistryError, SANDBOX_TTL_DAYS } from "@almanac/core";
+import { Registry, ServiceStore, d1Sql, RegistryError, SANDBOX_TTL_DAYS, appUrl } from "@almanac/core";
 import { PERSONAS, SCOPES } from "@purplestar/contracts";
 import { adminIdentity, type AccessEnv } from "./access.js";
 import { page, secretBlock, card, pill, statusPill, icon } from "./html.js";
@@ -176,7 +176,7 @@ app.get("/apps", async (c) => {
   return c.html(page("Apps", c.get("email"), html`
 ${intro("Apps get tokens with client credentials. The persona is fixed per app and comes only from the signed token. Last check-in is the latest time the app got a token.")}
 ${table(["App", "Persona", "Scopes", "Audiences", "Created by", "Last check-in", "Status", ""], clients.map((a) => html`<tr>
-<td><a class="font-mono font-semibold text-slate-900 hover:text-violet-700" href="/apps/${a.id}">${a.id}</a>${a.sandbox ? html` ${pill("sandbox", "warn")}` : ""}<div class="text-xs text-slate-500">${a.name ?? ""}</div></td>
+<td><a class="font-mono font-semibold text-slate-900 hover:text-violet-700" href="/apps/${a.id}">${a.id}</a>${a.sandbox ? html` ${pill("sandbox", "warn")}` : ""}<div class="text-xs text-slate-500">${a.name ?? ""}</div>${a.url ? html`<a class="text-xs font-medium text-violet-700 hover:underline" href="${a.url}" target="_blank" rel="noopener noreferrer">Open app ↗<span class="sr-only"> (opens in a new tab)</span></a>` : ""}</td>
 <td>${pill(a.persona, "brand")}</td>
 <td><div class="flex max-w-xs flex-wrap gap-1">${a.scopes.map((s) => html`<code class="code text-xs">${s}</code>`)}</div></td>
 <td><div class="flex flex-wrap gap-1">${a.audiences.map((s) => html`<code class="code text-xs">${s}</code>`)}</div></td>
@@ -187,6 +187,7 @@ ${table(["App", "Persona", "Scopes", "Audiences", "Created by", "Last check-in",
 ${formCard("Create an app", "/apps", "Create app and client secret", html`
 ${field("App ID", html`<input class="input" type="text" name="id" placeholder="portal.partner" required pattern="[a-z][a-z0-9]*\\.[a-z][a-z0-9-]*">`)}
 ${field("Name", html`<input class="input" type="text" name="name">`)}
+${field("App URL", html`<input class="input" type="url" name="url" placeholder="https://partner-portal.example.workers.dev/">`, "Optional. Where the app is opened; shown with an Open link here and on the registry's Apps page.")}
 ${field("Persona", html`<select class="input" name="persona">${PERSONAS.map((p) => html`<option>${p}</option>`)}</select>`, "Fixed for every token this app gets.")}
 <div></div>
 <div class="md:col-span-2">${field("Scopes", checkboxes("scopes", SCOPES))}</div>
@@ -200,7 +201,7 @@ app.post("/apps", async (c) => {
   const persona = f.get("persona");
   if (!PERSONAS.includes(persona as never)) throw new RegistryError(400, "Unknown persona");
   const actor = c.get("email"), r = reg(c);
-  await r.createClient({ id, type: "app", name: f.get("name") || null, persona: persona as never, scopes: f.all("scopes").filter((s) => SCOPES.includes(s as never)), audiences: f.all("audiences"), sandbox: false, created_by: actor }, actor);
+  await r.createClient({ id, type: "app", name: f.get("name") || null, url: appUrl(f.get("url")), persona: persona as never, scopes: f.all("scopes").filter((s) => SCOPES.includes(s as never)), audiences: f.all("audiences"), sandbox: false, created_by: actor }, actor);
   const { secret } = await r.issueCredential("app", id, actor);
   return c.html(page(`App ${id} created`, actor, html`${card("Client ID", html`<p class="text-sm"><code class="code">${id}</code> <span class="text-slate-500">(store as <code class="code">APP_CLIENT_ID</code>)</span></p>`)}${secretBlock("Client secret", secret, "APP_CLIENT_SECRET", "")}${back("/apps", "Back to apps")}`));
 });
@@ -212,7 +213,10 @@ app.get("/apps/:id", async (c) => {
   const services = await r.listServices();
   return c.html(page(`App ${a.id}`, c.get("email"), html`
 ${back("/apps", "All apps")}
+${a.url ? html`<p><a class="btn" href="${a.url}" target="_blank" rel="noopener noreferrer">Open app ↗<span class="sr-only"> (opens in a new tab)</span></a></p>` : ""}
 ${formCard(a.sandbox ? "Promote sandbox app" : "Edit app", `/apps/${a.id}`, "Save", html`
+${field("App URL", html`<input class="input" type="url" name="url" value="${a.url ?? ""}" placeholder="https://…">`, "Optional. Leave empty for apps opened from a shared link.")}
+<div></div>
 ${field("Persona", html`<select class="input" name="persona">${PERSONAS.map((p) => html`<option ${p === a.persona ? "selected" : ""}>${p}</option>`)}</select>`)}
 ${field("Status", html`<select class="input" name="status"><option ${a.status === "active" ? "selected" : ""}>active</option><option ${a.status === "suspended" ? "selected" : ""}>suspended</option></select>`)}
 <div class="md:col-span-2">${field("Scopes", checkboxes("scopes", SCOPES, a.scopes))}</div>
@@ -227,7 +231,7 @@ app.post("/apps/:id", async (c) => {
   if (!PERSONAS.includes(persona as never)) throw new RegistryError(400, "Unknown persona");
   await reg(c).updateClient(c.req.param("id"), {
     persona: persona as never, scopes: f.all("scopes").filter((s) => SCOPES.includes(s as never)), audiences: f.all("audiences"),
-    sandbox: f.get("sandbox") === "1", status: f.get("status") === "suspended" ? "suspended" : "active",
+    sandbox: f.get("sandbox") === "1", status: f.get("status") === "suspended" ? "suspended" : "active", url: appUrl(f.get("url")),
   }, c.get("email"));
   return c.redirect("/apps", 303);
 });

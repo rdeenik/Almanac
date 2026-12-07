@@ -18,6 +18,8 @@ export interface Client {
   audiences: string[];
   sandbox: boolean;
   status: "active" | "suspended";
+  /** Where the app is opened (https, or http on localhost). Apps only; null when not set. */
+  url: string | null;
   created_by: string;
   created_at: string;
 }
@@ -29,8 +31,21 @@ export interface Credential {
 const nowIso = (now = Date.now()) => new Date(now).toISOString();
 const addDays = (days: number, now = Date.now()) => new Date(now + days * 86400_000).toISOString();
 
-type ClientRow = Omit<Client, "scopes" | "audiences" | "sandbox"> & { scopes: string; audiences: string; sandbox: number };
-const toClient = (r: ClientRow): Client => ({ ...r, scopes: JSON.parse(r.scopes), audiences: JSON.parse(r.audiences), sandbox: !!r.sandbox });
+type ClientRow = Omit<Client, "scopes" | "audiences" | "sandbox" | "url"> & { scopes: string; audiences: string; sandbox: number; url?: string | null };
+const toClient = (r: ClientRow): Client => ({ ...r, scopes: JSON.parse(r.scopes), audiences: JSON.parse(r.audiences), sandbox: !!r.sandbox, url: r.url ?? null });
+
+/** An app's URL: absolute https (http only on localhost), no credentials, at most 300 characters. Empty means none. */
+export function appUrl(raw: string | null | undefined): string | null {
+  const v = (raw ?? "").trim();
+  if (!v) return null;
+  let u: URL;
+  try { u = new URL(v); } catch { throw new RegistryError(400, "App URL must be an absolute URL"); }
+  const local = u.hostname === "localhost" || u.hostname === "127.0.0.1";
+  if (!(u.protocol === "https:" || (u.protocol === "http:" && local))) throw new RegistryError(400, "App URL must use https (http only on localhost)");
+  if (u.username || u.password) throw new RegistryError(400, "App URL must not contain credentials");
+  if (u.href.length > 300) throw new RegistryError(400, "App URL is too long");
+  return u.href;
+}
 
 export class Registry {
   constructor(readonly sql: Sql, private clock: () => number = Date.now) {}
@@ -51,19 +66,24 @@ export class Registry {
   async listClients(): Promise<Client[]> {
     return (await this.sql.all<ClientRow>("SELECT * FROM clients ORDER BY id")).map(toClient);
   }
-  async createClient(c: Omit<Client, "created_at" | "status"> & { status?: Client["status"] }, actor: string) {
+  async createClient(c: Omit<Client, "created_at" | "status" | "url"> & { status?: Client["status"]; url?: string | null }, actor: string) {
     if (await this.getClient(c.id)) throw new RegistryError(409, `Client ${c.id} already exists`);
     await this.sql.run(
       "INSERT INTO clients (id, type, name, persona, scopes, audiences, sandbox, status, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       c.id, c.type, c.name, c.persona, JSON.stringify(c.scopes), JSON.stringify(c.audiences), c.sandbox ? 1 : 0, c.status ?? "active", c.created_by, nowIso(this.clock()),
     );
-    await this.audit(actor, "client.create", c.id, { type: c.type, persona: c.persona, scopes: c.scopes, audiences: c.audiences, sandbox: c.sandbox });
+    // Separate statement, so databases without the url column (migration 0002) keep working until one is set.
+    const url = appUrl(c.url);
+    if (url) await this.sql.run("UPDATE clients SET url = ? WHERE id = ?", url, c.id);
+    await this.audit(actor, "client.create", c.id, { type: c.type, persona: c.persona, scopes: c.scopes, audiences: c.audiences, sandbox: c.sandbox, ...(url ? { url } : {}) });
   }
-  async updateClient(id: string, patch: Partial<Pick<Client, "persona" | "scopes" | "audiences" | "sandbox" | "status" | "name">>, actor: string) {
+  async updateClient(id: string, patch: Partial<Pick<Client, "persona" | "scopes" | "audiences" | "sandbox" | "status" | "name" | "url">>, actor: string) {
     const c = await this.getClient(id);
     if (!c) throw new RegistryError(404, `Client ${id} not found`);
+    if ("url" in patch) patch = { ...patch, url: appUrl(patch.url) }; // validate before anything is written
     const n = { ...c, ...patch };
     await this.sql.run("UPDATE clients SET persona = ?, scopes = ?, audiences = ?, sandbox = ?, status = ?, name = ? WHERE id = ?", n.persona, JSON.stringify(n.scopes), JSON.stringify(n.audiences), n.sandbox ? 1 : 0, n.status, n.name, id);
+    if ("url" in patch && patch.url !== c.url) await this.sql.run("UPDATE clients SET url = ? WHERE id = ?", patch.url, id);
     await this.audit(actor, "client.update", id, patch);
   }
 

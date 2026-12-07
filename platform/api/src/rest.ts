@@ -53,6 +53,20 @@ rest.get("/services", async (c) => {
   return c.json({ services, query: { q: q.q ?? null, persona: q.persona ?? null, interface: q.interface ?? null, catalog: q.catalog ?? null } });
 });
 
+// ---- apps ----
+// The organisation's apps (portals), with where to open them and the services they use. Builders' sandbox apps and
+// suspended apps are not listed. No secrets: a client's credentials never leave the admin.
+rest.get("/apps", async (c) => {
+  const d = depsFor(c.env);
+  const apps = (await d.registry.listClients()).filter((a) => a.type === "app" && !a.sandbox && a.status === "active");
+  return c.json({
+    apps: await Promise.all(apps.map(async (a) => ({
+      id: a.id, name: a.name, persona: a.persona, url: a.url, audiences: a.audiences,
+      dependencies: (await d.store.dependenciesOf(a.id)).map((x) => ({ service: x.service_id, range: x.service_version_range, renderer: x.renderer_version, tokens: x.tokens_version, theme: x.theme })),
+    }))),
+  });
+});
+
 async function serviceDetail(c: Context<H>, id: string, version?: string) {
   if (!SERVICE_ID.test(id) || (version && !VERSION.test(version))) return bad(c, "Invalid service ID or version", 404);
   const d = depsFor(c.env);
